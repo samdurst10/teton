@@ -1796,8 +1796,7 @@ body > nav :focus-visible { outline-color: var(--steel); }
 .logo-svg { display: block; overflow: visible; }
 .logo .logo-svg { height: 56px; width: auto; aspect-ratio: 521 / 320; }
 .footer-brand .logo-svg { width: 76px; height: 43px; flex: none; }
-.sticker .logo-svg { width: 100%; max-width: 260px; height: 180px; }
-.logo-sun, .logo-rays, .logo-peak, .logo-range { transform-box: fill-box; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.logo-sun, .logo-rays, .logo-peak { transform-box: fill-box; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
 .logo-sun { transform-origin: center; }
 .logo-rays { transform-origin: 62% 100%; }
 .logo-peak { transform-origin: 50% 100%; }
@@ -1805,13 +1804,9 @@ body > nav :focus-visible { outline-color: var(--steel); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .logo:hover .logo-sun, .logo:focus-visible .logo-sun { transform: translateY(-16px) scale(1.12); }
   .logo:hover .logo-peak, .logo:focus-visible .logo-peak { transform: scaleY(1.12); }
-  .sticker:hover .logo-peak { transform: scaleY(1.07); }
-  .sticker:hover .logo-range { transform: translateY(-4px); }
-  .sticker:hover .logo-sun { transform: translateY(-8px) scale(1.08); }
-  .sticker:hover circle.logo-sun { transform: translateY(-4px) scale(1.05); } /* panel sun: stay inside the sky */
   .footer-brand:hover .logo-rays, .footer-brand:focus-visible .logo-rays { transform: scale(1.12); }
 }
-@media (prefers-reduced-motion: reduce) { .logo-sun, .logo-rays, .logo-peak, .logo-range { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .logo-sun, .logo-rays, .logo-peak { transition: none; } }
 
 /* ===== Mountain banner =====
    Shown on states without a photo and on the 404 page; same shape as the photos. */
@@ -1820,3 +1815,31 @@ body > nav :focus-visible { outline-color: var(--steel); }
 .state-hero:not(.has-photo) #state-name,
 .state-hero:not(.has-photo) .lost-title { left: 1.75rem; top: auto; bottom: 1.25rem; transform: none; max-width: 80%; color: var(--paper); }
 @media (max-width: 640px) { .state-hero:not(.has-photo) { aspect-ratio: 2 / 1; } }
+
+/* ===== Merch patches =====
+   Photos of the embroidered patches, cut out of their background. */
+.patch { padding: 1.5rem 1.25rem 1.25rem; }
+.patch img { height: 170px; max-width: 100%; max-height: none; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(40, 28, 15, 0.35)); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .patch img { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s; }
+  .patch:hover img { transform: translateY(-5px) rotate(-2deg) scale(1.03); filter: drop-shadow(0 10px 9px rgba(40, 28, 15, 0.32)); }
+}
+
+/* ===== Photo credits ===== */
+.state-hero.has-photo .hero-credit { opacity: 1; max-width: 46%; line-height: 1.35; text-shadow: 0 1px 4px rgba(10, 20, 40, 0.8); }
+.hero-credit span { display: block; opacity: 0.9; }
+.hero-credit a { color: inherit; text-decoration-color: rgba(255, 255, 255, 0.55); }
+@media (max-width: 640px) { .state-hero.has-photo .hero-credit { top: 0.5rem; bottom: auto; right: 0.7rem; max-width: 75%; font-size: 0.62rem; } }
+@media (max-width: 640px) {
+  .state-hero.has-photo::after { background: linear-gradient(to bottom, rgba(15, 25, 50, 0.6), rgba(15, 25, 50, 0) 34%), linear-gradient(to top, rgba(15, 25, 50, 0.6), rgba(15, 25, 50, 0) 55%); }
+}
+
+/* ===== Merch grid: full page width, five across on desktop ===== */
+.page-wide { max-width: none; }
+.page-wide > p, .page-wide > form { max-width: var(--measure); }
+.page-wide .sticker-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; margin: 2rem 0; }
+.page-wide .patch img { height: auto; width: 100%; max-width: 230px; aspect-ratio: 1; }
+.price { display: block; margin-top: 0.2rem; color: var(--navy); font-weight: 700; font-size: 1.05rem; }
+.patch figcaption { text-align: center; }
+@media (max-width: 1000px) { .page-wide .sticker-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .page-wide .sticker-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; } .page-wide .patch { padding: 0.9rem; } }

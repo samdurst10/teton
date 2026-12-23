@@ -406,7 +406,17 @@ const CATEGORIES = [
       if (photo.focus) el.style.backgroundPosition = photo.focus;
       document.getElementById('state-hero').classList.add('has-photo');
       const credit = document.getElementById('hero-credit');
-      if (photo.credit) { credit.textContent = photo.credit; credit.hidden = false; }
+      if (photo.credit) {
+        const link = (text, href) => { const l = document.createElement('a'); l.textContent = text; l.href = href; l.target = '_blank'; l.rel = 'noopener'; return l; };
+        credit.textContent = photo.credit;
+        if (photo.by) {
+          const by = document.createElement('span');
+          by.append('Photo: ', photo.source ? link(photo.by, photo.source) : photo.by);
+          if (photo.license) by.append(', ', photo.licenseUrl ? link(photo.license, photo.licenseUrl) : photo.license.toLowerCase());
+          credit.append(by);
+        }
+        credit.hidden = false;
+      }
     };
     img.src = photo.file;
   }
@@ -914,7 +924,7 @@ const SHADES = ['#e6dcc6', '#a9cbe0', '#3f84ae', '#4a6f93', '#1b2f5e'];
 
 /* Logo hover: place the SVG in the page so CSS can move its sun (see "Logo hover"
    in styles.css). If the file can't load, the plain image simply stays put. */
-document.querySelectorAll('.logo-img, .footer-brand img, .sticker img').forEach(async img => {
+document.querySelectorAll('.logo-img, .footer-brand img').forEach(async img => {
   try {
     const res = await fetch(img.getAttribute('src'));
     if (!res.ok) return;
