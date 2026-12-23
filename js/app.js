@@ -911,3 +911,19 @@ const SHADES = ['#e6dcc6', '#a9cbe0', '#3f84ae', '#4a6f93', '#1b2f5e'];
   const done = document.getElementById('signup-done');
   if (done && new URLSearchParams(location.search).has('subscribed')) done.hidden = false;
 })();
+
+/* Logo hover: place the SVG in the page so CSS can move its sun (see "Logo hover"
+   in styles.css). If the file can't load, the plain image simply stays put. */
+document.querySelectorAll('.logo-img, .footer-brand img, .sticker img').forEach(async img => {
+  try {
+    const res = await fetch(img.getAttribute('src'));
+    if (!res.ok) return;
+    const svg = new DOMParser().parseFromString(await res.text(), 'image/svg+xml').documentElement;
+    if (svg.nodeName !== 'svg') return;
+    svg.querySelector('title')?.remove(); // avoids a browser tooltip on hover
+    svg.classList.add('logo-svg');
+    if (img.alt) svg.setAttribute('aria-label', img.alt);
+    else { svg.removeAttribute('role'); svg.removeAttribute('aria-label'); svg.setAttribute('aria-hidden', 'true'); }
+    img.replaceWith(document.importNode(svg, true));
+  } catch { /* keep the image */ }
+});

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Teton">
+  <title>Teton</title>
+  <clipPath id="tile"><rect width="64" height="64" rx="14"/></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="64" height="64" fill="#ae4c27"/>
+    <circle cx="45" cy="26" r="18" fill="#d8972f"/>
+    <path fill="#4f7090" stroke="#f3ede0" stroke-width="4.5" d="M-4 27C8 20 17 23 27 27.500S50 33 68 25V70H-4Z"/>
+    <path fill="#263d33" stroke="#f3ede0" stroke-width="4.500" d="M-4 41C8 35 18 38 28 44S50 53 68 52V70H-4Z"/>
+  </g>
+</svg>

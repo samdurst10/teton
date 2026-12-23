@@ -1785,3 +1785,30 @@ body > nav :focus-visible { outline-color: var(--steel); }
 }
 .state-hero.has-photo .hero-photo { background-size: cover; }
 @media (max-width: 640px) { .state-hero.has-photo { aspect-ratio: 2 / 1; } }
+
+/* ===== Logos =====
+   Main logo in the nav, sunburst in the footer and favicon. Full set: images/logos */
+.logo img.logo-img { height: 56px; }
+.footer-brand img { width: 76px; height: auto; }
+
+/* ===== Logo hover =====
+   app.js swaps these logo images for inline SVGs so the sun can move. */
+.logo-svg { display: block; overflow: visible; }
+.logo .logo-svg { height: 56px; width: auto; aspect-ratio: 521 / 320; }
+.footer-brand .logo-svg { width: 76px; height: 43px; flex: none; }
+.sticker .logo-svg { width: 100%; max-width: 260px; height: 180px; }
+.logo-sun, .logo-rays, .logo-peak, .logo-range { transform-box: fill-box; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.logo-sun { transform-origin: center; }
+.logo-rays { transform-origin: 62% 100%; }
+.logo-peak { transform-origin: 50% 100%; }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .logo:hover .logo-sun, .logo:focus-visible .logo-sun { transform: translateY(-16px) scale(1.12); }
+  .logo:hover .logo-peak, .logo:focus-visible .logo-peak { transform: scaleY(1.12); }
+  .sticker:hover .logo-peak { transform: scaleY(1.07); }
+  .sticker:hover .logo-range { transform: translateY(-4px); }
+  .sticker:hover .logo-sun { transform: translateY(-8px) scale(1.08); }
+  .sticker:hover circle.logo-sun { transform: translateY(-4px) scale(1.05); } /* panel sun: stay inside the sky */
+  .footer-brand:hover .logo-rays, .footer-brand:focus-visible .logo-rays { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) { .logo-sun, .logo-rays, .logo-peak, .logo-range { transition: none; } }
