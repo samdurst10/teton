@@ -430,6 +430,8 @@ const CATEGORIES = [
   Object.assign(document.getElementById('next-state'), { href: stateUrl(next), textContent: `${STATES[next].name} →` });
 
   const agencies = AGENCIES[code] || {};
+  // Category title for use after "has no": lowercase, but keep BLM in capitals
+  const inSentence = s => s.toLowerCase().replace('blm', 'BLM').replace('seashores and', 'seashores or');
 
   function itemsFor(cat) {
     const notes = (typeof NOTES !== 'undefined' && NOTES[code]) || {};
@@ -446,59 +448,37 @@ const CATEGORIES = [
   document.getElementById('state-total').textContent =
     `${federalTotal.toLocaleString()} federal places listed, plus highlights from the state’s parks, forests, and wildlife areas.`;
 
-  // Tiles: one per kind of public land, grouped Federal / State.
+  // Side menu: one line per kind of public land, grouped Federal / State.
+  // On small screens it is replaced by the dropdown below (see styles.css).
   const listEl = document.getElementById('category-list');
   const groups = [['start', null], ['federal', 'Federal land'], ['state', 'State land']];
   const buttons = {};
-  const tileDesc = {
-    start: 'A hand-picked mix to begin with.',
-    np: 'Run by the National Park Service.',
-    forest: 'U.S. Forest Service land for camping, hiking, and more.',
-    refuge: 'Wildlife habitat run by the Fish and Wildlife Service.',
-    monument: 'Natural, cultural, and historic landmarks.',
-    wild: 'Roadless, undeveloped, foot and horse only.',
-    nra: 'Lakes, rivers, and reservoirs built for play.',
-    seashore: 'Protected coastline on the oceans and Great Lakes.',
-    river: 'Rivers kept free-flowing.',
-    trail: 'Long-distance routes designated by Congress.',
-    blm: 'Bureau of Land Management conservation lands.',
-    sp: 'Run by the state for recreation.',
-    sf: 'Working forests managed by the state.',
-    wma: 'Habitat for hunting, fishing, and birding.',
-  };
   groups.forEach(([g, label]) => {
     const section = document.createElement('div');
-    section.className = `tile-group tile-group-${g}`;
+    section.className = 'type-group';
     if (label) {
       const h = document.createElement('h2');
-      h.className = 'tile-group-title';
+      h.className = 'type-group-title';
       h.textContent = label;
       section.append(h);
     }
     const grid = document.createElement('ul');
-    grid.className = 'tile-grid';
+    grid.className = 'type-list';
     const missing = [];
     CATEGORIES.filter(c => c.group === g).forEach(c => {
-      if (!counts[c.key]) { missing.push(c.title.toLowerCase()); return; }
+      if (!counts[c.key]) { missing.push(inSentence(c.title)); return; }
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'land-tile';
+      b.className = 'type-link';
       b.dataset.key = c.key;
       b.setAttribute('aria-controls', 'category-panel');
-      const top = document.createElement('span');
-      top.className = 'tile-top';
       const t = document.createElement('span');
-      t.className = 'tile-title';
       t.textContent = c.title;
       const n = document.createElement('span');
-      n.className = 'tile-count';
-      n.textContent = counts[c.key] ? counts[c.key].toLocaleString() : 'None';
-      top.append(t, n);
-      const d = document.createElement('span');
-      d.className = 'tile-desc';
-      d.textContent = tileDesc[c.key];
-      b.append(top, d);
+      n.className = 'type-count';
+      n.textContent = counts[c.key].toLocaleString();
+      b.append(t, n);
       b.addEventListener('click', () => select(c.key, true));
       li.append(b);
       grid.append(li);
@@ -507,7 +487,7 @@ const CATEGORIES = [
     section.append(grid);
     if (missing.length) {
       const p = document.createElement('p');
-      p.className = 'tile-none';
+      p.className = 'type-none';
       const list = missing.length > 1
         ? `${missing.slice(0, -1).join(', ')} or ${missing[missing.length - 1]}`
         : missing[0];
@@ -519,18 +499,15 @@ const CATEGORIES = [
     listEl.append(section);
   });
 
-  // Sticky bar: once the tiles scroll away, keep the current type and a switcher in view
+  // Small screens: a dropdown that stays under the header while the list scrolls
   let barSelect = null;
   (function buildBar() {
     const bar = document.createElement('div');
-    bar.className = 'cat-bar';
-    bar.setAttribute('aria-label', 'Current type of public land');
-    const inner = document.createElement('div');
-    inner.className = 'cat-bar-inner';
+    bar.className = 'type-bar';
     const label = document.createElement('span');
-    label.className = 'cat-bar-label';
-    label.id = 'cat-bar-label';
-    label.textContent = `${state.name}:`;
+    label.className = 'visually-hidden';
+    label.id = 'type-bar-label';
+    label.textContent = 'Type of public land:';
 
     // Custom dropdown (the native one renders as a grey system menu on Mac)
     const dd = document.createElement('div');
@@ -540,9 +517,9 @@ const CATEGORIES = [
     ddBtn.className = 'dd-btn';
     ddBtn.setAttribute('aria-haspopup', 'listbox');
     ddBtn.setAttribute('aria-expanded', 'false');
-    ddBtn.setAttribute('aria-labelledby', 'cat-bar-label cat-bar-current');
+    ddBtn.setAttribute('aria-labelledby', 'type-bar-label type-bar-current');
     const ddText = document.createElement('span');
-    ddText.id = 'cat-bar-current';
+    ddText.id = 'type-bar-current';
     const ddCaret = document.createElement('span');
     ddCaret.className = 'dd-caret';
     ddCaret.setAttribute('aria-hidden', 'true');
@@ -610,27 +587,18 @@ const CATEGORIES = [
       },
     };
 
-    const up = document.createElement('button');
-    up.type = 'button';
-    up.className = 'cat-bar-up';
-    up.textContent = 'All types ↑';
-    up.addEventListener('click', () => listEl.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    inner.append(label, dd, up);
-    bar.append(inner);
-    document.body.append(bar);
+    bar.append(label, dd);
+    content.prepend(bar);
 
+    // The menu and dropdown stick just below the site header
     const topNav = document.querySelector('body > nav');
-    const place = () => { bar.style.top = `${topNav ? topNav.offsetHeight : 0}px`; };
+    const place = () => document.documentElement.style.setProperty('--nav-h', `${topNav ? topNav.offsetHeight : 0}px`);
     place();
     window.addEventListener('resize', place);
-    new IntersectionObserver(([e]) => {
-      bar.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.top < 0);
-    }).observe(listEl);
   })();
 
   // Panel
   const title = document.getElementById('panel-title');
-  const count = document.getElementById('panel-count');
   const desc = document.getElementById('panel-desc');
   const note = document.getElementById('panel-note');
   const filterWrap = document.getElementById('panel-filter');
@@ -708,11 +676,9 @@ const CATEGORIES = [
     Object.values(buttons).forEach(b => b.removeAttribute('aria-current'));
     if (buttons[cat.key]) buttons[cat.key].setAttribute('aria-current', 'true');
     if (barSelect) barSelect.value = cat.key;
-    Object.entries(buttons).forEach(([k, b]) => b.setAttribute('aria-pressed', String(k === cat.key)));
 
     currentItems = itemsFor(cat);
     title.textContent = cat.title;
-    count.textContent = currentItems.length ? currentItems.length : '';
     desc.textContent = cat.desc;
 
     const agency = cat.agency ? agencies[cat.agency] : '';
@@ -725,7 +691,7 @@ const CATEGORIES = [
 
     empty.hidden = currentItems.length > 0;
     empty.textContent = currentItems.length ? '' :
-      cat.complete ? `${state.name} has no ${cat.title.toLowerCase()}.`
+      cat.complete ? `${state.name} has no ${inSentence(cat.title)}.`
                    : `We haven’t listed these yet.${agency ? ` See ${agency} for the full list.` : ''}`;
 
     filterInput.value = '';
@@ -740,7 +706,10 @@ const CATEGORIES = [
 
     if (fromUser) {
       history.replaceState(null, '', cat.key === 'start' ? location.pathname + location.search : `#${cat.key}`);
-      document.getElementById('category-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // Only move the page if the top of the list has scrolled out of view
+      const panel = document.getElementById('category-panel');
+      const navH = document.querySelector('body > nav').offsetHeight;
+      if (panel.getBoundingClientRect().top < navH) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
@@ -759,7 +728,7 @@ const MAP_METRICS = {
   forest: { label: 'national forests', count: c => ((LANDS.forest || {})[c] || []).length },
   refuge: { label: 'wildlife refuges', count: c => ((LANDS.refuge || {})[c] || []).length },
 };
-const SHADES = ['#e6dcc6', '#a9cbe0', '#3f84ae', '#4a6f93', '#1b2f5e'];
+const SHADES = ['#e6dcc6', '#bdd5e5', '#7fabca', '#3f6f9c', '#1b2f5e'];
 
 (function setupShading() {
   const map = document.getElementById('us-map');
