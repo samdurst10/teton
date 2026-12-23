@@ -1812,3 +1812,11 @@ body > nav :focus-visible { outline-color: var(--steel); }
   .footer-brand:hover .logo-rays, .footer-brand:focus-visible .logo-rays { transform: scale(1.12); }
 }
 @media (prefers-reduced-motion: reduce) { .logo-sun, .logo-rays, .logo-peak, .logo-range { transition: none; } }
+
+/* ===== Mountain banner =====
+   Shown on states without a photo and on the 404 page; same shape as the photos. */
+.state-hero:not(.has-photo) { aspect-ratio: 3.2 / 1; background: var(--navy); border-radius: 12px; }
+.state-hero:not(.has-photo) .hero-art { width: 100%; height: 100%; object-fit: cover; object-position: 80% 100%; }
+.state-hero:not(.has-photo) #state-name,
+.state-hero:not(.has-photo) .lost-title { left: 1.75rem; top: auto; bottom: 1.25rem; transform: none; max-width: 80%; color: var(--paper); }
+@media (max-width: 640px) { .state-hero:not(.has-photo) { aspect-ratio: 2 / 1; } }

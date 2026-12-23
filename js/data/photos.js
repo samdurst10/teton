@@ -11,7 +11,7 @@
 const PHOTOS = {
   AZ: { file: 'images/states/az.jpg', focus: 'center 30%', credit: 'Grand Canyon National Park, Arizona' },
   WY: { file: 'images/states/wy.jpg', focus: 'center 30%', credit: 'Grand Teton National Park, Wyoming' },
-  MT: { file: 'images/states/mt.jpg', focus: 'center 30%', credit: 'Glacier National Park, Wyoming' },
+  MT: { file: 'images/states/mt.jpg', focus: 'center 30%', credit: 'Glacier National Park, Montana' },
   OH: { file: 'images/states/oh2.jpg', focus: 'center 80%', credit: 'Hocking Hills State Park, Ohio' },
   IN: { file: 'images/states/in.jpg', focus: 'center 30%', credit: 'Indiana Dunes National Park, Indiana' },
   MI: { file: 'images/states/mi2.webp', focus: 'center 30%', credit: 'Pictured Rocks National Lakeshore, Michigan' },
@@ -20,7 +20,7 @@ const PHOTOS = {
   MN: { file: 'images/states/mn.webp', focus: 'center 30%', credit: 'Beaver Bay, Minnesota' },
   TX: { file: 'images/states/tx.jpg', focus: 'center 70%', credit: 'Palo Duro Canyon, Texas' },
   IA: { file: 'images/states/ia.jpg', focus: 'center 30%', credit: 'Loess Hills National Scenic Byway, Iowa' },
-  GA: { file: 'images/states/ga.jpg', focus: 'center 30%', credit: 'Loess Hills National Scenic Byway, Iowa' },
+  GA: { file: 'images/states/ga.jpg', focus: 'center 30%', credit: 'Providence Canyon State Park, Georgia' },
   CO: { file: 'images/states/co.jpg', focus: 'center 60%', credit: 'Pikes Peak, Colorado' },
   // CA: { file: 'images/states/ca.jpg', credit: 'Yosemite Valley. Photo: NPS / Jane Doe (public domain)' },
 };
