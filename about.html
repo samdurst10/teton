@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find the national parks, forests, refuges, wilderness, and state parks in every U.S. state.">
+  <title>About | Teton</title>
+  <link rel="icon" href="favicon.ico?v=16" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=16">
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=16">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=16">
+  <link rel="stylesheet" href="styles.css?v=16">
+</head>
+
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo" aria-label="Teton home">
+        <img class="logo-img" src="logo-line-teton-nav-navy.png" alt="Teton">
+      </a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu">
+        <span class="bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a class="nav-pill" href="index.html">Map</a></li>
+          <li><a class="nav-pill" href="merch.html">Merch</a></li>
+          <li><a class="nav-pill" href="about.html" aria-current="page">About</a></li>
+          <li><a class="nav-pill" href="contact.html">Contact</a></li>
+        </ul>
+        <div class="search" role="search">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" placeholder="Search places and states" aria-label="Search places and states"
+            role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off">
+          <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <article class="page">
+      <h1>About</h1>
+      <p>Teton is a guide to the public land in every U.S. state: the national parks everyone knows, and the forests, refuges, monuments, wilderness areas, rivers, trails, and state parks that are often closer to home.</p>
+      <h2>Where the information comes from</h2>
+      <p>Federal lists (national parks, forests, wildlife refuges, monuments, recreation areas, seashores, wilderness areas, wild and scenic rivers, national trails, and BLM conservation lands) were compiled in November 2026 from public reference lists of each system. State park, state forest, and wildlife area lists are highlights, along with the agency that manages the full system.</p>
+      <p>For hours, fees, closures, and permits, always check the managing agency before you go.</p>
+      <h2>Not a government site</h2>
+      <p>Teton is independent and isn’t affiliated with the National Park Service, the U.S. Forest Service, or any other agency.</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="index.html">
+        <img src="logo-line-square-sm-navy.png" alt="" width="52" height="49">
+        <span><strong>Teton</strong><span>Public land, state by state.</span></span>
+      </a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Map</a>
+        <a href="merch.html">Merch</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p class="footer-note">Teton is an independent guide and isn’t affiliated with the National Park Service or any government agency. Federal lists were compiled in November 2026. Check with the managing agency before you go.</p>
+    </div>
+  </footer>
+
+  <script src="states.js?v=16"></script>
+  <script src="lands.js?v=16"></script>
+  <script src="app.js?v=16"></script>
+</body>
+
+</html>

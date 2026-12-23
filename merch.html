@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find the national parks, forests, refuges, wilderness, and state parks in every U.S. state.">
+  <title>Merch | Teton</title>
+  <link rel="icon" href="favicon.ico?v=16" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=16">
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=16">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=16">
+  <link rel="stylesheet" href="styles.css?v=16">
+</head>
+
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo" aria-label="Teton home">
+        <img class="logo-img" src="logo-line-teton-nav-navy.png" alt="Teton">
+      </a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu">
+        <span class="bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a class="nav-pill" href="index.html">Map</a></li>
+          <li><a class="nav-pill" href="merch.html" aria-current="page">Merch</a></li>
+          <li><a class="nav-pill" href="about.html">About</a></li>
+          <li><a class="nav-pill" href="contact.html">Contact</a></li>
+        </ul>
+        <div class="search" role="search">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" placeholder="Search places and states" aria-label="Search places and states"
+            role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off">
+          <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <article class="page">
+      <h1>Merch</h1>
+      <p>Stickers, patches, and shirts are on the way. Leave your email and we’ll let you know when the shop opens. One email, no spam.</p>
+
+      <div class="sticker-row" aria-label="First designs">
+        <figure class="sticker"><img src="logo-color-teton-md.webp" alt="Teton sunset logo sticker" width="900" height="368"><figcaption>Teton sunset</figcaption></figure>
+        <figure class="sticker"><img src="logo-color-round-md.webp" alt="Round sunset badge sticker" width="600" height="601"><figcaption>Sunset badge</figcaption></figure>
+      </div>
+
+      <form class="signup" name="merch-notify" method="POST" action="/merch.html?subscribed=1" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="merch-notify">
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+        <label class="signup-label" for="signup-email">Email address</label>
+        <div class="signup-row">
+          <input id="signup-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+          <button type="submit" class="tile-btn">Notify me</button>
+        </div>
+        <p class="signup-done" id="signup-done" role="status" hidden>You’re on the list. We’ll email you when the shop opens.</p>
+      </form>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="index.html">
+        <img src="logo-line-square-sm-navy.png" alt="" width="52" height="49">
+        <span><strong>Teton</strong><span>Public land, state by state.</span></span>
+      </a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Map</a>
+        <a href="merch.html">Merch</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p class="footer-note">Teton is an independent guide and isn’t affiliated with the National Park Service or any government agency. Federal lists were compiled in November 2026. Check with the managing agency before you go.</p>
+    </div>
+  </footer>
+
+  <script src="states.js?v=16"></script>
+  <script src="lands.js?v=16"></script>
+  <script src="app.js?v=16"></script>
+</body>
+
+</html>

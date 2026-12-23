@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find the national parks, forests, refuges, wilderness, and state parks in every U.S. state.">
+  <title>Public lands | Teton</title>
+  <link rel="icon" href="favicon.ico?v=16" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=16">
+  <link rel="icon" type="image/png" sizes="256x256" href="favicon.png?v=16">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=16">
+  <link rel="stylesheet" href="styles.css?v=16">
+</head>
+
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo" aria-label="Teton home">
+        <img class="logo-img" src="logo-line-teton-nav-navy.png" alt="Teton">
+      </a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu">
+        <span class="bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a class="nav-pill" href="index.html">Map</a></li>
+          <li><a class="nav-pill" href="merch.html">Merch</a></li>
+          <li><a class="nav-pill" href="about.html">About</a></li>
+          <li><a class="nav-pill" href="contact.html">Contact</a></li>
+        </ul>
+        <div class="search" role="search">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" placeholder="Search places and states" aria-label="Search places and states"
+            role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off">
+          <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="state-main">
+    <div class="crumbs">
+      <a href="index.html">← All states</a>
+      <div class="step">
+        <a id="prev-state" href="#"></a>
+        <a id="next-state" href="#"></a>
+      </div>
+    </div>
+
+    <header class="state-header">
+      <div class="state-hero" id="state-hero">
+        <svg class="visually-hidden" aria-hidden="true" focusable="false">
+          <!-- Duotone: shadows print royal-deep blue, highlights print vintage white -->
+          <filter id="duotone" color-interpolation-filters="sRGB">
+            <feColorMatrix type="matrix" values="0.186 0.626 0.063 0 0.078  0.162 0.544 0.055 0 0.169  0.095 0.320 0.032 0 0.431  0 0 0 1 0"/>
+          </filter>
+        </svg>
+        <img class="hero-art" src="images/state-banner-mountains.webp?v=16" alt="" width="2400" height="540">
+        <div class="hero-photo" id="hero-photo" aria-hidden="true"></div>
+        <h1 id="state-name">&nbsp;</h1>
+        <p class="hero-credit" id="hero-credit" hidden></p>
+      </div>
+      <p id="state-info"></p>
+      <div class="state-meta">
+        <p class="state-total" id="state-total"></p>
+        <button type="button" class="tile-btn" id="surprise">Take me somewhere here</button>
+      </div>
+    </header>
+
+    <div class="explorer" id="state-content">
+      <nav class="category-nav" aria-label="Types of public land">
+        <div id="category-list"></div>
+      </nav>
+
+      <section class="category-panel" id="category-panel" aria-live="polite">
+        <div class="panel-head">
+          <h2 id="panel-title"></h2>
+          <span class="panel-count" id="panel-count"></span>
+        </div>
+        <p class="panel-desc" id="panel-desc"></p>
+        <p class="panel-note" id="panel-note"></p>
+        <label class="panel-filter" id="panel-filter" hidden>
+          <span class="visually-hidden">Filter this list</span>
+          <input type="search" id="panel-filter-input" placeholder="Filter this list" autocomplete="off">
+        </label>
+        <ul class="place-list" id="place-list"></ul>
+        <p class="empty-note" id="panel-empty" hidden></p>
+        <a class="more-link" id="panel-link" href="#" target="_blank" rel="noopener" hidden></a>
+      </section>
+    </div>
+  </main>
+  <dialog class="trip-card" id="trip-card" aria-labelledby="trip-name">
+    <p class="trip-kicker" id="trip-kicker"></p>
+    <h2 id="trip-name"></h2>
+    <p class="trip-state" id="trip-state"></p>
+    <div id="trip-detail"></div>
+    <div class="trip-actions">
+      <button type="button" class="tile-btn" id="trip-again">Another one</button>
+      <a class="tile-btn tile-btn-ghost" id="trip-go" href="#"></a>
+      <button type="button" class="trip-close" id="trip-close" aria-label="Close">×</button>
+    </div>
+  </dialog>
+
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="index.html">
+        <img src="logo-line-square-sm-navy.png" alt="" width="52" height="49">
+        <span><strong>Teton</strong><span>Public land, state by state.</span></span>
+      </a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Map</a>
+        <a href="merch.html">Merch</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p class="footer-note">Teton is an independent guide and isn’t affiliated with the National Park Service or any government agency. Federal lists were compiled in November 2026. Check with the managing agency before you go.</p>
+    </div>
+  </footer>
+
+  <script src="states.js?v=16"></script>
+  <script src="lands.js?v=16"></script>
+  <script src="notes.js?v=16"></script>
+  <script src="photos.js?v=16"></script>
+  <script src="app.js?v=16"></script>
+</body>
+
+</html>
