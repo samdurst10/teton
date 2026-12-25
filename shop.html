@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Embroidered Teton patches, with stickers and shirts on the way.">
+  <title>Shop | Teton</title>
+  <link rel="icon" href="favicon.ico?v=66" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=66">
+  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=66">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=66">
+  <link rel="stylesheet" href="css/styles.css?v=66">
+</head>
+
+<body>
+  <nav>
+    <div class="nav-container">
+      <a href="index.html" class="logo" aria-label="Teton home">
+        <img class="logo-img" src="images/logos/teton-groovy.svg" alt="Teton">
+      </a>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav-menu">
+        <span class="bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span>
+      </button>
+      <div class="nav-menu" id="nav-menu">
+        <ul class="nav-links">
+          <li><a class="nav-pill" href="index.html">Map</a></li>
+          <li><a class="nav-pill" href="shop.html" aria-current="page">Shop</a></li>
+          <li><a class="nav-pill" href="about.html">About</a></li>
+          <li><a class="nav-pill" href="contact.html">Contact</a></li>
+        </ul>
+        <div class="search" role="search">
+          <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" placeholder="Search places and states" aria-label="Search places and states"
+            role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" autocomplete="off">
+          <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <article class="page page-wide">
+      <h1>Shop</h1>
+      <p>Embroidered patches, with stickers and shirts on the way. Pick one for a closer look.</p>
+
+      <!-- To sell a patch: paste its checkout link into data-buy="". Until then its popup says "Coming soon". -->
+      <ul class="sticker-row" aria-label="Patches">
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="Our groovy lettering in rust, with a mountain and sun rising over the top." data-buy="">
+          <img src="images/patches/patch-classic.webp?v=66" alt="Embroidered Teton patch in rust, with a mountain and sun over 1970s-style lettering" width="900" height="603">
+          <span class="product-name">Teton classic</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="Cream peaks under a deep navy sky and a gold sun." data-buy="">
+          <img src="images/patches/patch-mountain.webp?v=66" alt="Embroidered Teton patch with cream peaks, a navy sky and a gold sun" width="900" height="661">
+          <span class="product-name">Mountain panel</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="Gold rays fanning out from a rust-colored half sun." data-buy="">
+          <img src="images/patches/patch-sunburst.webp?v=66" alt="Embroidered Teton patch with gold sun rays over a rust half sun" width="876" height="719">
+          <span class="product-name">Sunburst</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="Three evergreens standing under a single blue star." data-buy="">
+          <img src="images/patches/patch-pines.webp?v=66" alt="Embroidered Teton patch with three evergreens under a blue star" width="683" height="777">
+          <span class="product-name">Three pines</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="A river winding between blue hills under a rust starburst." data-buy="">
+          <img src="images/patches/patch-river.webp?v=66" alt="Embroidered Teton patch with a river winding between blue hills under a rust starburst" width="716" height="757">
+          <span class="product-name">River bend</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="A fox at full sprint across a navy sky, over gold, rust and teal stripes." data-buy="">
+          <img src="images/patches/patch-fox.webp?v=66" alt="Embroidered Teton patch with a cream fox running across navy above gold, rust and teal stripes" width="715" height="524">
+          <span class="product-name">Running fox</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="A bison crossing a green hill with gold sun rays behind it." data-buy="">
+          <img src="images/patches/patch-bison.webp?v=66" alt="Embroidered Teton patch with a brown bison on a green hill in front of gold sun rays" width="719" height="522">
+          <span class="product-name">Sunrise bison</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+        <li><button type="button" class="sticker patch product" aria-haspopup="dialog" data-about="A cream bear walking past snowy blue peaks and a rust-colored sun." data-buy="">
+          <img src="images/patches/patch-bear.webp?v=66" alt="Embroidered Teton patch with a cream bear, snowy blue mountains and a rust sun on dark green" width="884" height="406">
+          <span class="product-name">Mountain bear</span><span class="price">$29.99</span><span class="product-cue" aria-hidden="true">Quick shop</span>
+        </button></li>
+      </ul>
+    </article>
+  </main>
+
+  <!-- Quick shop: filled in from whichever patch was clicked -->
+  <dialog class="trip-card quick-shop" id="quick-shop" aria-labelledby="quick-name">
+    <div class="quick-photo"><img id="quick-img" src="images/patches/patch-classic.webp?v=66" alt=""></div>
+    <div class="quick-info">
+      <p class="trip-kicker">Embroidered patch</p>
+      <h2 id="quick-name" tabindex="-1" autofocus></h2>
+      <p class="price" id="quick-price"></p>
+      <p id="quick-about"></p>
+      <div class="trip-actions">
+        <a class="tile-btn" id="quick-buy" href="#" hidden>Buy now</a>
+        <button type="button" class="tile-btn" id="quick-soon" disabled>Coming soon</button>
+      </div>
+      <div class="quick-nav">
+        <button type="button" id="quick-prev">← Previous</button>
+        <button type="button" id="quick-next">Next →</button>
+      </div>
+    </div>
+    <button type="button" class="trip-close" data-close aria-label="Close">×</button>
+  </dialog>
+
+  <!-- Teton signup, with 10% off as the thank-you: opens when someone arrives at the shop, until they sign up -->
+  <dialog class="trip-card offer" id="offer" aria-labelledby="offer-title">
+    <img class="offer-mark" src="images/logos/teton-sunburst-mark.svg" alt="" width="120" height="68">
+    <div id="offer-ask">
+      <h2 id="offer-title" tabindex="-1" autofocus>Join Teton</h2>
+      <p>Sign up for new patches and news from Teton.</p>
+      <p class="offer-perk">Get 10% off your first order when you join.</p>
+      <form id="offer-form" name="teton-signup" method="POST" action="/shop.html" data-netlify="true" netlify-honeypot="company">
+        <input type="hidden" name="form-name" value="teton-signup">
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+        <label class="visually-hidden" for="offer-email">Email address</label>
+        <input id="offer-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com">
+        <button type="submit" class="tile-btn">Sign up</button>
+      </form>
+      <p class="offer-error" id="offer-error" role="alert" hidden>That didn’t go through. Please try again.</p>
+      <button type="button" class="offer-skip" data-close>No thanks</button>
+    </div>
+    <div id="offer-done" role="status" hidden>
+      <h2>You’re in</h2>
+      <p>Thanks for joining Teton. We’ll email your 10% off code when the shop opens.</p>
+      <button type="button" class="tile-btn" data-close>Keep looking</button>
+    </div>
+    <button type="button" class="trip-close" data-close aria-label="Close">×</button>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="index.html">
+        <img src="images/logos/teton-sunburst-mark.svg" alt="" width="76" height="43">
+        <span><strong>Teton</strong><span>Public land, state by state.</span></span>
+      </a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="index.html">Map</a>
+        <a href="shop.html">Shop</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+      <p class="footer-note">Teton is an independent guide and isn’t affiliated with the National Park Service or any government agency. Records were checked in December 2026. Check with the managing agency before you go.</p>
+    </div>
+  </footer>
+
+  <script src="js/data/states.js?v=66"></script>
+  <script src="js/data/lands.js?v=66"></script>
+  <script src="js/app.js?v=66"></script>
+</body>
+
+</html>

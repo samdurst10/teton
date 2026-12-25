@@ -21,6 +21,20 @@ const TYPE_LABELS = {
   sp: 'State Park',
   sf: 'State Forest',
   wma: 'State Wildlife Area',
+  snp: 'State Nature Preserve',
+  hunt: 'Public Hunting Area',
+  fish: 'Public Fishing Area',
+  grass: 'National Grassland',
+  wsa: 'Wilderness Study Area',
+  acec: 'BLM Area of Critical Environmental Concern',
+  blmland: 'BLM Land',
+  corps: 'Army Corps of Engineers Land',
+  fedother: 'Other Federal Land',
+  srec: 'State Recreation or Historic Area',
+  swild: 'State Wilderness',
+  sother: 'Other State Land',
+  trust: 'State Trust Land',
+  local: 'City or County Park',
 };
 
 const STATES = {

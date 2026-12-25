@@ -1,0 +1,8 @@
+# Netlify: let browsers keep files they already have, so moving between pages is quick.
+# css and js links carry a version (?v=NN), so a new version is always picked up.
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/images/*
+  Cache-Control: public, max-age=86400

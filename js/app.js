@@ -2,7 +2,115 @@
 
 const CODES = Object.keys(STATES).sort((a, b) => STATES[a].name.localeCompare(STATES[b].name));
 const stateUrl = code => `state.html?code=${code}`;
+const stateThumb = file => file.replace('images/states/', 'images/states/thumbs/').replace('.webp', '.jpg');
+const photoFor = name => (typeof PLACE_PHOTOS !== 'undefined' && PLACE_PHOTOS[name]) || null;
+const placeThumb = file => file.replace('images/places/', 'images/places/thumbs/').replace(/\.\w+$/, '.webp');
+// Kinds of state land. Unlike federal land, two states can use the same name for different places.
+const STATE_TYPES = new Set(['sp', 'sf', 'snp', 'wma', 'hunt', 'fish']);
+const SHARED_STATE_PLACES = new Set(['Breaks Interstate Park', 'Interstate State Park']); // these really do cross a state line
+const slugOf = name => fold(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const placeUrl = (name, code) => `place.html?state=${code}&place=${slugOf(name)}`;
+
+// Each state's records (js/data/places/XX.js) are stored as compact rows; these turn them into objects
+const ACCESS = ['', 'OPEN', 'LIMITS'];
+const unpack = d => d.rows.map(([name, t, lat, lon, size, by, county, access]) => ({
+  name, t, at: lat || lon ? [lat, lon] : null, about: size, by: d.by[by] || '', county: d.counties[county] || '', access: ACCESS[access],
+}));
+const placesOf = (() => {
+  const made = {};
+  return code => {
+    if (made[code]) return made[code];
+    const d = window.DETAILS && DETAILS[code];
+    if (!d) return {};
+    const out = made[code] = {};
+    unpack(d).forEach(p => (out[p.name] = p));
+    Object.entries(d.places || {}).forEach(([name, p]) => (out[name] = { name, ...p })); // fuller records, where a state publishes them
+    return out;
+  };
+})();
+// City and county parks: many share a name, so their links include the county
+const localsOf = (() => {
+  const made = {};
+  return code => {
+    if (made[code]) return made[code];
+    const d = window.LOCAL && LOCAL[code];
+    if (!d) return [];
+    return (made[code] = unpack(d).map(p => ({ ...p, slug: slugOf(`${p.name} ${p.county}`) })));
+  };
+})();
+const recordUrl = (p, code) => (p.slug ? `place.html?state=${code}&place=${p.slug}&in=local` : placeUrl(p.name, code));
+const detailOf = (name, code) => placesOf(code)[name] || null;
+const acres = n => (n < 1 ? 'Less than 1 acre' : `${Math.round(n).toLocaleString()} ${Math.round(n) === 1 ? 'acre' : 'acres'}`);
+const totalAcres = d => (d.land || 0) + (d.water || 0) || d.about || 0;
 const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f\u02bb’']/g, '').toLowerCase();
+
+/* ===== Gentle movement: things below the screen fade up as you scroll to them =====
+   Anything already on screen is left alone, and nothing moves if the visitor has asked for less motion. */
+const fadeUp = (() => {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const seen = new IntersectionObserver(entries => {
+    let step = 0;
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      seen.unobserve(target);
+      const wait = Math.min(step++, 5) * 90;
+      target.style.transitionDelay = `${wait}ms`;
+      target.classList.add('is-in');
+      // Clean up afterwards so hover effects work as usual
+      setTimeout(() => { target.classList.remove('fade-up', 'is-in'); target.style.transitionDelay = ''; }, wait + 900);
+    });
+  }, { rootMargin: '0px 0px -6% 0px' });
+  return els => [...els].forEach(el => {
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    el.classList.add('fade-up');
+    seen.observe(el);
+  });
+})();
+
+/* ===== Load ahead: pointing at a state gets its page ready before the click =====
+   Fetches the banner photo, and in browsers that support it (Chrome, Edge) builds the whole page
+   in the background. Skipped when the visitor has asked their browser to save data. */
+const loadAhead = (() => {
+  const saving = navigator.connection && navigator.connection.saveData;
+  const done = new Set();
+  let rules = null, timer = null;
+  function now(code) {
+    clearTimeout(timer);
+    if (saving || !STATES[code]) return;
+    if (rules && rules.dataset.code === code) return;
+    if (!done.has(code)) {
+      done.add(code);
+      const photo = typeof PHOTOS !== 'undefined' && PHOTOS[code];
+      if (photo) [stateThumb(photo.file), photo.file].forEach(src => { new Image().src = src; });
+    }
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      if (rules) rules.remove();
+      rules = document.createElement('script');
+      rules.type = 'speculationrules';
+      rules.dataset.code = code;
+      rules.textContent = JSON.stringify({ prerender: [{ urls: [stateUrl(code)], eagerness: 'immediate' }] });
+      document.head.append(rules);
+    }
+  }
+  // A short pause first, so sweeping across the map doesn't load every state on the way
+  const soon = code => { clearTimeout(timer); timer = setTimeout(now, 120, code); };
+  const codeOf = e => {
+    const a = e.target.closest && e.target.closest('a[href*="state.html?code="]');
+    return a && new URL(a.href).searchParams.get('code');
+  };
+  document.addEventListener('mouseover', e => { const c = codeOf(e); if (c) soon(c); });
+  document.addEventListener('pointerdown', e => { const c = codeOf(e); if (c) now(c); });
+  return { now, soon };
+})();
+
+/* ===== Home: the menu is clear over the opening photo and solid after scrolling ===== */
+(function setupHero() {
+  const nav = document.querySelector('.has-hero > nav');
+  if (!nav) return;
+  const update = () => nav.classList.toggle('is-solid', window.scrollY > 40);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
 
 /* ===== Place helpers: who manages it, which states share it, where to look it up ===== */
 const NPS_NRAS = new Set(['Amistad', 'Bighorn Canyon', 'Boston Harbor Islands', 'Chattahoochee River', 'Chickasaw',
@@ -22,6 +130,8 @@ const OTHER_MONUMENTS = {
 const stem = (name, suffix) => name.replace(suffix, '').trim();
 
 function agencyFor(type, name, code) {
+  const known = detailOf(name, code);
+  if (known && known.by) return known.by;
   switch (type) {
     case 'np': case 'seashore': return 'National Park Service';
     case 'forest': return 'U.S. Forest Service';
@@ -43,8 +153,8 @@ function agencyFor(type, name, code) {
     case 'wild': return 'The agency that manages the surrounding land (NPS, Forest Service, Fish and Wildlife Service, or BLM)';
     case 'river': return 'It varies by stretch: NPS, Forest Service, BLM, Fish and Wildlife Service, or a state partner';
     case 'trail': return 'The NPS, Forest Service, or BLM, with many local partners';
-    case 'sp': case 'sf': return (AGENCIES[code] || {}).parks || '';
-    case 'wma': return (AGENCIES[code] || {}).wildlife || '';
+    case 'sp': case 'sf': case 'snp': return (AGENCIES[code] || {}).parks || '';
+    case 'wma': case 'hunt': case 'fish': return (AGENCIES[code] || {}).wildlife || '';
     default: return '';
   }
 }
@@ -56,7 +166,9 @@ const PLACE_STATES = (() => {
   for (const code of Object.keys(STATES)) {
     STATES[code].parks.forEach(p => add(`${p} National Park`, code));
     if (typeof LANDS !== 'undefined') {
-      for (const type of Object.keys(LANDS)) (LANDS[type][code] || []).forEach(n => add(n, code));
+      for (const type of Object.keys(LANDS)) {
+        (LANDS[type][code] || []).forEach(n => { if (!STATE_TYPES.has(type) || SHARED_STATE_PLACES.has(n)) add(n, code); });
+      }
     }
   }
   const out = {};
@@ -75,7 +187,10 @@ function allPlaces(onlyCode) {
   const codes = onlyCode ? [onlyCode] : Object.keys(STATES);
   for (const code of codes) {
     STATES[code].parks.forEach(p => out.push({ name: `${p} National Park`, type: 'np', code }));
-    for (const type of Object.keys(LANDS)) (LANDS[type][code] || []).forEach(name => out.push({ name, type, code }));
+    for (const type of Object.keys(LANDS)) {
+      if (type === 'fish' || type === 'hunt') continue; // useful to look up, dull as a surprise
+      (LANDS[type][code] || []).forEach(name => out.push({ name, type, code }));
+    }
   }
   return out;
 }
@@ -113,9 +228,36 @@ function placeDetails(name, type, code) {
   const w = document.createElement('a');
   w.href = webUrl(name, code); w.target = '_blank'; w.rel = 'noopener';
   w.textContent = 'Find the official page ↗';
+  {
+    const more = document.createElement('a');
+    more.href = placeUrl(name, code);
+    more.textContent = 'See everything about this place';
+    links.append(more);
+  }
   links.append(m, w);
   wrap.append(links);
   return wrap;
+}
+
+// Larger photo with its credit, shown in the popup when a "Places to start" card is clicked
+function placePhoto(name, photo) {
+  const fig = document.createElement('figure');
+  fig.className = 'place-photo';
+  const img = document.createElement('img');
+  img.src = photo.file;
+  img.alt = name;
+  const cap = document.createElement('figcaption');
+  const link = (href, text) => {
+    const a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = text;
+    return a;
+  };
+  cap.append('Photo: ', link(photo.source, photo.by), ', ',
+    photo.licenseUrl ? link(photo.licenseUrl, photo.license) : photo.license,
+    photo.cropped ? ', cropped' : '');
+  fig.append(img, cap);
+  return fig;
 }
 
 /* ===== Search ===== */
@@ -124,33 +266,41 @@ function placeDetails(name, type, code) {
   const list = document.querySelector('.search-results');
   if (!input || !list) return;
 
-  const entries = [];
-  for (const code of CODES) {
-    const s = STATES[code];
-    entries.push({ label: s.name, sub: 'State', code, rank: 0 });
-    s.parks.forEach(p => entries.push({ label: `${p} National Park`, sub: `National Park in ${s.name}`, code, rank: 1 }));
-    const seen = new Set();
-    s.places.forEach(([name, type]) => { seen.add(name); entries.push({ label: name, sub: `${TYPE_LABELS[type] || ''} in ${s.name}`, code, rank: 2 }); });
-    if (typeof LANDS !== 'undefined') {
-      for (const type of Object.keys(LANDS)) {
-        (LANDS[type][code] || []).forEach(name => {
-          if (!seen.has(name)) entries.push({ label: name, sub: `${TYPE_LABELS[type]} in ${s.name}`, code, type, rank: 3 });
-        });
+  // States straight away; the names of every place load the first time someone uses the box
+  const entries = CODES.map(code => ({ label: STATES[code].name, sub: 'State', code, rank: 0, key: fold(STATES[code].name) }));
+  const RANKS = { np: 1, monument: 2, nps: 2, sp: 2, forest: 2, refuge: 2, nra: 2, seashore: 2, acec: 5, fish: 5, wsa: 4, fedother: 4, sother: 4 };
+  let loading = false;
+  function loadNames() {
+    if (loading) return;
+    loading = true;
+    const file = document.createElement('script');
+    file.src = `js/data/search.js${new URL(document.querySelector('script[src*="js/app.js"]').src).search}`;
+    file.onload = () => {
+      for (const [code, types] of Object.entries(SEARCH_NAMES)) {
+        for (const [type, names] of Object.entries(types)) {
+          names.forEach(label => entries.push({ label, sub: `${TYPE_LABELS[type]} in ${STATES[code].name}`, code, type, rank: RANKS[type] || 3, key: fold(label) }));
+        }
       }
-    }
+      loading = 'done';
+      if (input.value.trim()) search();
+    };
+    file.onerror = () => { loading = false; };
+    document.head.append(file);
   }
-  entries.forEach(e => (e.key = fold(e.label)));
+  input.addEventListener('focus', loadNames);
 
+  const resultUrl = m => (m.type ? placeUrl(m.label, m.code) : stateUrl(m.code));
   let all = [];       // every match, best first
   let matches = [];   // what's on screen (and arrow-key navigable)
   let showAll = false;
   let active = -1;
   const PREVIEW = 8;
+  const MOST = 300; // more than anyone will read, and keeps the list quick
 
   function option(m, i) {
     const li = document.createElement('li');
     const a = document.createElement('a');
-    a.href = stateUrl(m.code) + (m.type ? `#${m.type}` : '');
+    a.href = resultUrl(m);
     a.id = `search-opt-${i}`;
     a.setAttribute('role', 'option');
     a.textContent = m.label;
@@ -166,11 +316,11 @@ function placeDetails(name, type, code) {
     list.innerHTML = '';
     if (!input.value.trim()) { list.hidden = true; return; }
     if (!all.length) {
-      list.innerHTML = '<li class="search-empty">No matches. Try a state, park, or forest name.</li>';
+      list.innerHTML = `<li class="search-empty">${loading === 'done' ? 'No matches. City and county parks are in each state’s list.' : 'Searching…'}</li>`;
     }
     if (showAll) {
       // Grouped by state, states in alphabetical order
-      matches = [...all].sort((a, b) => STATES[a.code].name.localeCompare(STATES[b.code].name) || a.rank - b.rank || a.label.localeCompare(b.label));
+      matches = all.slice(0, MOST).sort((a, b) => STATES[a.code].name.localeCompare(STATES[b.code].name) || a.rank - b.rank || a.label.localeCompare(b.label));
       let lastCode = null;
       matches.forEach((m, i) => {
         if (m.code !== lastCode) {
@@ -191,7 +341,7 @@ function placeDetails(name, type, code) {
         const more = document.createElement('button');
         more.type = 'button';
         more.className = 'search-more';
-        more.textContent = `Show all ${all.length} results, by state`;
+        more.textContent = all.length > MOST ? `Show the first ${MOST} of ${all.length.toLocaleString()} results, by state` : `Show all ${all.length} results, by state`;
         more.addEventListener('click', e => { e.stopPropagation(); showAll = true; active = -1; render(); input.focus(); });
         li.append(more);
         list.append(li);
@@ -204,7 +354,7 @@ function placeDetails(name, type, code) {
     if (active >= 0) { const el = document.getElementById(`search-opt-${active}`); if (el) el.scrollIntoView({ block: 'nearest' }); }
   }
 
-  input.addEventListener('input', () => {
+  function search() {
     const q = fold(input.value.trim());
     active = -1;
     showAll = false;
@@ -214,12 +364,13 @@ function placeDetails(name, type, code) {
           .sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || (a.rank - b.rank) || a.label.localeCompare(b.label))
       : [];
     render();
-  });
+  }
+  input.addEventListener('input', () => { loadNames(); search(); });
 
   input.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown' && matches.length) { active = (active + 1) % matches.length; render(); e.preventDefault(); }
     else if (e.key === 'ArrowUp' && matches.length) { active = (active - 1 + matches.length) % matches.length; render(); e.preventDefault(); }
-    else if (e.key === 'Enter' && matches.length) { { const m = matches[Math.max(active, 0)]; window.location.href = stateUrl(m.code) + (m.type ? `#${m.type}` : ''); } e.preventDefault(); }
+    else if (e.key === 'Enter' && matches.length) { { const m = matches[Math.max(active, 0)]; window.location.href = resultUrl(m); } e.preventDefault(); }
     else if (e.key === 'Escape') { input.value = ''; all = []; matches = []; render(); input.blur(); }
   });
 
@@ -265,7 +416,7 @@ document.addEventListener('keydown', e => {
   map.append(layer);
   let current = null;
 
-  function show(path, e) {
+  function show(path) {
     if (current !== path) {
       current = path;
       const copy = document.createElementNS(ns, 'path');
@@ -273,36 +424,81 @@ document.addEventListener('keydown', e => {
       copy.setAttribute('class', 'map-hover');
       layer.replaceChildren(copy);
       tip.innerHTML = '';
+      const shot = typeof PHOTOS !== 'undefined' && PHOTOS[path.id];
+      if (shot) {
+        const img = document.createElement('img');
+        img.src = stateThumb(shot.file);
+        img.alt = '';
+        if (shot.focus) img.style.objectPosition = shot.focus;
+        tip.append(img);
+      }
       const strong = document.createElement('strong');
       strong.textContent = STATES[path.id].name;
       const n = Number(path.dataset.count || 0);
-      tip.append(strong, `${n.toLocaleString()} ${window.MAP_LABEL || 'federal places'}`);
+      const count = document.createElement('span');
+      count.textContent = `${n.toLocaleString()} ${window.MAP_LABEL || 'federal places'}`;
+      tip.append(strong, count);
       tip.hidden = false;
+      placeTip(path);
+      loadAhead.soon(path.id);
     }
-    if (e) placeTip(e.clientX, e.clientY);
-    else { const b = path.getBoundingClientRect(); placeTip(b.left + b.width / 2, b.top + b.height / 2); }
   }
   function hide() {
     current = null;
     layer.replaceChildren();
     tip.hidden = true;
   }
-  // Keep the tooltip above the cursor and inside the map area
-  function placeTip(x, y) {
-    const r = wrap.getBoundingClientRect();
-    const tw = tip.offsetWidth, th = tip.offsetHeight, gap = 16;
-    let left = x - r.left - tw / 2;
-    let top = y - r.top - th - gap;
-    left = Math.max(4, Math.min(left, r.width - tw - 4));
-    if (top < 4) top = y - r.top + gap;          // flip below the cursor near the top edge
-    tip.style.left = `${left}px`;
-    tip.style.top = `${top}px`;
+  // The card sits beside the state so it never covers it: on the right, or on the left near the edge
+  function placeTip(path) {
+    const r = wrap.getBoundingClientRect(), b = path.getBoundingClientRect();
+    const tw = tip.offsetWidth, th = tip.offsetHeight, gap = 14;
+    let left = b.right - r.left + gap;
+    if (left + tw > r.width) left = b.left - r.left - tw - gap;
+    const top = b.top - r.top + b.height / 2 - th / 2;
+    tip.style.left = `${Math.max(0, Math.min(left, r.width - tw))}px`;
+    tip.style.top = `${Math.max(0, Math.min(top, r.height - th))}px`;
   }
+
+  // Clicking a state zooms the map into it, then opens its page
+  const fullView = map.getAttribute('viewBox');
+  let leaving = false;
+  function openState(path) {
+    const go = () => (window.location.href = stateUrl(path.id));
+    loadAhead.now(path.id);
+    if (leaving || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
+    leaving = true;
+    const from = fullView.split(' ').map(Number);
+    const b = path.getBBox();
+    const w = Math.max(b.width * 1.5, (b.height * 1.5 * from[2]) / from[3], 60);
+    const h = (w * from[3]) / from[2];
+    const to = [b.x + b.width / 2 - w / 2, b.y + b.height / 2 - h / 2, w, h];
+    hide();
+    path.classList.add('is-chosen');
+    wrap.classList.add('is-zooming');
+    const ms = 450, start = performance.now();
+    const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    (function frame(now) {
+      if (!leaving) return;
+      const k = ease(Math.min(1, Math.max(0, (now - start) / ms)));
+      map.setAttribute('viewBox', from.map((v, i) => v + (to[i] - v) * k).join(' '));
+      if (k < 1) requestAnimationFrame(frame);
+    })(start);
+    setTimeout(go, ms);
+  }
+  // Coming back with the Back button: show the whole map again
+  window.addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    leaving = false;
+    map.setAttribute('viewBox', fullView);
+    wrap.classList.remove('is-zooming');
+    map.querySelectorAll('.is-chosen').forEach(p => p.classList.remove('is-chosen'));
+  });
 
   // One set of listeners on the whole map
   map.addEventListener('mousemove', e => {
+    if (leaving) return;
     const p = e.target.closest('path');
-    if (p && STATES[p.id]) show(p, e); else if (current) hide();
+    if (p && STATES[p.id]) show(p); else if (current) hide();
   });
   map.addEventListener('mouseleave', hide);
 
@@ -313,20 +509,30 @@ document.addEventListener('keydown', e => {
     path.setAttribute('role', 'link');
     path.addEventListener('focus', () => show(path));
     path.addEventListener('blur', hide);
-    path.addEventListener('click', () => (window.location.href = stateUrl(code)));
+    path.addEventListener('pointerdown', () => loadAhead.now(code));
+    path.addEventListener('click', () => openState(path));
     path.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.location.href = stateUrl(code); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openState(path); }
     });
   });
 
-  // Text list of states: easier on phones, where RI, DE, and DC are tiny tap targets.
+  // Photo grid of states: easier on phones, where RI, DE, and DC are tiny tap targets.
   const index = document.getElementById('state-index-list');
   if (index) {
     CODES.forEach(code => {
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.href = stateUrl(code);
-      a.textContent = STATES[code].name;
+      const name = document.createElement('span');
+      name.textContent = STATES[code].name;
+      const photo = typeof PHOTOS !== 'undefined' && PHOTOS[code];
+      if (photo) {
+        const img = document.createElement('img');
+        Object.assign(img, { loading: 'lazy', decoding: 'async', alt: '', width: 480, height: 360, src: stateThumb(photo.file) });
+        if (photo.focus) img.style.objectPosition = photo.focus;
+        a.append(img);
+      }
+      a.append(name);
       li.append(a);
       index.append(li);
     });
@@ -345,20 +551,26 @@ document.addEventListener('keydown', e => {
   });
 })();
 
-/* ===== State page ===== */
+/* ===== Kinds of public land, in the order the state page lists them ===== */
 const CATEGORIES = [
   { key: 'start', group: 'start', title: 'Places to start',
-    desc: 'A short, hand-picked list to get you started, across every kind of public land here.' },
+    desc: 'A short list to get you started, across every kind of public land here.' },
   { key: 'np', group: 'federal', title: 'National parks', complete: true,
     desc: 'Managed by the National Park Service and protected for their scenery, history, and recreation.' },
   { key: 'forest', group: 'federal', title: 'National forests', complete: true,
     desc: 'Managed by the U.S. Forest Service for recreation, timber, grazing, and conservation. Camping is often free and dispersed.' },
+  { key: 'grass', group: 'federal', title: 'National grasslands', optional: true,
+    desc: 'Prairie managed by the U.S. Forest Service, open for hiking, hunting, and camping much like a national forest.' },
   { key: 'refuge', group: 'federal', title: 'National wildlife refuges', complete: true,
     desc: 'Managed by the U.S. Fish and Wildlife Service for wildlife habitat. Many have trails and auto tours; some are closed to the public.' },
   { key: 'monument', group: 'federal', title: 'National monuments', complete: true,
     desc: 'Protected for natural, cultural, or historic significance and managed by the NPS, BLM, Forest Service, and others.' },
+  { key: 'nps', group: 'federal', title: 'More National Park Service sites', optional: true,
+    desc: 'Historic sites, battlefields, preserves, parkways, and memorials looked after by the National Park Service.' },
   { key: 'wild', group: 'federal', title: 'Wilderness areas', complete: true,
     desc: 'Designated under the Wilderness Act. No roads, no motorized travel, no bikes. Usually inside a park, forest, refuge, or BLM land.' },
+  { key: 'wsa', group: 'federal', title: 'Wilderness study areas', optional: true,
+    desc: 'Wild land kept in its natural state while Congress decides whether to make it wilderness.' },
   { key: 'nra', group: 'federal', title: 'National recreation areas', complete: true,
     desc: 'Managed by the NPS, Forest Service, or BLM, often around reservoirs and rivers, with recreation as the main purpose.' },
   { key: 'seashore', group: 'federal', title: 'Seashores and lakeshores', complete: true,
@@ -369,14 +581,224 @@ const CATEGORIES = [
     desc: 'Long-distance routes designated by Congress that pass through this state.' },
   { key: 'blm', group: 'federal', title: 'BLM conservation lands', complete: true,
     desc: 'Bureau of Land Management national conservation areas and national monuments. Most BLM land is undesignated open range, mainly in the West.' },
+  { key: 'blmland', group: 'federal', title: 'Open BLM land', optional: true,
+    desc: 'Everyday Bureau of Land Management land, listed by the field office that runs it. Mostly open for hiking, camping, and hunting.' },
+  { key: 'acec', group: 'federal', title: 'BLM areas of critical concern', optional: true,
+    desc: 'Places where the BLM gives extra protection to wildlife, plants, scenery, or history. Listed as ACEC, for Area of Critical Environmental Concern.' },
+  { key: 'corps', group: 'federal', title: 'Army Corps lakes and land', optional: true,
+    desc: 'Lakes, dams, and recreation areas run by the U.S. Army Corps of Engineers, often with campgrounds and boat ramps.' },
+  { key: 'fedother', group: 'federal', title: 'Other federal land', optional: true,
+    desc: 'Scenic and botanical areas, waterfowl production areas, reservoirs, and other land run by federal agencies.' },
   { key: 'sp', group: 'state', title: 'State parks', agency: 'parks',
     desc: 'Run by the state for recreation and conservation.' },
+  { key: 'srec', group: 'state', title: 'State recreation and historic areas', agency: 'parks', optional: true,
+    desc: 'State recreation areas, beaches, trails, boat launches, and historic sites.' },
+  { key: 'snp', group: 'state', title: 'State nature preserves', agency: 'parks', optional: true,
+    desc: 'Set aside to protect rare plants, animals, and landforms. Stay on the trails; some need a permit or are closed to visitors.' },
   { key: 'sf', group: 'state', title: 'State forests', agency: 'parks',
     desc: 'Managed like national forests, but by the state.' },
   { key: 'wma', group: 'state', title: 'State wildlife areas', agency: 'wildlife',
     desc: 'Managed for wildlife habitat, and often open to hunting, fishing, and birding.' },
+  { key: 'hunt', group: 'state', title: 'Public hunting areas', agency: 'wildlife', optional: true,
+    desc: 'Land open to the public for hunting. Check the current season and rules, and carry your license.' },
+  { key: 'fish', group: 'state', title: 'Public fishing areas', agency: 'wildlife', optional: true,
+    desc: 'Lakes, streams, and landings kept open for public fishing. Some are run by a city or a park district with its own rules.' },
+  { key: 'swild', group: 'state', title: 'State wilderness', agency: 'parks', optional: true,
+    desc: 'Land a state protects as wilderness, separate from the federal system.' },
+  { key: 'sother', group: 'state', title: 'Other state land', optional: true,
+    desc: 'State-run places that don’t fit the lists above. Check what’s allowed before you go.' },
+  { key: 'trust', group: 'state', title: 'State trust land', optional: true,
+    desc: 'Scattered land a state holds to earn money for schools. Many states ask for a permit before you hike, camp, or hunt on it.' },
+  { key: 'local', group: 'local', title: 'City and county parks', optional: true,
+    desc: 'Parks and open space run by cities, counties, and park districts, an acre or larger.' },
 ];
 
+/* ===== Place records: rows, distances, and the place page ===== */
+function milesBetween([a, b], [c, d]) {
+  const r = Math.PI / 180;
+  const h = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 7918 * Math.asin(Math.sqrt(h));
+}
+const milesText = m => (m < 1 ? 'Under 1 mile' : `${Math.round(m).toLocaleString()} ${Math.round(m) === 1 ? 'mile' : 'miles'}`);
+
+// One line in a list, linking to the place's own page
+function placeRow(p, code, { away, showType, note, thumb } = {}) {
+  const a = document.createElement('a');
+  a.className = 'place-row';
+  a.href = recordUrl(p, code);
+  if (thumb) {
+    a.append(Object.assign(document.createElement('img'), { className: 'place-thumb', alt: '', loading: 'lazy', width: 96, height: 64, src: thumb }));
+  }
+  const text = document.createElement('span');
+  text.className = 'place-text';
+  const size = totalAcres(p);
+  const facts = [showType && TYPE_LABELS[p.t], countyOf(p), size && acres(size), away != null && `${milesText(away)} away`];
+  [['place-name', p.name], ['place-note', note], ['place-facts-line', facts.filter(Boolean).join(' · ')]].forEach(([cls, value]) => {
+    if (!value) return;
+    const el = document.createElement('span');
+    el.className = cls;
+    el.textContent = value;
+    text.append(el);
+  });
+  const chev = document.createElement('span');
+  chev.className = 'chev';
+  chev.setAttribute('aria-hidden', 'true');
+  a.append(text, chev);
+  return a;
+}
+// Big places cross several counties, so only smaller ones name theirs
+const countyOf = p => (p.county && totalAcres(p) < 15000 ? p.county : '');
+
+// Features on the state's own map, in the order they are shown
+const FEATURES = [
+  ['Staying over', { camp: 'Camping', cabin: 'Cabins or lodge' }],
+  ['On the water', { ramp: 'Boat ramp', paddle: 'Paddling or small boat launch', marina: 'Marina', dock: 'Boat dock', beach: 'Beach', swim: 'Boat swim area', fish: 'Fishing access' }],
+  ['On the trail', { trail: 'Trailheads', mtb: 'Mountain biking', horse: 'Horse trails' }],
+  ['While you’re there', { picnic: 'Picnic areas', play: 'Playground', disc: 'Disc golf', nature: 'Nature or visitor center', view: 'Scenic overlook', birds: 'Wildlife watching', archery: 'Archery range', dog: 'Dog park' }],
+  ['Handy to know', { wc: 'Restrooms', shower: 'Showers', water: 'Drinking water' }],
+];
+
+(function setupPlacePage() {
+  const page = document.getElementById('place-page');
+  if (!page) return;
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const code = (q.get('state') || '').toUpperCase();
+  const places = Object.values(placesOf(code));
+  const locals = localsOf(code);
+  const d = q.get('in') === 'local' ? locals.find(p => p.slug === q.get('place')) : places.find(p => slugOf(p.name) === q.get('place'));
+  if (!d) {
+    document.title = 'Place not found | Teton';
+    $('place-name').textContent = 'Place not found';
+    $('place-summary').innerHTML = 'That link doesn’t match a place. Try the search box, or <a href="index.html">pick a state from the map</a>.';
+    $('place-body').hidden = true;
+    $('place-crumbs').hidden = true;
+    return;
+  }
+  const { name } = d;
+  const state = STATES[code].name;
+  const group = CATEGORIES.find(c => c.key === d.t);
+  const county = countyOf(d);
+  document.title = `${name}, ${state} | Teton`;
+  $('place-name').textContent = name;
+  $('place-state').textContent = `← ${group ? `${group.title} in ` : ''}${state}`;
+  $('place-state').href = `${stateUrl(code)}#${d.t}`;
+  $('place-kind').textContent = `${TYPE_LABELS[d.t]} · ${county ? `${county}, ` : ''}${state}`;
+
+  // A plain summary: our own note if there is one, then the facts
+  const has = new Set(d.has || []);
+  const others = (PLACE_STATES[name] || []).filter(c => c !== code && !STATE_TYPES.has(d.t) || SHARED_STATE_PLACES.has(name) && c !== code);
+  const size = d.land && d.water ? `${acres(d.land)} of land and ${acres(d.water)} of water`
+    : d.land ? acres(d.land) : d.about ? `About ${acres(d.about).toLowerCase()}` : d.water ? `${acres(d.water)} of water` : '';
+  const where = county && !others.length ? `${county}, ${state}` : state;
+  const offers = [['camp', 'camping'], ['cabin', 'cabins or a lodge'], ['ramp', 'a boat ramp'], ['beach', 'a beach'], ['trail', 'trails'], ['mtb', 'mountain biking'], ['horse', 'horse trails']]
+    .filter(([k]) => has.has(k)).map(x => x[1]);
+  const listed = offers.length > 1 ? `${offers.slice(0, -1).join(', ')} and ${offers[offers.length - 1]}` : offers[0];
+  const note = ((typeof NOTES !== 'undefined' && NOTES[code]) || {})[name];
+  $('place-summary').textContent = [
+    note,
+    size ? `${size} in ${where}.` : note ? '' : `In ${where}.`,
+    listed ? `You’ll find ${listed}.` : '',
+  ].filter(Boolean).join(' ');
+
+  const link = (href, text, cls) => Object.assign(document.createElement('a'), { href, textContent: text, className: cls || '', target: '_blank', rel: 'noopener' });
+  // Named places are found by name; a bare map point is only used when the name is too common to search
+  const directions = d.addr ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${name}, ${d.addr}`)}`
+    : d.at ? `https://www.google.com/maps/dir/?api=1&destination=${d.at.join(',')}` : mapsUrl(name, code);
+  $('place-actions').append(
+    link(directions, d.addr || d.at ? 'Get directions' : 'Open in Google Maps', 'tile-btn'),
+    link(webUrl(name, code), 'Find the official page', 'tile-btn tile-btn-ghost'));
+
+  const HUNT = { OPEN: 'Open to hunting', RESTRICTED: 'Restricted: check where and when', NONE: 'Not allowed' };
+  const OPEN = { OPEN: 'Open to the public', LIMITS: 'Some limits: check for permits, seasons, or closed areas' };
+  const text = value => document.createTextNode(value);
+  const facts = [
+    ['Land', d.land && text(acres(d.land))],
+    ['Water', d.water && text(acres(d.water))],
+    ['Size', !d.land && d.about && text(`About ${acres(d.about).toLowerCase()}${others.length ? ` in ${state}` : ''}`)],
+    ['Access', OPEN[d.access] && text(OPEN[d.access])],
+    ['Hunting', d.hunt && text(HUNT[d.hunt])],
+    ['Run by', (d.by || agencyFor(d.t, name, code)) && text(d.by || agencyFor(d.t, name, code))],
+    ['County', county && text(county)],
+    ['Address', d.addr && text(d.addr)],
+    ['Nearest town', !d.addr && d.town && text(d.town)],
+    ['Phone', d.phone && Object.assign(document.createElement('a'), { href: `tel:${d.phone.replace(/[^\d]/g, '').slice(0, 10)}`, textContent: d.phone })],
+    ['Map point', d.at && text(d.at.join(', '))],
+  ];
+  facts.forEach(([label, value]) => {
+    if (!value) return;
+    const row = document.createElement('div');
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = label;
+    dd.append(value);
+    if (label === 'Hunting' && d.map) dd.append(document.createElement('br'), link(d.map, 'Hunting map (PDF) ↗'));
+    row.append(dt, dd);
+    $('place-facts').append(row);
+  });
+  if (others.length) {
+    const row = document.createElement('div');
+    const dt = Object.assign(document.createElement('dt'), { textContent: 'Also in' });
+    const dd = document.createElement('dd');
+    others.forEach((c, i) => dd.append(i ? ', ' : '', Object.assign(document.createElement('a'), { href: placeUrl(name, c), textContent: STATES[c].name })));
+    row.append(dt, dd);
+    $('place-facts').append(row);
+  }
+
+  // Features are only known where the state publishes them
+  const rich = DETAILS[code].places && DETAILS[code].places[name];
+  $('place-features-section').hidden = !rich;
+  FEATURES.forEach(([title, items]) => {
+    const on = Object.keys(items).filter(k => has.has(k));
+    if (!on.length) return;
+    const div = document.createElement('div');
+    const h = document.createElement('h3');
+    h.textContent = title;
+    const ul = document.createElement('ul');
+    on.forEach(k => ul.append(Object.assign(document.createElement('li'), { textContent: items[k] })));
+    div.append(h, ul);
+    $('place-features').append(div);
+  });
+  $('place-features-none').hidden = has.size > 0;
+  $('place-features-note').hidden = !has.size;
+
+  // Where it is: the state's outline with a dot
+  const polys = DETAILS[code].outline;
+  if (polys.length) {
+    const pts = polys.flat(2);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    const k = Math.cos((((y0 + y1) / 2) * Math.PI) / 180);
+    const f = 300 / Math.max((x1 - x0) * k, y1 - y0);
+    const at = (lon, lat) => [((lon - x0) * k * f + 10).toFixed(1), ((y1 - lat) * f + 10).toFixed(1)];
+    const path = polys.map(poly => poly.map(ring => `M${ring.map(p => at(...p).join(' ')).join('L')}Z`).join('')).join('');
+    let dot = '';
+    if (d.at) {
+      const [cx, cy] = at(d.at[1] > 0 ? d.at[1] - 360 : d.at[1], d.at[0]);
+      dot = `<circle class="halo" cx="${cx}" cy="${cy}" r="13"/><circle cx="${cx}" cy="${cy}" r="6"/>`;
+    }
+    $('place-map').innerHTML = `<svg viewBox="0 0 ${((x1 - x0) * k * f + 20).toFixed(0)} ${((y1 - y0) * f + 20).toFixed(0)}" role="img" aria-label="Map of ${state}${d.at ? ' with this place marked' : ''}"><path d="${path}"/>${dot}</svg>`;
+  }
+
+  const photo = d.slug ? null : photoFor(name);
+  if (photo) $('place-photo').append(placePhoto(name, photo));
+
+  $('place-nearby-section').hidden = !d.at;
+  if (d.at) {
+    [...places, ...locals].filter(p => p !== d && p.at)
+      .map(p => [p, milesBetween(d.at, p.at)])
+      .sort((a, b) => a[1] - b[1]).slice(0, 8)
+      .forEach(([p, away]) => {
+        const li = document.createElement('li');
+        li.append(placeRow(p, code, { away, showType: true }));
+        $('place-nearby').append(li);
+      });
+  }
+  $('place-source').textContent = `Facts from the ${rich ? 'Ohio Department of Natural Resources' : 'U.S. Geological Survey’s Protected Areas Database (PAD-US 4.1)'}, checked December 2026.${d.at ? ' Big places are measured from one point, so distances are rough.' : ''} Rules, hours, and closures change, so check with whoever runs it before you go.`;
+})();
+
+
+/* ===== State page ===== */
 (function setupStatePage() {
   const nameEl = document.getElementById('state-name');
   if (!nameEl) return;
@@ -391,6 +813,7 @@ const CATEGORIES = [
     nameEl.textContent = 'State not found';
     infoEl.innerHTML = 'That link doesn’t match a state. <a href="index.html">Pick one from the map</a> instead.';
     content.hidden = true;
+    document.getElementById('surprise').hidden = true;
     return;
   }
 
@@ -399,26 +822,34 @@ const CATEGORIES = [
   // State photo (optional; see photos.js): fills the whole banner, with the state name over it
   const photo = (typeof PHOTOS !== 'undefined' && PHOTOS[code]) || null;
   if (photo) {
+    // The small copy shows straight away; the full photo fades in over it when it arrives
+    const hero = document.getElementById('state-hero');
+    const small = document.getElementById('hero-photo');
+    const full = small.cloneNode();
+    full.id = 'hero-photo-full';
+    small.classList.add('is-small');
+    small.after(full);
+    [small, full].forEach(el => { if (photo.focus) el.style.backgroundPosition = photo.focus; });
+    small.style.backgroundImage = `url("${stateThumb(photo.file)}")`;
+    hero.classList.add('has-photo');
     const img = new Image();
     img.onload = () => {
-      const el = document.getElementById('hero-photo');
-      el.style.backgroundImage = `url("${photo.file}")`;
-      if (photo.focus) el.style.backgroundPosition = photo.focus;
-      document.getElementById('state-hero').classList.add('has-photo');
-      const credit = document.getElementById('hero-credit');
-      if (photo.credit) {
-        const link = (text, href) => { const l = document.createElement('a'); l.textContent = text; l.href = href; l.target = '_blank'; l.rel = 'noopener'; return l; };
-        credit.textContent = photo.credit;
-        if (photo.by) {
-          const by = document.createElement('span');
-          by.append('Photo: ', photo.source ? link(photo.by, photo.source) : photo.by);
-          if (photo.license) by.append(', ', photo.licenseUrl ? link(photo.license, photo.licenseUrl) : photo.license.toLowerCase());
-          credit.append(by);
-        }
-        credit.hidden = false;
-      }
+      full.style.backgroundImage = `url("${photo.file}")`;
+      hero.classList.add('is-sharp');
     };
     img.src = photo.file;
+    const credit = document.getElementById('hero-credit');
+    if (photo.credit) {
+      const link = (text, href) => { const l = document.createElement('a'); l.textContent = text; l.href = href; l.target = '_blank'; l.rel = 'noopener'; return l; };
+      credit.textContent = photo.credit;
+      if (photo.by) {
+        const by = document.createElement('span');
+        by.append('Photo: ', photo.source ? link(photo.by, photo.source) : photo.by);
+        if (photo.license) by.append(', ', photo.licenseUrl ? link(photo.license, photo.licenseUrl) : photo.license.toLowerCase());
+        credit.append(by);
+      }
+      credit.hidden = false;
+    }
   }
   nameEl.textContent = state.name;
   infoEl.textContent = state.info;
@@ -433,25 +864,69 @@ const CATEGORIES = [
   // Category title for use after "has no": lowercase, but keep BLM in capitals
   const inSentence = s => s.toLowerCase().replace('blm', 'BLM').replace('seashores and', 'seashores or');
 
+  // "Places to start" rotates: the first visit shows the hand-picked places, and each later visit
+  // shows the next few from the same state's best-known places that have photos.
+  const SHOWN = 5;
+  const startPool = (() => {
+    const picked = state.places.filter(([n]) => photoFor(n));
+    const have = new Set(picked.map(([n]) => n));
+    const pictures = new Set(picked.map(([n]) => photoFor(n).source));
+    // Everything else with a photo, taking one of each kind in turn so every set is a mix
+    const kinds = [state.parks.map(p => [`${p} National Park`, 'np']),
+      ...['monument', 'forest', 'nra', 'seashore', 'trail', 'blm', 'river', 'wild', 'refuge', 'sp']
+        .map(t => ((LANDS[t] || {})[code] || []).map(n => [n, t]))]
+      .map(list => list.filter(([n]) => photoFor(n) && !photoFor(n).listOnly));
+    const more = [];
+    for (let i = 0; kinds.some(k => i < k.length); i++) {
+      kinds.forEach(k => {
+        if (!k[i] || have.has(k[i][0])) return;
+        have.add(k[i][0]);
+        // Two places can share one picture; only show it once
+        const { source } = photoFor(k[i][0]);
+        if (pictures.has(source)) return;
+        pictures.add(source);
+        more.push(k[i]);
+      });
+    }
+    const pool = [...picked, ...more].slice(0, SHOWN * 3); // up to three sets
+    if (pool.length < SHOWN) pool.push(...state.places.filter(([n]) => !have.has(n)));
+    return pool;
+  })();
+  const rotates = startPool.length > SHOWN;
+  const turnKey = `teton-start-${code}`;
+  let turn = 0;
+  try { turn = Number(localStorage.getItem(turnKey)) || 0; } catch (e) { /* storage unavailable */ }
+  function saveTurn() {
+    try { localStorage.setItem(turnKey, (turn + 1) % startPool.length); } catch (e) { /* storage unavailable */ }
+  }
+  // A page built ahead of time (see loadAhead) only counts once the visitor really opens it
+  if (document.prerendering) document.addEventListener('prerenderingchange', saveTurn, { once: true });
+  else saveTurn();
+  const startPlaces = () => (rotates
+    ? Array.from({ length: SHOWN }, (_, i) => startPool[(turn * SHOWN + i) % startPool.length])
+    : startPool);
+
+  const byType = {};
+  Object.values(placesOf(code)).forEach(p => (byType[p.t] = byType[p.t] || []).push(p));
   function itemsFor(cat) {
     const notes = (typeof NOTES !== 'undefined' && NOTES[code]) || {};
-    if (cat.key === 'start') return state.places.map(([n, t]) => ({ name: n, type: t, kind: TYPE_LABELS[t] || '', note: notes[n] }));
-    if (cat.key === 'np') return state.parks.map(p => ({ name: `${p} National Park`, type: 'np', note: notes[`${p} National Park`] }));
-    const list = new Set((LANDS[cat.key] || {})[code] || []);
-    if (!cat.complete) state.places.forEach(([n, t]) => { if (t === cat.key) list.add(n); });
-    return [...list].sort((a, b) => a.localeCompare(b)).map(name => ({ name, type: cat.key, note: notes[name] }));
+    if (cat.key === 'start') return startPlaces().map(([n, t]) => ({ name: n, type: t, kind: TYPE_LABELS[t] || '', note: notes[n] }));
+    const list = cat.key === 'local' ? localsOf(code) : byType[cat.key] || [];
+    return [...list].sort((a, b) => a.name.localeCompare(b.name)).map(d => ({ name: d.name, d, note: d.slug ? '' : notes[d.name] }));
   }
 
   const counts = {};
-  CATEGORIES.forEach(c => (counts[c.key] = itemsFor(c).length));
+  CATEGORIES.forEach(c => (counts[c.key] = c.key === 'start' ? startPlaces().length : c.key === 'local' ? DETAILS[code].local : (byType[c.key] || []).length));
   const federalTotal = CATEGORIES.filter(c => c.group === 'federal').reduce((n, c) => n + counts[c.key], 0);
   document.getElementById('state-total').textContent =
-    `${federalTotal.toLocaleString()} federal places listed, plus highlights from the state’s parks, forests, and wildlife areas.`;
+    // Ohio's fishing list is mostly city and park-district water, so it isn't counted as state land
+    [['federal', federalTotal], ['state', CATEGORIES.filter(c => c.group === 'state' && !(code === 'OH' && c.key === 'fish')).reduce((n, c) => n + counts[c.key], 0)], ['local', counts.local]]
+      .filter(([, n]) => n).map(([word, n]) => `${n.toLocaleString()} ${word}`).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' places';
 
   // Side menu: one line per kind of public land, grouped Federal / State.
   // On small screens it is replaced by the dropdown below (see styles.css).
   const listEl = document.getElementById('category-list');
-  const groups = [['start', null], ['federal', 'Federal land'], ['state', 'State land']];
+  const groups = [['start', null], ['federal', 'Federal land'], ['state', 'State land'], ['local', 'Local land']];
   const buttons = {};
   groups.forEach(([g, label]) => {
     const section = document.createElement('div');
@@ -466,7 +941,7 @@ const CATEGORIES = [
     grid.className = 'type-list';
     const missing = [];
     CATEGORIES.filter(c => c.group === g).forEach(c => {
-      if (!counts[c.key]) { missing.push(inSentence(c.title)); return; }
+      if (!counts[c.key]) { if (!c.optional) missing.push(inSentence(c.title)); return; }
       const li = document.createElement('li');
       const b = document.createElement('button');
       b.type = 'button';
@@ -492,7 +967,7 @@ const CATEGORIES = [
         ? `${missing.slice(0, -1).join(', ')} or ${missing[missing.length - 1]}`
         : missing[0];
       p.textContent = g === 'state'
-        ? `We haven’t listed ${list} for ${state.name} yet.`
+        ? `No ${list} on record for ${state.name}.`
         : `${state.name} has no ${list}.`;
       section.append(p);
     }
@@ -529,7 +1004,7 @@ const CATEGORIES = [
     ddList.setAttribute('role', 'listbox');
     ddList.hidden = true;
     const opts = [];
-    [['start', null], ['federal', 'Federal land'], ['state', 'State land']].forEach(([g, glabel]) => {
+    groups.forEach(([g, glabel]) => {
       const items = CATEGORIES.filter(c => c.group === g && counts[c.key]);
       if (!items.length) return;
       if (glabel) {
@@ -549,7 +1024,7 @@ const CATEGORIES = [
         t.textContent = c.title;
         const n = document.createElement('span');
         n.className = 'dd-count';
-        n.textContent = counts[c.key];
+        n.textContent = counts[c.key].toLocaleString();
         li.append(t, n);
         li.addEventListener('click', () => { close(); select(c.key, true); ddBtn.focus(); });
         ddList.append(li);
@@ -582,7 +1057,7 @@ const CATEGORIES = [
     barSelect = {
       set value(key) {
         const c = CATEGORIES.find(x => x.key === key);
-        ddText.textContent = c ? `${c.title} (${counts[key] || 0})` : '';
+        ddText.textContent = c ? `${c.title} (${(counts[key] || 0).toLocaleString()})` : '';
         opts.forEach(o => o.setAttribute('aria-selected', String(o.dataset.key === key)));
       },
     };
@@ -606,94 +1081,183 @@ const CATEGORIES = [
   const placeList = document.getElementById('place-list');
   const empty = document.getElementById('panel-empty');
   const link = document.getElementById('panel-link');
+  // Shows the next set of places to start
+  const more = document.getElementById('start-more');
+  more.addEventListener('click', () => {
+    turn += 1;
+    saveTurn();
+    select('start');
+    placeList.classList.remove('is-new');
+    void placeList.offsetWidth; // restart the fade
+    placeList.classList.add('is-new');
+    const panel = document.getElementById('category-panel');
+    if (panel.getBoundingClientRect().top < 0) panel.scrollIntoView({ block: 'start' });
+  });
   let currentItems = [];
+  let showCards = false; // only the short "Places to start" list is shown as photo cards
 
-  function renderList(q = '') {
-    const fq = fold(q.trim());
-    const shown = fq ? currentItems.filter(it => fold(it.name).includes(fq)) : currentItems;
-    placeList.innerHTML = '';
-    placeList.classList.toggle('two-col', shown.length > 12);
-    shown.forEach((it, i) => {
+  // "Places to start": photo cards, one large and the rest smaller
+  function renderCards() {
+    const photoOf = it => photoFor(it.name);
+    // The large card goes to the first place whose photo is big and wide enough
+    const lead = currentItems.find(it => photoOf(it) && !photoOf(it).tight) || currentItems[0];
+    [lead, ...currentItems.filter(it => it !== lead)].forEach(it => {
+      const photo = photoOf(it);
       const li = document.createElement('li');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'place-row';
-      btn.setAttribute('aria-expanded', 'false');
-      // Left: name with its land type underneath. Right: shared-state tag and chevron.
+      const btn = document.createElement('a');
+      btn.className = 'photo-card';
+      btn.href = placeUrl(it.name, code);
+      const img = document.createElement('img');
+      img.src = photo ? photo.file : 'images/state-banner-mountains.svg';
+      img.alt = '';
+      img.loading = 'lazy';
+      btn.append(img);
       const text = document.createElement('span');
-      text.className = 'place-text';
-      const n = document.createElement('span');
-      n.className = 'place-name';
-      n.textContent = it.name;
-      text.append(n);
-      if (it.note) {
-        const nt = document.createElement('span');
-        nt.className = 'place-note';
-        nt.textContent = it.note;
-        text.append(nt);
-      }
-      if (it.kind) {
-        const k = document.createElement('span');
-        k.className = 'kind';
-        k.textContent = it.kind;
-        text.append(k);
-      }
-      btn.append(text);
-      const meta = document.createElement('span');
-      meta.className = 'place-meta';
-      const shared = (PLACE_STATES[it.name] || []).filter(c => c !== code);
-      if (shared.length) {
-        const tag = document.createElement('span');
-        tag.className = 'shared-tag';
-        tag.textContent = `+${shared.length} state${shared.length > 1 ? 's' : ''}`;
-        tag.title = `Also in ${shared.map(c => STATES[c].name).join(', ')}`;
-        meta.append(tag);
-      }
-      const chev = document.createElement('span');
-      chev.className = 'chev';
-      chev.setAttribute('aria-hidden', 'true');
-      meta.append(chev);
-      btn.append(meta);
-      li.append(btn);
-      let detail = null;
-      btn.addEventListener('click', () => {
-        const open = btn.getAttribute('aria-expanded') !== 'true';
-        btn.setAttribute('aria-expanded', String(open));
-        li.classList.toggle('open', open);
-        if (open && !detail) { detail = placeDetails(it.name, it.type, code); li.append(detail); }
-        if (detail) detail.hidden = !open;
+      text.className = 'photo-card-text';
+      [['kind', it.kind && !it.name.includes(it.kind) ? it.kind : ''], ['place-name', it.name], ['place-note', it.note]].forEach(([cls, value]) => {
+        if (!value) return;
+        const el = document.createElement('span');
+        el.className = cls;
+        el.textContent = value;
+        text.append(el);
       });
+      btn.append(text);
+      li.append(btn);
       placeList.append(li);
     });
-    if (fq && !shown.length) {
+    fadeUp(placeList.children);
+  }
+
+  // Filters and sorting, for states with full records
+  const tools = document.getElementById('panel-tools');
+  const count = document.getElementById('panel-count');
+  const sort = document.getElementById('panel-sort');
+  const chips = document.getElementById('panel-chips');
+  const wanted = new Set();
+  let here = null;
+  const TESTS = [['camp', 'Camping'], ['ramp', 'Boat ramp'], ['beach', 'Beach'], ['mtb', 'Mountain biking'], ['horse', 'Horse trails'], ['open', 'Open to hunting'], ['public', 'Open to the public']];
+  const passes = (d, k) => (k === 'open' ? d.hunt === 'OPEN' : k === 'public' ? d.access === 'OPEN' : (d.has || []).includes(k));
+
+  function setupTools() {
+    const recs = currentItems.map(it => it.d).filter(Boolean);
+    tools.hidden = showCards || currentItems.length <= 12;
+    wanted.clear();
+    sort.value = 'name';
+    chips.replaceChildren();
+    if (tools.hidden) return;
+    // Outside the parks, most places have no features recorded, so a filter would hide places that do have them
+    const mapped = recs.filter(d => d.has).length >= recs.length * 0.6;
+    TESTS.forEach(([k, label]) => {
+      const n = recs.filter(d => passes(d, k)).length;
+      if (!n || n === recs.length || (k !== 'open' && k !== 'public' && !mapped)) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = label;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => {
+        const on = !wanted.delete(k);
+        if (on) wanted.add(k);
+        b.setAttribute('aria-pressed', String(on));
+        empty.hidden = true;
+        renderList(filterInput.value);
+      });
+      chips.append(b);
+    });
+  }
+
+  function applyTools(items) {
+    if (tools.hidden) return items;
+    const rows = items.map(it => ({ ...it })).filter(it => [...wanted].every(k => passes(it.d, k)));
+    if (sort.value === 'size') rows.sort((a, b) => totalAcres(b.d) - totalAcres(a.d));
+    if (sort.value === 'near' && here) {
+      rows.forEach(it => (it.away = it.d.at ? milesBetween(here, it.d.at) : null));
+      rows.sort((a, b) => (a.away ?? 1e9) - (b.away ?? 1e9));
+    }
+    return rows;
+  }
+
+  sort.addEventListener('change', () => {
+    const redraw = () => { empty.hidden = true; renderList(filterInput.value); };
+    if (sort.value !== 'near' || here) { redraw(); return; }
+    const failed = () => { sort.value = 'name'; redraw(); count.textContent = 'Couldn’t get your location, so this is still A to Z.'; };
+    if (!('geolocation' in navigator)) { failed(); return; }
+    count.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(p => { here = [p.coords.latitude, p.coords.longitude]; redraw(); }, failed, { timeout: 10000, maximumAge: 600000 });
+  });
+
+  const PAGE = 200; // long lists are drawn a page at a time
+  let limit = PAGE;
+  const moreRows = document.getElementById('list-more');
+  moreRows.addEventListener('click', () => { const from = limit; limit += PAGE; renderList(filterInput.value, true); placeList.querySelectorAll('.place-row')[from]?.focus({ preventScroll: true }); });
+
+  function renderList(q = '', keep = false) {
+    if (!keep) limit = PAGE;
+    const fq = fold(q.trim());
+    const shown = applyTools(fq ? currentItems.filter(it => fold(it.name).includes(fq)) : currentItems);
+    placeList.innerHTML = '';
+    placeList.classList.toggle('two-col', shown.length > 12);
+    placeList.classList.toggle('photo-cards', showCards);
+    // Small photos when most of the list has one; the rest get a plain tile so names line up
+    const showThumbs = !showCards && currentItems.length > 0 && !currentItems[0].d.slug && currentItems.filter(it => photoFor(it.name)).length * 2 >= currentItems.length;
+    placeList.classList.toggle('has-thumbs', showThumbs);
+    moreRows.hidden = true;
+    if (showCards) { renderCards(); return; }
+    count.textContent = tools.hidden ? '' : `${shown.length.toLocaleString()} ${shown.length === 1 ? 'place' : 'places'}`;
+    shown.slice(0, limit).forEach(it => {
+      const li = document.createElement('li');
+      const photo = it.d.slug ? null : photoFor(it.name);
+      const thumb = showThumbs && (photo ? placeThumb(photo.file) : 'images/state-banner-mountains.svg');
+      li.append(placeRow(it.d, code, { away: it.away, note: it.note, thumb }));
+      placeList.append(li);
+    });
+    moreRows.hidden = shown.length <= limit;
+    moreRows.textContent = `Show more (${(shown.length - limit).toLocaleString()} left)`;
+    if (currentItems.length && !shown.length) {
       empty.hidden = false;
-      empty.textContent = `Nothing matches “${q.trim()}”.`;
+      empty.textContent = fq ? `Nothing matches “${q.trim()}”.` : 'Nothing here matches those filters.';
     }
   }
 
+  let wantedKey = null; // the list being loaded, unless another is picked meanwhile
   function select(key, fromUser) {
+    if (key !== 'local') wantedKey = null;
     const cat = CATEGORIES.find(c => c.key === key) || CATEGORIES[0];
+    // City and county parks are a bigger file, fetched the first time they're wanted
+    if (cat.key === 'local' && counts.local && !(window.LOCAL && LOCAL[code])) {
+      title.textContent = cat.title;
+      desc.textContent = 'Loading…';
+      const file = document.createElement('script');
+      file.src = `js/data/places/${code}-local.js${new URL(document.querySelector('script[src*="js/app.js"]').src).search}`;
+      wantedKey = key;
+      file.onload = () => { if (wantedKey === key) select(key, fromUser); };
+      file.onerror = () => { desc.textContent = 'That list didn’t load. Check your connection and try again.'; file.remove(); };
+      document.head.append(file);
+      return;
+    }
     Object.values(buttons).forEach(b => b.removeAttribute('aria-current'));
     if (buttons[cat.key]) buttons[cat.key].setAttribute('aria-current', 'true');
     if (barSelect) barSelect.value = cat.key;
 
     currentItems = itemsFor(cat);
+    showCards = cat.key === 'start';
+    more.hidden = !(showCards && rotates);
     title.textContent = cat.title;
     desc.textContent = cat.desc;
 
     const agency = cat.agency ? agencies[cat.agency] : '';
-    note.textContent = cat.complete
-      ? `Complete list for ${state.name}, including places shared with neighboring states.`
-      : cat.agency
-        ? `Highlights, not a full list.${agency ? ` The full system is run by ${agency}.` : ''}`
-        : '';
+    const rich = code === 'OH' && cat.group === 'state';
+    note.textContent = cat.key === 'start' ? ''
+      : cat.complete ? `Complete list for ${state.name}, including places shared with neighboring states.`
+        : `Every one on record with the ${rich ? 'Ohio Department of Natural Resources' : 'U.S. Geological Survey'}, checked December 2026.${agency ? ` Run mostly by ${agency}.` : ''}`;
     note.hidden = !note.textContent;
 
     empty.hidden = currentItems.length > 0;
     empty.textContent = currentItems.length ? '' :
       cat.complete ? `${state.name} has no ${inSentence(cat.title)}.`
-                   : `We haven’t listed these yet.${agency ? ` See ${agency} for the full list.` : ''}`;
+                   : 'None on record.';
 
+    setupTools();
     filterInput.value = '';
     filterWrap.hidden = currentItems.length <= 12;
     renderList();
@@ -720,13 +1284,11 @@ const CATEGORIES = [
 
 /* ===== Shaded map ===== */
 const MAP_METRICS = {
-  all:    { label: 'federal places', count: c => STATES[c].parks.length +
-            ['forest', 'refuge', 'seashore', 'monument', 'nra', 'trail', 'river', 'wild', 'blm']
-              .reduce((n, t) => n + ((LANDS[t] || {})[c] || []).length, 0) },
+  all:    { label: 'federal places', count: c => PLACE_COUNTS[c].all },
   np:     { label: 'national parks', count: c => STATES[c].parks.length },
-  wild:   { label: 'wilderness areas', count: c => ((LANDS.wild || {})[c] || []).length },
-  forest: { label: 'national forests', count: c => ((LANDS.forest || {})[c] || []).length },
-  refuge: { label: 'wildlife refuges', count: c => ((LANDS.refuge || {})[c] || []).length },
+  wild:   { label: 'wilderness areas', count: c => PLACE_COUNTS[c].wild },
+  forest: { label: 'national forests', count: c => PLACE_COUNTS[c].forest },
+  refuge: { label: 'wildlife refuges', count: c => PLACE_COUNTS[c].refuge },
 };
 const SHADES = ['#e6dcc6', '#bdd5e5', '#7fabca', '#3f6f9c', '#1b2f5e'];
 
@@ -885,10 +1447,71 @@ const SHADES = ['#e6dcc6', '#bdd5e5', '#7fabca', '#3f6f9c', '#1b2f5e'];
   sel.addEventListener('change', () => { if (sel.value) location.href = stateUrl(sel.value); });
 })();
 
-/* ===== Merch signup: confirmation after the form posts back ===== */
-(function setupSignup() {
-  const done = document.getElementById('signup-done');
-  if (done && new URLSearchParams(location.search).has('subscribed')) done.hidden = false;
+/* ===== Shop: quick-shop popup and the Teton signup popup ===== */
+(function setupShop() {
+  const quick = document.getElementById('quick-shop');
+  const offer = document.getElementById('offer');
+  if (!quick || !offer) return;
+  const $ = id => document.getElementById(id);
+
+  // Both popups close with ×, Escape, or a click on the backdrop
+  [quick, offer].forEach(dlg => {
+    dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  });
+
+  const products = [...document.querySelectorAll('.product')];
+  let current = 0;
+  function show(i) {
+    current = (i + products.length) % products.length;
+    const p = products[current];
+    const img = p.querySelector('img');
+    $('quick-img').src = img.src;
+    $('quick-img').alt = img.alt;
+    $('quick-name').textContent = p.querySelector('.product-name').textContent;
+    $('quick-price').textContent = p.querySelector('.price').textContent;
+    $('quick-about').textContent = p.dataset.about;
+    const buy = p.dataset.buy;
+    if (buy) $('quick-buy').href = buy;
+    $('quick-buy').hidden = !buy;
+    $('quick-soon').hidden = !!buy;
+  }
+  products.forEach((p, i) => p.addEventListener('click', () => { show(i); quick.showModal(); }));
+  $('quick-prev').addEventListener('click', () => show(current - 1));
+  $('quick-next').addEventListener('click', () => show(current + 1));
+  quick.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(current - 1);
+    if (e.key === 'ArrowRight') show(current + 1);
+  });
+
+  const KEY = 'teton-shop-signed-up';
+  let signedUp = false;
+  try { signedUp = localStorage.getItem(KEY) === '1'; } catch { /* storage unavailable */ }
+
+  // Netlify collects the form once the site is published there; other servers show the error
+  $('offer-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('[type="submit"]');
+    btn.disabled = true;
+    $('offer-error').hidden = true;
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(new FormData(e.target)).toString(),
+      });
+      if (!res.ok) throw new Error(res.status);
+      try { localStorage.setItem(KEY, '1'); } catch { /* storage unavailable */ }
+      $('offer-ask').hidden = true;
+      $('offer-done').hidden = false;
+      offer.setAttribute('aria-label', 'You’re in');
+    } catch {
+      $('offer-error').hidden = false;
+    }
+    btn.disabled = false;
+  });
+
+  if (!signedUp) offer.showModal();
 })();
 
 /* Logo hover: place the SVG in the page so CSS can move its sun (see "Logo hover"
@@ -906,3 +1529,6 @@ document.querySelectorAll('.logo-img, .footer-brand img').forEach(async img => {
     img.replaceWith(document.importNode(svg, true));
   } catch { /* keep the image */ }
 });
+
+/* ===== Fade up the main blocks of each page (see fadeUp at the top) ===== */
+fadeUp(document.querySelectorAll('.map-toolbar, .map-wrap, .map-legend, .state-index, .category-nav, .sticker-row > li, .page > *, .footer-inner'));

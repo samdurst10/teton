@@ -6,11 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find the national parks, forests, refuges, wilderness, and state parks in every U.S. state.">
   <title>Public lands | Teton</title>
-  <link rel="icon" href="favicon.ico?v=36" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=36">
-  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=36">
-  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=36">
-  <link rel="stylesheet" href="css/styles.css?v=36">
+  <link rel="icon" href="favicon.ico?v=66" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=66">
+  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=66">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=66">
+  <link rel="stylesheet" href="css/styles.css?v=66">
+  <!-- Hold the previous page on screen until this one is filled in, so there is no blank flash -->
+  <link rel="expect" href="#page-ready" blocking="render">
 </head>
 
 <body>
@@ -25,7 +27,7 @@
       <div class="nav-menu" id="nav-menu">
         <ul class="nav-links">
           <li><a class="nav-pill" href="index.html">Map</a></li>
-          <li><a class="nav-pill" href="merch.html">Merch</a></li>
+          <li><a class="nav-pill" href="shop.html">Shop</a></li>
           <li><a class="nav-pill" href="about.html">About</a></li>
           <li><a class="nav-pill" href="contact.html">Contact</a></li>
         </ul>
@@ -40,14 +42,6 @@
   </nav>
 
   <main class="state-main">
-    <div class="crumbs">
-      <a href="index.html">← All states</a>
-      <div class="step">
-        <a id="prev-state" href="#"></a>
-        <a id="next-state" href="#"></a>
-      </div>
-    </div>
-
     <header class="state-header">
       <div class="state-hero" id="state-hero">
         <svg class="visually-hidden" aria-hidden="true" focusable="false">
@@ -56,14 +50,21 @@
             <feColorMatrix type="matrix" values="0.186 0.626 0.063 0 0.078  0.162 0.544 0.055 0 0.169  0.095 0.320 0.032 0 0.431  0 0 0 1 0"/>
           </filter>
         </svg>
-        <img class="hero-art" src="images/state-banner-mountains.svg?v=36" alt="" width="2400" height="750">
+        <img class="hero-art" src="images/state-banner-mountains.svg?v=66" alt="" width="2400" height="750">
         <div class="hero-photo" id="hero-photo" aria-hidden="true"></div>
-        <h1 id="state-name">&nbsp;</h1>
+        <div class="hero-text">
+          <h1 id="state-name">&nbsp;</h1>
+          <p id="state-info"></p>
+          <p class="state-total" id="state-total"></p>
+        </div>
         <p class="hero-credit" id="hero-credit" hidden></p>
       </div>
-      <p id="state-info"></p>
-      <div class="state-meta">
-        <p class="state-total" id="state-total"></p>
+      <div class="crumbs">
+        <a class="all-states" href="index.html">← All states</a>
+        <div class="step">
+          <a id="prev-state" href="#"></a>
+          <a id="next-state" href="#"></a>
+        </div>
         <button type="button" class="tile-btn" id="surprise">Take me somewhere here</button>
       </div>
     </header>
@@ -83,7 +84,20 @@
           <span class="visually-hidden">Filter this list</span>
           <input type="search" id="panel-filter-input" placeholder="Filter this list" autocomplete="off">
         </label>
+        <div class="panel-tools" id="panel-tools" hidden>
+          <div class="panel-chips" id="panel-chips" role="group" aria-label="Only show places with"></div>
+          <div class="panel-sort">
+            <span id="panel-count" role="status"></span>
+            <label>Sort <select id="panel-sort">
+              <option value="name">A to Z</option>
+              <option value="size">Largest first</option>
+              <option value="near">Nearest to me</option>
+            </select></label>
+          </div>
+        </div>
         <ul class="place-list" id="place-list"></ul>
+        <button type="button" class="tile-btn tile-btn-ghost start-more" id="list-more" hidden></button>
+        <button type="button" class="tile-btn tile-btn-ghost start-more" id="start-more" hidden>Show me other places</button>
         <p class="empty-note" id="panel-empty" hidden></p>
         <a class="more-link" id="panel-link" href="#" target="_blank" rel="noopener" hidden></a>
       </section>
@@ -110,19 +124,22 @@
       </a>
       <nav class="footer-links" aria-label="Footer">
         <a href="index.html">Map</a>
-        <a href="merch.html">Merch</a>
+        <a href="shop.html">Shop</a>
         <a href="about.html">About</a>
         <a href="contact.html">Contact</a>
       </nav>
-      <p class="footer-note">Teton is an independent guide and isn’t affiliated with the National Park Service or any government agency. Federal lists were compiled in November 2026. Check with the managing agency before you go.</p>
+      <p class="footer-note">Teton is an independent guide and isn’t affiliated with the National Park Service or any government agency. Records were checked in December 2026. Check with the managing agency before you go.</p>
     </div>
   </footer>
 
-  <script src="js/data/states.js?v=36"></script>
-  <script src="js/data/lands.js?v=36"></script>
-  <script src="js/data/notes.js?v=36"></script>
-  <script src="js/data/photos.js?v=36"></script>
-  <script src="js/app.js?v=36"></script>
+  <script src="js/data/states.js?v=66"></script>
+  <script src="js/data/lands.js?v=66"></script>
+  <script src="js/data/notes.js?v=66"></script>
+  <script src="js/data/photos.js?v=66"></script>
+  <script src="js/data/place-photos.js?v=66"></script>
+  <script src="js/load-details.js?v=66"></script>
+  <script src="js/app.js?v=66"></script>
+  <span id="page-ready" hidden></span>
 </body>
 
 </html>
