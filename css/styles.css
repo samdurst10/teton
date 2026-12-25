@@ -1942,6 +1942,9 @@ a.place-row .chev { transform: rotate(-45deg); }
 .place-map path { fill: var(--mtn-tint); stroke: var(--sky); stroke-width: 1.5; stroke-linejoin: round; }
 .place-map circle { fill: var(--navy); }
 .place-map .halo { opacity: 0.2; }
+.place-map .route { fill: none; stroke: var(--navy); stroke-width: 3; stroke-linecap: round; }
+.place-map rect { fill: var(--navy); opacity: 0.75; }
+.place-map .panel-note { margin: 0.6rem 0 0; }
 #place-photo .place-photo { margin: 1.25rem 0 0; }
 #place-photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; }
 #place-photo figcaption { margin-top: 0.35rem; font-size: 0.78rem; overflow-wrap: anywhere; }

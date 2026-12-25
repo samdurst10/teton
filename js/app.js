@@ -762,22 +762,41 @@ const FEATURES = [
   $('place-features-none').hidden = has.size > 0;
   $('place-features-note').hidden = !has.size;
 
-  // Where it is: the state's outline with a dot
+  // Where it is, on the state's outline: a dot, a trail or river's route, or shaded squares for scattered parcels
   const polys = DETAILS[code].outline;
+  const mark = !d.slug && (DETAILS[code].marks || {})[name];
   if (polys.length) {
+    const west = lon => (lon > 0 ? lon - 360 : lon); // the far Aleutians cross the date line
     const pts = polys.flat(2);
+    if (d.at) pts.push([west(d.at[1]), d.at[0]]); // islands far offshore widen the map
     const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     const k = Math.cos((((y0 + y1) / 2) * Math.PI) / 180);
     const f = 300 / Math.max((x1 - x0) * k, y1 - y0);
-    const at = (lon, lat) => [((lon - x0) * k * f + 10).toFixed(1), ((y1 - lat) * f + 10).toFixed(1)];
+    const pad = 16;
+    const at = (lon, lat) => [((lon - x0) * k * f + pad).toFixed(1), ((y1 - lat) * f + pad).toFixed(1)];
     const path = polys.map(poly => poly.map(ring => `M${ring.map(p => at(...p).join(' ')).join('L')}Z`).join('')).join('');
-    let dot = '';
-    if (d.at) {
-      const [cx, cy] = at(d.at[1] > 0 ? d.at[1] - 360 : d.at[1], d.at[0]);
-      dot = `<circle class="halo" cx="${cx}" cy="${cy}" r="13"/><circle cx="${cx}" cy="${cy}" r="6"/>`;
+    const dotAt = (cx, cy) => `<circle class="halo" cx="${cx}" cy="${cy}" r="13"/><circle cx="${cx}" cy="${cy}" r="6"/>`;
+    let drawn = '';
+    if (d.at) drawn = dotAt(...at(west(d.at[1]), d.at[0]));
+    else if (mark && mark.l) {
+      const lines = mark.l.map(l => Array.from({ length: l.length / 2 }, (_, i) => at(l[2 * i], l[2 * i + 1])));
+      const mid = i => { const v = lines.flat().map(p => +p[i]); return [Math.min(...v), Math.max(...v)]; };
+      const [ax, bx] = mid(0), [ay, by] = mid(1);
+      // A short stretch would be lost at this size, so it gets a dot
+      drawn = Math.max(bx - ax, by - ay) < 14 ? dotAt((ax + bx) / 2, (ay + by) / 2)
+        : `<path class="route" d="${lines.map(l => `M${(l.length > 1 ? l : [l[0], l[0]]).map(p => p.join(' ')).join('L')}`).join('')}"/>`;
+    } else if (mark && mark.c) {
+      const [size, ...c] = mark.c;
+      const s = (size * f).toFixed(1);
+      for (let i = 0; i < c.length; i += 2) {
+        const [cx, cy] = at(c[i], c[i + 1]);
+        drawn += `<rect x="${cx}" y="${cy}" width="${s}" height="${s}"/>`;
+      }
     }
-    $('place-map').innerHTML = `<svg viewBox="0 0 ${((x1 - x0) * k * f + 20).toFixed(0)} ${((y1 - y0) * f + 20).toFixed(0)}" role="img" aria-label="Map of ${state}${d.at ? ' with this place marked' : ''}"><path d="${path}"/>${dot}</svg>`;
+    const marked = !drawn ? '' : d.at ? ' with this place marked' : mark.l ? ' with the route marked' : ' with the areas shaded';
+    $('place-map').innerHTML = `<svg viewBox="0 0 ${((x1 - x0) * k * f + 2 * pad).toFixed(0)} ${((y1 - y0) * f + 2 * pad).toFixed(0)}" role="img" aria-label="Map of ${state}${marked}"><path d="${path}"/>${drawn}</svg>`;
+    if (mark && mark.c && !d.at) $('place-map').append(Object.assign(document.createElement('p'), { className: 'panel-note', textContent: 'Scattered parcels. Shaded squares show roughly where most of the land is.' }));
   }
 
   const photo = d.slug ? null : photoFor(name);
