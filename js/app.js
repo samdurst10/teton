@@ -13,8 +13,14 @@ const placeUrl = (name, code) => `place.html?state=${code}&place=${slugOf(name)}
 
 // Each state's records (js/data/places/XX.js) are stored as compact rows; these turn them into objects
 const ACCESS = ['', 'OPEN', 'LIMITS'];
-const unpack = d => d.rows.map(([name, t, lat, lon, size, by, county, access]) => ({
+// Activities are stored as one letter each
+const ACTIVITIES = {
+  a: 'camp', b: 'cabin', c: 'ramp', d: 'boat', e: 'paddle', f: 'marina', g: 'beach', h: 'swimming', i: 'fish', j: 'trail', k: 'bike', l: 'mtb', m: 'horse', n: 'ohv',
+  o: 'climb', p: 'ski', q: 'dhski', r: 'snowmo', s: 'picnic', t: 'play', u: 'disc', v: 'nature', w: 'view', x: 'birds', y: 'stars', z: 'archery', A: 'dog', B: 'wc', C: 'shower', D: 'water',
+};
+const unpack = d => d.rows.map(([name, t, lat, lon, size, by, county, access, does]) => ({
   name, t, at: lat || lon ? [lat, lon] : null, about: size, by: d.by[by] || '', county: d.counties[county] || '', access: ACCESS[access],
+  has: does ? [...does].map(k => ACTIVITIES[k]) : null,
 }));
 const placesOf = (() => {
   const made = {};
@@ -649,12 +655,13 @@ function placeRow(p, code, { away, showType, note, thumb } = {}) {
 // Big places cross several counties, so only smaller ones name theirs
 const countyOf = p => (p.county && totalAcres(p) < 15000 ? p.county : '');
 
-// Features on the state's own map, in the order they are shown
+// What each place has, in the order it is shown
 const FEATURES = [
   ['Staying over', { camp: 'Camping', cabin: 'Cabins or lodge' }],
-  ['On the water', { ramp: 'Boat ramp', paddle: 'Paddling or small boat launch', marina: 'Marina', dock: 'Boat dock', beach: 'Beach', swim: 'Boat swim area', fish: 'Fishing access' }],
-  ['On the trail', { trail: 'Trailheads', mtb: 'Mountain biking', horse: 'Horse trails' }],
-  ['While you’re there', { picnic: 'Picnic areas', play: 'Playground', disc: 'Disc golf', nature: 'Nature or visitor center', view: 'Scenic overlook', birds: 'Wildlife watching', archery: 'Archery range', dog: 'Dog park' }],
+  ['On the water', { ramp: 'Boat ramp', boat: 'Boating', paddle: 'Paddling or small boat launch', marina: 'Marina', dock: 'Boat dock', beach: 'Beach', swimming: 'Swimming', swim: 'Boat swim area', fish: 'Fishing' }],
+  ['On the trail', { trail: 'Trails', bike: 'Biking', mtb: 'Mountain biking', horse: 'Horse riding', climb: 'Climbing', ohv: 'Off-road vehicles' }],
+  ['In the snow', { ski: 'Cross-country skiing or snowshoeing', dhski: 'Downhill skiing', snowmo: 'Snowmobiling' }],
+  ['While you’re there', { picnic: 'Picnic areas', play: 'Playground', disc: 'Disc golf', nature: 'Nature or visitor center', view: 'Scenic overlook', birds: 'Wildlife watching', stars: 'Stargazing', archery: 'Archery range', dog: 'Dog park' }],
   ['Handy to know', { wc: 'Restrooms', shower: 'Showers', water: 'Drinking water' }],
 ];
 
@@ -691,7 +698,7 @@ const FEATURES = [
   const size = d.land && d.water ? `${acres(d.land)} of land and ${acres(d.water)} of water`
     : d.land ? acres(d.land) : d.about ? `About ${acres(d.about).toLowerCase()}` : d.water ? `${acres(d.water)} of water` : '';
   const where = county && !others.length ? `${county}, ${state}` : state;
-  const offers = [['camp', 'camping'], ['cabin', 'cabins or a lodge'], ['ramp', 'a boat ramp'], ['beach', 'a beach'], ['trail', 'trails'], ['mtb', 'mountain biking'], ['horse', 'horse trails']]
+  const offers = [['camp', 'camping'], ['cabin', 'cabins or a lodge'], ['ramp', 'a boat ramp'], ['beach', 'a beach'], ['trail', 'trails'], ['mtb', 'mountain biking'], ['climb', 'climbing'], ['horse', 'horse riding']]
     .filter(([k]) => has.has(k)).map(x => x[1]);
   const listed = offers.length > 1 ? `${offers.slice(0, -1).join(', ')} and ${offers[offers.length - 1]}` : offers[0];
   const note = ((typeof NOTES !== 'undefined' && NOTES[code]) || {})[name];
@@ -745,9 +752,12 @@ const FEATURES = [
     $('place-facts').append(row);
   }
 
-  // Features are only known where the state publishes them
+  // Ohio's state places come from the state's own map; everywhere else, from national records
   const rich = DETAILS[code].places && DETAILS[code].places[name];
-  $('place-features-section').hidden = !rich;
+  if (!rich) {
+    $('place-features-note').textContent = 'From National Park Service, Forest Service, and U.S. Geological Survey records and OpenStreetMap. Some things may be missing, closed, or just over the boundary, so check before you go.';
+    $('place-features-none').textContent = 'We don’t have activities on record for this place yet. That doesn’t mean there aren’t any, so check the official page.';
+  }
   FEATURES.forEach(([title, items]) => {
     const on = Object.keys(items).filter(k => has.has(k));
     if (!on.length) return;
@@ -1154,8 +1164,15 @@ const FEATURES = [
   const chips = document.getElementById('panel-chips');
   const wanted = new Set();
   let here = null;
-  const TESTS = [['camp', 'Camping'], ['ramp', 'Boat ramp'], ['beach', 'Beach'], ['mtb', 'Mountain biking'], ['horse', 'Horse trails'], ['open', 'Open to hunting'], ['public', 'Open to the public']];
-  const passes = (d, k) => (k === 'open' ? d.hunt === 'OPEN' : k === 'public' ? d.access === 'OPEN' : (d.has || []).includes(k));
+  // Each button, and which activities count towards it
+  const TESTS = [
+    ['camp', 'Camping'], ['cabin', 'Cabins'], ['trail', 'Trails'], ['bike', 'Biking', ['bike', 'mtb']], ['horse', 'Horse riding'], ['climb', 'Climbing'],
+    ['fish', 'Fishing'], ['boat', 'Boating and paddling', ['ramp', 'boat', 'paddle', 'marina', 'dock']], ['swim', 'Beaches and swimming', ['beach', 'swimming', 'swim']],
+    ['snow', 'Snow sports', ['ski', 'dhski', 'snowmo']], ['ohv', 'Off-roading'], ['picnic', 'Picnicking'], ['play', 'Playground'], ['dog', 'Dog park'],
+    ['view', 'Overlooks'], ['wc', 'Restrooms'], ['open', 'Open to hunting'], ['public', 'Open to the public'],
+  ];
+  const COUNTS_AS = Object.fromEntries(TESTS.map(([k, , keys]) => [k, keys || [k]]));
+  const passes = (d, k) => (k === 'open' ? d.hunt === 'OPEN' : k === 'public' ? d.access === 'OPEN' : COUNTS_AS[k].some(x => (d.has || []).includes(x)));
 
   function setupTools() {
     const recs = currentItems.map(it => it.d).filter(Boolean);
@@ -1164,15 +1181,13 @@ const FEATURES = [
     sort.value = 'name';
     chips.replaceChildren();
     if (tools.hidden) return;
-    // Outside the parks, most places have no features recorded, so a filter would hide places that do have them
-    const mapped = recs.filter(d => d.has).length >= recs.length * 0.6;
     TESTS.forEach(([k, label]) => {
       const n = recs.filter(d => passes(d, k)).length;
-      if (!n || n === recs.length || (k !== 'open' && k !== 'public' && !mapped)) return;
+      if (!n || n === recs.length) return;
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'chip';
-      b.textContent = label;
+      b.append(label, Object.assign(document.createElement('span'), { className: 'chip-count', textContent: n.toLocaleString() }));
       b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', () => {
         const on = !wanted.delete(k);
@@ -1183,6 +1198,14 @@ const FEATURES = [
       });
       chips.append(b);
     });
+    // A long row of buttons would push the list off a phone screen, so the rest wait behind one more
+    const extra = [...chips.children].slice(8);
+    if (extra.length > 1) {
+      extra.forEach(b => (b.hidden = true));
+      const more = Object.assign(document.createElement('button'), { type: 'button', className: 'chip chip-more', textContent: `${extra.length} more filters` });
+      more.addEventListener('click', () => { extra.forEach(b => (b.hidden = false)); more.remove(); extra[0].focus({ preventScroll: true }); });
+      chips.append(more);
+    }
   }
 
   function applyTools(items) {
@@ -1222,7 +1245,7 @@ const FEATURES = [
     placeList.classList.toggle('has-thumbs', showThumbs);
     moreRows.hidden = true;
     if (showCards) { renderCards(); return; }
-    count.textContent = tools.hidden ? '' : `${shown.length.toLocaleString()} ${shown.length === 1 ? 'place' : 'places'}`;
+    count.textContent = tools.hidden ? '' : `${shown.length.toLocaleString()} ${shown.length === 1 ? 'place' : 'places'}${wanted.size ? ' on record' : ''}`;
     shown.slice(0, limit).forEach(it => {
       const li = document.createElement('li');
       const photo = it.d.slug ? null : photoFor(it.name);

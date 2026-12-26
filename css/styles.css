@@ -1528,6 +1528,10 @@ body > nav :focus-visible { outline-color: var(--steel); }
   font-weight: 500;
   line-height: 1.5;
 }
+.chip[hidden] { display: none; }
+.chip-count { margin-left: 0.4rem; font-weight: 400; opacity: 0.75; }
+.chip[aria-pressed="true"] .chip-count { opacity: 1; }
+.chip-more { border-style: dashed; }
 .chip[aria-pressed="true"] { background: var(--sky); border-color: var(--sky); color: var(--white); }
 
 .nav-pill {
