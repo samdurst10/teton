@@ -252,6 +252,8 @@ function findMe(button, instead, say, cannot, found) {
     const word = showing === 'trails' ? ['trail', 'trails'] : ['place', 'places'];
     $('trail-count').textContent = `${pool.length.toLocaleString()} ${word[pool.length === 1 ? 0 : 1]} ${searching ? 'found' : 'in this view'}`;
     $('zoom-hint').hidden = !far;
+    const inUse = picked.length.size + picked.effort.size;
+    $('filter-toggle').textContent = inUse ? `Filters (${inUse})` : 'Filters';
     $('whole-state').hidden = seeingAll();
     $('trail-list').replaceChildren(...pool.slice(0, limit).map(({ x, away, wide }) => make('li', {}, showing === 'trails' ? trailRow(x, { away: you ? away : null }) : placeRow(x, TRAIL_STATE, { away: you && !wide ? away : null, showType: true, note: wide ? 'Reaches into this view' : '' }))));
     $('trail-more').hidden = pool.length <= limit;
@@ -290,6 +292,12 @@ function findMe(button, instead, say, cannot, found) {
     });
     el.append(b);
   });
+  // Filters stay folded away until asked for; the button counts the ones in use
+  const filtersOpen = () => $('filter-toggle').getAttribute('aria-expanded') === 'true';
+  $('filter-toggle').addEventListener('click', () => {
+    $('filter-toggle').setAttribute('aria-expanded', String(!filtersOpen()));
+    $('trail-filters').hidden = !filtersOpen();
+  });
   chips($('trail-lengths'), LENGTHS.map(l => l[0]), picked.length, i => i);
   chips($('trail-efforts'), EFFORT.slice(1), picked.effort, i => i + 1);
 
@@ -312,7 +320,8 @@ function findMe(button, instead, say, cannot, found) {
     if (showing === b.dataset.show) return;
     showing = b.dataset.show;
     document.querySelectorAll('[data-show]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-    $('trail-filters').hidden = showing !== 'trails';
+    $('filter-toggle').hidden = showing !== 'trails';
+    $('trail-filters').hidden = showing !== 'trails' || !filtersOpen();
     $('trail-search').placeholder = showing === 'trails' ? 'Find a trail' : 'Find a park or forest';
     $('trail-search').setAttribute('aria-label', $('trail-search').placeholder);
     $('trail-sort').querySelector('[value="long"]').textContent = LONG[showing];
@@ -414,8 +423,8 @@ function findMe(button, instead, say, cannot, found) {
 
   const out = (href, text, cls) => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
   $('trail-actions').append(out(`https://www.google.com/maps/dir/?api=1&destination=${t.at.join(',')}`, 'Directions to the start', 'tile-btn'));
-  const save = make('button', { type: 'button', className: 'tile-btn tile-btn-ghost', textContent: 'Save the route (GPX)' });
-  $('trail-actions').append(save, out(`https://www.google.com/search?q=${encodeURIComponent(`${t.name} ${t.places[0] ? t.places[0][0] : t.county} ${state}`)}`, 'Find the official page', 'tile-btn tile-btn-ghost'));
+  const save = make('button', { type: 'button', className: 'tile-btn', textContent: 'Save the route (GPX)' });
+  $('trail-actions').append(save, out(`https://www.google.com/search?q=${encodeURIComponent(`${t.name} ${t.places[0] ? t.places[0][0] : t.county} ${state}`)}`, 'Find the official page', 'tile-btn'));
 
   // Walking pace of 2 miles an hour, plus half an hour for every 1,000 feet up
   const hours = (mi, up) => { const h = Math.max(0.5, Math.round((mi / 2 + up / 2000) * 2) / 2); return h === 0.5 ? 'About half an hour' : `About ${String(h).replace('.5', '½')} ${h === 1 ? 'hour' : 'hours'}`; };

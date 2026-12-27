@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find a trail on public land: search by name, see what’s near you, or pick a state.">
   <title>Trails | Teton</title>
-  <link rel="icon" href="favicon.ico?v=95" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=95">
-  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=95">
-  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=95">
-  <script src="js/theme.js?v=95"></script>
-  <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css?v=95">
-  <link rel="stylesheet" href="css/styles.css?v=95">
+  <link rel="icon" href="favicon.ico?v=103" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=103">
+  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=103">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=103">
+  <script src="js/theme.js?v=103"></script>
+  <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css?v=103">
+  <link rel="stylesheet" href="css/styles.css?v=103">
   <!-- Hold the previous page on screen until this one is filled in, so there is no blank flash -->
   <link rel="expect" href="#page-ready" blocking="render">
 </head>
@@ -52,12 +52,12 @@
     </header>
     <div class="trail-buttons">
       <div class="panel-filter"><input type="search" id="home-search" placeholder="Find a trail by name" aria-label="Find a trail by name" autocomplete="off"></div>
-      <button type="button" class="tile-btn" id="home-near">Near me</button>
+      <button type="button" class="near-btn" id="home-near">Near me</button>
     </div>
     <p class="trail-status" id="home-status" role="status" hidden></p>
     <p class="panel-note" id="home-count" role="status"></p>
     <ul class="place-list two-col" id="home-results"></ul>
-    <button type="button" class="tile-btn tile-btn-ghost start-more" id="home-more" hidden>Show more</button>
+    <button type="button" class="tile-btn start-more" id="home-more" hidden>Show more</button>
     <section id="home-pick" aria-labelledby="home-pick-title">
       <h2 id="home-pick-title">Pick a state</h2>
       <ul class="trail-states" id="home-states"></ul>
@@ -85,23 +85,24 @@
           <button type="button" data-show="places" aria-pressed="false">Public land</button>
         </div>
         <div class="panel-filter"><input type="search" id="trail-search" placeholder="Find a trail" aria-label="Find a trail" autocomplete="off"></div>
-        <div id="trail-filters">
-          <div class="panel-chips" id="trail-lengths" role="group" aria-label="Length"></div>
-          <div class="panel-chips" id="trail-efforts" role="group" aria-label="Effort"></div>
-        </div>
         <div class="panel-sort">
           <span id="trail-count" role="status"></span>
-          <label>Sort <select id="trail-sort">
+          <button type="button" class="text-btn" id="filter-toggle" aria-expanded="false" aria-controls="trail-filters">Filters</button>
+          <label aria-label="Sort"><select id="trail-sort" aria-label="Sort">
             <option value="near">Nearest</option>
             <option value="short">Shortest first</option>
             <option value="long">Longest first</option>
             <option value="name">A to Z</option>
           </select></label>
         </div>
+        <div id="trail-filters" hidden>
+          <div class="panel-chips" id="trail-lengths" role="group" aria-label="Length"></div>
+          <div class="panel-chips" id="trail-efforts" role="group" aria-label="Effort"></div>
+        </div>
         <p class="panel-note" id="zoom-hint" hidden>Showing the best-known places. Zoom in to see smaller parks.</p>
         <ul class="place-list" id="trail-list"></ul>
         <p class="empty-note" id="trail-empty" hidden>Nothing here matches. Move the map, zoom out, or clear a filter.</p>
-        <button type="button" class="tile-btn tile-btn-ghost start-more" id="trail-more" hidden>Show more</button>
+        <button type="button" class="tile-btn start-more" id="trail-more" hidden>Show more</button>
       </section>
     </div>
     <p class="panel-note">Lengths are one way unless a trail is a loop or has branches. Effort is our estimate from distance and climb, and doesn’t count drop-offs, heat, or water crossings. Unnamed paths and winter-only trails aren’t listed. Routes are simplified and may be out of date, so carry a proper map and check for closures before you go.</p>
@@ -124,14 +125,14 @@
     </div>
   </footer>
 
-  <script src="js/data/states.js?v=95"></script>
-  <script src="js/data/lands.js?v=95"></script>
-  <script src="js/data/photos.js?v=95"></script>
-  <script src="js/data/state-shapes.js?v=95"></script>
-  <script src="js/trail-states.js?v=95"></script>
-  <script src="js/vendor/leaflet/leaflet.js?v=95"></script>
-  <script src="js/app.js?v=95"></script>
-  <script src="js/trails.js?v=95"></script>
+  <script src="js/data/states.js?v=103"></script>
+  <script src="js/data/lands.js?v=103"></script>
+  <script src="js/data/photos.js?v=103"></script>
+  <script src="js/data/state-shapes.js?v=103"></script>
+  <script src="js/trail-states.js?v=103"></script>
+  <script src="js/vendor/leaflet/leaflet.js?v=103"></script>
+  <script src="js/app.js?v=103"></script>
+  <script src="js/trails.js?v=103"></script>
   <span id="page-ready" hidden></span>
 </body>
 

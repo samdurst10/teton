@@ -730,7 +730,7 @@ const FEATURES = [
     : d.at ? `https://www.google.com/maps/dir/?api=1&destination=${d.at.join(',')}` : mapsUrl(name, code);
   $('place-actions').append(
     link(directions, d.addr || d.at ? 'Get directions' : 'Open in Google Maps', 'tile-btn'),
-    link(webUrl(name, code), 'Find the official page', 'tile-btn tile-btn-ghost'));
+    link(webUrl(name, code), 'Find the official page', 'tile-btn'));
 
   const HUNT = { OPEN: 'Open to hunting', RESTRICTED: 'Restricted: check where and when', NONE: 'Not allowed' };
   const OPEN = { OPEN: 'Open to the public', LIMITS: 'Some limits: check for permits, seasons, or closed areas' };
