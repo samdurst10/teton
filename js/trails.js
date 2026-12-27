@@ -373,7 +373,7 @@ function findMe(button, instead, say, cannot, found) {
   $('trail-state').value = TRAIL_STATE;
   $('trail-state').addEventListener('change', () => { location.href = `trails.html?state=${$('trail-state').value}`; });
   // Back to the start: the whole state, and no longer sorted around you
-  L.DomEvent.disableClickPropagation($('whole-state'));
+  L.DomEvent.disableClickPropagation(document.querySelector('.map-tools'));
   $('whole-state').addEventListener('click', () => {
     you = null;
     if (youMark) youMark.remove();
@@ -382,6 +382,24 @@ function findMe(button, instead, say, cannot, found) {
     wholeState();
     draw();
   });
+
+  // Hide the list to see only the map; it stays that way until you close the tab
+  const explorer = document.querySelector('.trail-explorer');
+  function mapOnly(on) {
+    const all = seeingAll();
+    explorer.classList.toggle('map-only', on);
+    $('list-toggle').textContent = on ? 'Show list' : 'Hide list';
+    $('list-toggle').setAttribute('aria-expanded', String(!on));
+    map.invalidateSize({ animate: false });
+    if (all) wholeState();
+  }
+  $('list-toggle').addEventListener('click', () => {
+    const on = !explorer.classList.contains('map-only');
+    mapOnly(on);
+    if (on) explorer.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    try { sessionStorage.setItem('teton-map-only', on ? '1' : ''); } catch {}
+  });
+  try { if (sessionStorage.getItem('teton-map-only')) mapOnly(true); } catch {}
 
   map.on('moveend', () => {
     const c = map.getCenter();

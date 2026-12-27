@@ -972,7 +972,11 @@ const FEATURES = [
   if (typeof TRAIL_STATES !== 'undefined' && Object.hasOwn(TRAIL_STATES, code)) {
     const trails = TRAIL_STATES[code];
     const a = Object.assign(document.createElement('a'), { className: 'trails-link', href: `trails.html?state=${code}` });
-    a.append(Object.assign(document.createElement('strong'), { textContent: `${trails.name} trail map` }), Object.assign(document.createElement('span'), { textContent: `${trails.count.toLocaleString()} named trails with distance, climb, and what’s near you` }));
+    const el = (tag, props) => Object.assign(document.createElement(tag), props);
+    const words = el('span', { className: 'trails-link-text' });
+    words.append(el('strong', { textContent: `${trails.name} trail map` }), el('span', { textContent: `${trails.count.toLocaleString()} named trails with distance, climb, and what’s near you` }));
+    words.append(el('span', { className: 'tile-btn trails-link-go', textContent: 'Open the map' }));
+    a.append(el('img', { src: `images/trail-maps/${code}.svg?v=4`, alt: '' }), words);
     content.before(a);
   }
 

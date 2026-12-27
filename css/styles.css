@@ -1956,10 +1956,12 @@ a.place-row .chev { transform: rotate(-45deg); }
 .profile-ends { display: flex; justify-content: space-between; gap: 1rem; margin: 0.4rem 0 0; color: var(--ink-dim); font-size: 0.9rem; }
 .profile-ends strong { color: var(--navy); }
 #place-trails-section .place-list { margin-top: 1rem; }
-.trails-link { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1rem; margin: 0 0 1.25rem; color: var(--ink-dim); text-decoration: none; }
-.trails-link strong { color: var(--navy); font-size: 1.1rem; }
-.trails-link strong::after { content: ' →'; }
-@media (hover: hover) { .trails-link:hover strong { color: var(--sky); } }
+.trails-link { display: flex; align-items: center; gap: 1.25rem; width: fit-content; margin: 0.25rem 0 1.5rem; color: var(--ink); text-decoration: none; }
+.trails-link img { display: block; flex: none; width: auto; max-width: 96px; height: auto; max-height: 84px; }
+.trails-link-text { display: grid; justify-items: start; gap: 0.1rem; }
+.trails-link strong { color: var(--navy); font-size: 1.25rem; line-height: 1.25; }
+.trails-link .trails-link-go { min-height: 0; margin-top: 0.35rem; }
+@media (hover: hover) { .trails-link:hover .trails-link-go { color: var(--sky); } }
 @media (max-width: 900px) {
   .trail-explorer, .trail-grid { grid-template-columns: minmax(0, 1fr); }
   .trail-side { grid-column: 1; grid-row: auto; max-height: none; padding-right: 0; overflow: visible; }
@@ -2088,7 +2090,14 @@ main[hidden] { display: none; }
 #trail-filters[hidden] { display: none; }
 .text-btn[aria-expanded="true"] { color: var(--sky); }
 #trail-filters { padding: 0.25rem 0 0.4rem; }
-.map-reset { position: absolute; top: 0.75rem; left: 0.75rem; z-index: 1000; height: 2.3rem; padding: 0 0.95rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--white); box-shadow: 0 1px 4px rgba(20, 30, 60, 0.25); color: var(--navy); font: 600 0.9rem var(--font-body); cursor: pointer; }
+.map-tools { position: absolute; top: 0.75rem; left: 0.75rem; z-index: 1000; display: flex; gap: 0.5rem; }
+/* Map only: the list steps aside and the map takes the whole width */
+.trail-explorer { scroll-margin-top: calc(5.5rem - 6rem); }
+.trail-explorer.map-only { grid-template-columns: minmax(0, 1fr); }
+.trail-explorer.map-only .trail-side { display: none; }
+.trail-explorer.map-only .trail-map-big { grid-column: 1; }
+@media (max-width: 900px) { .trail-explorer.map-only .trail-map-big { height: calc(100svh - 8.5rem); } }
+.map-reset { height: 2.3rem; padding: 0 0.95rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--white); box-shadow: 0 1px 4px rgba(20, 30, 60, 0.25); color: var(--navy); font: 600 0.9rem var(--font-body); cursor: pointer; }
 .map-reset:hover { border-color: var(--sky); }
 #trail-map-page .trail-status { margin: -0.4rem 0 1rem; padding: 0; border: 0; border-radius: 0; background: none; font-weight: 400; }
 
