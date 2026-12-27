@@ -1355,7 +1355,8 @@ const MAP_METRICS = {
   forest: { label: 'national forests', count: c => PLACE_COUNTS[c].forest },
   refuge: { label: 'wildlife refuges', count: c => PLACE_COUNTS[c].refuge },
 };
-const SHADES = ['#e6dcc6', '#bdd5e5', '#7fabca', '#3f6f9c', '#1b2f5e'];
+// From none to most; the colors are in styles.css, where dark mode has its own set
+const SHADES = [0, 1, 2, 3, 4].map(n => `var(--shade-${n})`);
 
 (function setupShading() {
   const map = document.getElementById('us-map');

@@ -1520,7 +1520,7 @@ body > nav :focus-visible { outline-color: var(--steel); }
 .chip {
   --lift: 2px;
   padding: 0.3rem 0.75rem;
-  border: 1px solid #b8aa8b;
+  border: 1px solid var(--edge);
   border-radius: 999px;
   background: transparent;
   color: var(--navy);
@@ -1709,7 +1709,7 @@ ul.sticker-row { list-style: none; padding: 0; }
 .offer p { margin: 0; }
 .offer .offer-perk { margin-top: 0.6rem; color: var(--navy); font-weight: 700; }
 .offer form { display: grid; gap: 0.75rem; margin-top: 1.1rem; }
-.offer input[type="email"] { width: 100%; height: 3rem; padding: 0 1rem; border: 1px solid #b8aa8b; border-radius: 999px; background: var(--white); color: var(--ink); font: inherit; text-align: center; }
+.offer input[type="email"] { width: 100%; height: 3rem; padding: 0 1rem; border: 1px solid var(--edge); border-radius: 999px; background: var(--white); color: var(--ink); font: inherit; text-align: center; }
 .offer-error { margin: 0.75rem 0 0; color: #a8321f; font-weight: 600; }
 .offer-skip { margin-top: 0.4rem; }
 #offer-done .tile-btn { margin: 0.75rem 0 1rem; }
@@ -1926,7 +1926,7 @@ a.place-row .chev { transform: rotate(-45deg); }
 .panel-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .panel-chips:not(:empty) { margin-bottom: 0.8rem; }
 .panel-sort { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--ink-dim); font-size: 0.9rem; }
-.panel-sort select { min-height: 2.5rem; margin-left: 0.4rem; padding: 0 0.6rem; border: 1px solid #b8aa8b; border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; }
+.panel-sort select { min-height: 2.5rem; margin-left: 0.4rem; padding: 0 0.6rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; }
 
 /* ===== Place page ===== */
 .place-page { max-width: 1180px; padding-top: 1.25rem; }
@@ -1989,7 +1989,7 @@ a.place-row .chev { transform: rotate(-45deg); }
 .trail-page-wide .panel-chips { margin-bottom: 0.6rem; }
 .leaflet-tooltip.map-name { width: max-content; max-width: 14rem; margin: 0; padding: 0.25rem 0.6rem; border: 0; border-radius: 6px; background: rgba(255, 253, 248, 0.94); box-shadow: 0 1px 3px rgba(20, 30, 60, 0.25); color: var(--navy); font: 600 0.9rem/1.25 var(--font-body); white-space: normal; }
 .leaflet-tooltip.map-name::before { display: none; }
-.show-switch { display: flex; margin: 0 0 0.75rem; border: 1px solid #b8aa8b; border-radius: 999px; overflow: hidden; }
+.show-switch { display: flex; margin: 0 0 0.75rem; border: 1px solid var(--edge); border-radius: 999px; overflow: hidden; }
 .show-switch button { flex: 1; min-height: 2.5rem; border: 0; background: transparent; color: var(--navy); font: 600 0.95rem var(--font-body); cursor: pointer; }
 .show-switch button[aria-pressed="true"] { background: var(--sky); color: var(--white); }
 .show-switch button:focus-visible { outline-offset: -3px; }
@@ -2025,7 +2025,7 @@ a.place-row .chev { transform: rotate(-45deg); }
 
 /* ===== Dropdowns: one clean look everywhere ===== */
 .dd-btn, .dd-btn:hover, .dd-btn:active { transform: none; box-shadow: none; }
-.dd-btn { height: 2.6rem; padding: 0 1.05rem; border: 1px solid #b8aa8b; background: var(--white); color: var(--navy); font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; transition: border-color 0.12s ease, background-color 0.12s ease; }
+.dd-btn { height: 2.6rem; padding: 0 1.05rem; border: 1px solid var(--edge); background: var(--white); color: var(--navy); font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; transition: border-color 0.12s ease, background-color 0.12s ease; }
 .dd-btn:hover { border-color: var(--sky); background: var(--white); }
 .dd-btn[aria-expanded="true"] { border-color: var(--sky); box-shadow: 0 0 0 3px var(--mtn-tint); }
 .dd-caret { width: 0.45rem; height: 0.45rem; border-color: var(--sky); }
@@ -2045,3 +2045,67 @@ a.place-row .chev { transform: rotate(-45deg); }
 .state-picker .dd-neat { display: block; }
 .state-picker .dd-btn { height: 2.9rem; }
 .state-picker .dd-list { max-width: none; width: 100%; }
+
+/* ===== Light and dark =====
+   js/theme.js puts data-theme="dark" on <html>. Dark is charcoal, with cream for headings and
+   main buttons, and light blue for links, selected items and maps. */
+:root {
+  --edge: #b8aa8b; /* outlines of buttons and fields */
+  --shade-0: #e6dcc6; --shade-1: #bdd5e5; --shade-2: #7fabca; --shade-3: #3f6f9c; --shade-4: #1b2f5e;
+}
+.theme-toggle { flex: none; width: 2.6rem; height: 2.6rem; padding: 0.6rem; border: 0; border-radius: 50%; background: none; color: var(--navy); cursor: pointer; }
+.theme-toggle:hover { background: var(--mtn-tint); }
+.theme-toggle svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-toggle .sun, [data-theme="dark"] .theme-toggle .moon { display: none; }
+[data-theme="dark"] .theme-toggle .sun { display: inline; }
+.has-hero > nav:not(.is-solid):not(:has([aria-expanded="true"].menu-toggle)) .theme-toggle { color: #fff; }
+.has-hero > nav:not(.is-solid):not(:has([aria-expanded="true"].menu-toggle)) .theme-toggle:hover { background: rgba(255, 255, 255, 0.2); }
+@media (min-width: 861px) { .theme-toggle { order: 3; margin: 0 -0.6rem 0 -0.9rem; } .nav-menu { margin-left: auto; } }
+@media (max-width: 860px) { .theme-toggle { margin-left: auto; } .nav-container .menu-toggle { margin-left: 0; } }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #17191c;
+  --paper-2: #24282c;
+  --paper-3: #373c41;
+  --card: #1f2326;
+  --white: #212529;   /* raised buttons and fields, and the text on light blue or cream */
+  --edge: #5a6066;
+  --ink: #ebe5d8;
+  --ink-dim: #b3aea2;
+  --navy: #f5ebd6;    /* cream: headings */
+  --steel: #a5cde4;
+  --mtn: #86bbd9;
+  --mtn-tint: #2a3a44;
+  --sky: #a5cfe6;     /* light blue: links, outlines, selected items */
+  --sky-dark: #c2e0f0;
+  --cream: #f3e7cd;
+  --night: #1f262c;   /* behind photos while they load */
+  --shade-0: #2a2f34; --shade-1: #efe4cc; --shade-2: #b9cfd6; --shade-3: #7ba9c4; --shade-4: #3f7499;
+}
+[data-theme="dark"] .tile-btn:not(.tile-btn-ghost) { border-color: var(--cream); background: var(--cream); color: #1c1f22; }
+[data-theme="dark"] .tile-btn:not(.tile-btn-ghost):hover:not(:disabled) { background: #fff6e2; }
+[data-theme="dark"] :is(.tile-btn, .chip, .nav-pill) { --shade: #0b0c0e; }
+[data-theme="dark"] :is(.home-hero, .photo-card, .state-index a, .state-hero) { background-color: var(--night) !important; }
+[data-theme="dark"] :is(.search-results, .search-group, .trip-card, .state-photo) { background: var(--card); }
+[data-theme="dark"] .map-tooltip { background: var(--card) !important; }
+[data-theme="dark"] #us-map .map-hover { fill: #fffaf0; stroke: var(--paper); }
+[data-theme="dark"] .offer-error { color: #f2a99b; }
+[data-theme="dark"] .swatch { border-color: rgba(255, 255, 255, 0.2); }
+[data-theme="dark"] .logo-svg g:not(.logo-sun):not(.logo-rays) { fill: #f5ebd6; }
+[data-theme="dark"] .logo-svg .logo-peak { fill: #86bbd9 !important; }
+
+/* Trail maps: the topographic map turns charcoal; satellite photos stay as they are */
+[data-theme="dark"] .trail-map .topo { filter: invert(1) hue-rotate(180deg) saturate(0.55) brightness(0.95) contrast(0.8); }
+[data-theme="dark"] .trail-map .leaflet-overlay-pane { filter: invert(1) hue-rotate(180deg) saturate(1.3); }
+[data-theme="dark"] .leaflet-bar a, [data-theme="dark"] .leaflet-control-layers { border-color: var(--edge); background-color: var(--card); color: var(--ink); }
+[data-theme="dark"] .leaflet-control-layers-toggle { filter: invert(1) grayscale(1) brightness(1.6); background-color: transparent !important; }
+[data-theme="dark"] .leaflet-container .leaflet-control-attribution, [data-theme="dark"] .leaflet-control-scale-line { border-color: var(--ink-dim); background: rgba(23, 25, 28, 0.8); color: var(--ink); text-shadow: none; }
+[data-theme="dark"] .leaflet-control-attribution a { color: var(--sky); }
+[data-theme="dark"] :is(.leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip) { border-color: var(--card); background: var(--card); color: var(--ink); }
+[data-theme="dark"] .leaflet-tooltip { color: var(--navy); }
+[data-theme="dark"] .leaflet-container a.leaflet-popup-close-button { color: var(--ink-dim); }
+[data-theme="dark"] .leaflet-container { background: var(--mtn-tint); }
+[data-theme="dark"] dialog::backdrop { background: rgba(8, 9, 11, 0.72); }
+[data-theme="dark"] .lost-title { color: #f5ebd6 !important; }
+@media (min-width: 861px) and (max-width: 960px) { .nav-menu .search input { width: 12rem; } }

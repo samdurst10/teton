@@ -56,7 +56,7 @@ const INK = '#1b2f5e', SKY = '#35789f';
 function baseMap(el, options) {
   const map = L.map(el, { minZoom: 6, maxZoom: 17, zoomSnap: 0.5, renderer: L.canvas({ tolerance: 8, padding: 0.3 }), ...options });
   map.attributionControl.setPrefix(false);
-  const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
+  const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, className: kind === 'USGSTopo' ? 'topo' : 'satellite', attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
   const topo = layer('USGSTopo').addTo(map);
   L.control.layers({ Topographic: topo, Satellite: layer('USGSImageryTopo') }, null, { position: 'topright' }).addTo(map);
   L.control.scale({ metric: false }).addTo(map);
