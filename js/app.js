@@ -1458,30 +1458,31 @@ const SHADES = [0, 1, 2, 3, 4].map(n => `var(--shade-${n})`);
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 })();
 
+/* ===== Which state a spot is in, for pages that load state-shapes.js ===== */
+// Ray casting on [lon, lat] rings; holes count as outside
+function inRing(x, y, ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function stateAt(lon, lat) {
+  for (const [code, polys] of Object.entries(STATE_SHAPES)) {
+    for (const poly of polys) {
+      if (inRing(lon, lat, poly[0]) && !poly.slice(1).some(h => inRing(lon, lat, h))) return code;
+    }
+  }
+  return null;
+}
+
 /* ===== Near me ===== */
 (function setupNearMe() {
   const btn = document.getElementById('near-me');
-  if (!btn || typeof STATE_SHAPES === 'undefined') return;
   const status = document.getElementById('map-status');
+  if (!btn || !status || typeof STATE_SHAPES === 'undefined') return;
   const say = msg => { status.textContent = msg; status.hidden = !msg; };
-
-  // Ray casting on [lon, lat] rings; holes count as outside
-  function inRing(x, y, ring) {
-    let inside = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [xi, yi] = ring[i], [xj, yj] = ring[j];
-      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
-    }
-    return inside;
-  }
-  function stateAt(lon, lat) {
-    for (const [code, polys] of Object.entries(STATE_SHAPES)) {
-      for (const poly of polys) {
-        if (inRing(lon, lat, poly[0]) && !poly.slice(1).some(h => inRing(lon, lat, h))) return code;
-      }
-    }
-    return null;
-  }
 
   btn.addEventListener('click', () => {
     if (!('geolocation' in navigator)) { say('Your browser can’t share its location. Pick a state from the map instead.'); return; }

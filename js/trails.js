@@ -3,7 +3,7 @@
 
 const VERSION = new URL(document.currentScript.src).search;
 const EFFORT = ['Not rated', 'Easy', 'Moderate', 'Hard', 'Very hard'];
-const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center'];
+const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center', 'Arizona Trail Association', 'Nevada Department of Conservation and Natural Resources', 'Idaho Department of Parks and Recreation', 'Bureau of Reclamation', 'Washington State Recreation and Conservation Office', 'Texas Parks and Wildlife Department', 'California Department of Parks and Recreation', 'Pacific Crest Trail Association'];
 const SURFACE = ['', 'Dirt', 'Gravel or packed', 'Paved'];
 const num = n => Math.round(n).toLocaleString();
 const milesLong = m => `${m < 10 ? +m.toFixed(1) || 0.1 : Math.round(m).toLocaleString()} ${+m.toFixed(1) === 1 ? 'mile' : 'miles'}`;
@@ -104,13 +104,23 @@ function trailLayers(map) {
 }
 
 /* ===== Near me: your location stays on this device, nothing is sent anywhere ===== */
-const inEdges = (code, [lat, lon], pad = 0) => { const [[s, w], [n, e]] = TRAIL_STATES[code].edges; return lat >= s - pad && lat <= n + pad && lon >= w - pad && lon <= e + pad; };
-const trailStateAt = spot => Object.keys(TRAIL_STATES).find(code => inEdges(code, spot));
-const stateNames = () => Object.values(TRAIL_STATES).map(t => t.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+const trailStateAt = ([lat, lon]) => { const code = stateAt(lon, lat); return code in TRAIL_STATES ? code : null; };
+// Miles from a spot to the closest point on a state's outline
+function milesToState([lat, lon], code) {
+  const across = Math.cos(lat * Math.PI / 180);
+  let best = Infinity;
+  STATE_SHAPES[code].forEach(([ring]) => ring.forEach(([x2, y2], i) => {
+    const [x1, y1] = ring[i ? i - 1 : ring.length - 1];
+    const dx = (x2 - x1) * across, dy = y2 - y1, px = (lon - x1) * across, py = lat - y1;
+    const k = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, milesBetween([lat, lon], [y1 + k * dy, x1 + k * (x2 - x1)]));
+  }));
+  return best;
+}
 function farFromTrails(spot) {
-  const away = ({ edges: [[s, w], [n, e]] }) => milesBetween(spot, [Math.min(n, Math.max(s, spot[0])), Math.min(e, Math.max(w, spot[1]))]);
-  const [closest] = Object.values(TRAIL_STATES).sort((a, b) => away(a) - away(b));
-  return `You’re about ${milesText(away(closest))} from ${closest.name}. Trails cover ${stateNames()} so far.`;
+  const codes = Object.keys(TRAIL_STATES);
+  const [miles, code] = codes.map(c => [milesToState(spot, c), c]).sort((a, b) => a[0] - b[0])[0];
+  return `You’re about ${milesText(miles)} from ${TRAIL_STATES[code].name}. Trails cover ${codes.length} states so far.`;
 }
 // say(text) shows progress, cannot(text) shows why it failed, found(spot) gets [latitude, longitude]; instead is what to try next
 function findMe(button, instead, say, cannot, found) {
@@ -139,7 +149,7 @@ function findMe(button, instead, say, cannot, found) {
     const a = make('a', { href: `trails.html?state=${code}` });
     const photo = typeof PHOTOS !== 'undefined' && PHOTOS[code];
     if (photo) {
-      const img = make('img', { alt: '', width: 1200, height: 800, decoding: 'async', src: photo.file });
+      const img = make('img', { alt: '', width: 1200, height: 800, loading: 'lazy', decoding: 'async', src: photo.file });
       if (photo.focus) img.style.objectPosition = photo.focus;
       a.append(img);
     }
@@ -323,9 +333,9 @@ function findMe(button, instead, say, cannot, found) {
   near.addEventListener('click', () => {
     const cannot = text => { say(text); $('towns').focus({ preventScroll: true }); };
     findMe(near, 'Pick a town', say, cannot, spot => {
-      const other = !inEdges(TRAIL_STATE, spot) && trailStateAt(spot);
-      if (other) { location.href = `trails.html?state=${other}&near=me`; return; }
-      if (!inEdges(TRAIL_STATE, spot, 0.2)) { cannot(`${farFromTrails(spot)} Pick a town to plan a trip.`); return; }
+      const state = trailStateAt(spot);
+      if (state && state !== TRAIL_STATE) { location.href = `trails.html?state=${state}&near=me`; return; }
+      if (!state && milesToState(spot, TRAIL_STATE) > 15) { cannot(`${farFromTrails(spot)} Pick a town to plan a trip.`); return; }
       $('towns').value = '';
       goTo(spot, 'you', true);
     });
@@ -337,7 +347,14 @@ function findMe(button, instead, say, cannot, found) {
     $('trail-sort').value = 'near';
     limit = 60;
     say(`Showing what’s near ${name}, closest first.`);
-    map.setView(spot, 11.5);
+    // Close in, or as far out as it takes to show a few trails
+    const [lat, lon] = spot;
+    const reach = trailsOf().map(t => milesBetween(spot, t.at)).sort((a, b) => a - b)[2] / 69 * 1.1;
+    const wide = reach / Math.cos(lat * Math.PI / 180);
+    const zoom = Math.min(11.5, map.getBoundsZoom([[lat - reach, lon - wide], [lat + reach, lon + wide]]));
+    // The map ignores a move while it is still zooming, so wait and then go to the latest pick
+    if (map._animatingZoom) map.once('zoomend', () => setTimeout(() => { if (you === spot) map.setView(spot, zoom); }));
+    else map.setView(spot, zoom);
     draw();
   }
   const TOWNS = here.towns;
@@ -347,6 +364,7 @@ function findMe(button, instead, say, cannot, found) {
   $('trail-state').value = TRAIL_STATE;
   $('trail-state').addEventListener('change', () => { location.href = `trails.html?state=${$('trail-state').value}`; });
   // Back to the start: the whole state, and no longer sorted around you
+  L.DomEvent.disableClickPropagation($('whole-state'));
   $('whole-state').addEventListener('click', () => {
     you = null;
     if (youMark) youMark.remove();

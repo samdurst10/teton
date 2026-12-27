@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Find a trail on public land: search by name, see what’s near you, or pick a state.">
   <title>Trails | Teton</title>
-  <link rel="icon" href="favicon.ico?v=90" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=90">
-  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=90">
-  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=90">
-  <script src="js/theme.js?v=90"></script>
-  <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css?v=90">
-  <link rel="stylesheet" href="css/styles.css?v=90">
+  <link rel="icon" href="favicon.ico?v=95" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=95">
+  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=95">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=95">
+  <script src="js/theme.js?v=95"></script>
+  <link rel="stylesheet" href="js/vendor/leaflet/leaflet.css?v=95">
+  <link rel="stylesheet" href="css/styles.css?v=95">
   <!-- Hold the previous page on screen until this one is filled in, so there is no blank flash -->
   <link rel="expect" href="#page-ready" blocking="render">
 </head>
@@ -72,14 +72,13 @@
       <p>Every named trail on record with the U.S. Geological Survey, on one free map.</p>
     </header>
     <div class="trail-buttons">
-      <button type="button" class="tile-btn" id="near-me">Near me</button>
       <select id="trail-state" aria-label="State"></select>
+      <button type="button" class="near-btn" id="near-me">Near me</button>
       <select id="towns" aria-label="Start from a town"><option value="">Start from a town</option></select>
-      <button type="button" class="tile-btn tile-btn-ghost" id="whole-state" hidden>Back to whole state</button>
     </div>
     <p class="trail-status" id="trail-status" role="status" hidden></p>
     <div class="trail-explorer">
-      <div class="trail-map trail-map-big" id="trail-map" role="region" aria-label="Trail map"></div>
+      <div class="trail-map trail-map-big" id="trail-map" role="region" aria-label="Trail map"><button type="button" class="map-reset" id="whole-state" hidden>Whole state</button></div>
       <section class="trail-side" aria-label="Trails and places on the map">
         <div class="show-switch" role="group" aria-label="What to show">
           <button type="button" data-show="trails" aria-pressed="true">Trails</button>
@@ -125,13 +124,14 @@
     </div>
   </footer>
 
-  <script src="js/data/states.js?v=90"></script>
-  <script src="js/data/lands.js?v=90"></script>
-  <script src="js/data/photos.js?v=90"></script>
-  <script src="js/trail-states.js?v=90"></script>
-  <script src="js/vendor/leaflet/leaflet.js?v=90"></script>
-  <script src="js/app.js?v=90"></script>
-  <script src="js/trails.js?v=90"></script>
+  <script src="js/data/states.js?v=95"></script>
+  <script src="js/data/lands.js?v=95"></script>
+  <script src="js/data/photos.js?v=95"></script>
+  <script src="js/data/state-shapes.js?v=95"></script>
+  <script src="js/trail-states.js?v=95"></script>
+  <script src="js/vendor/leaflet/leaflet.js?v=95"></script>
+  <script src="js/app.js?v=95"></script>
+  <script src="js/trails.js?v=95"></script>
   <span id="page-ready" hidden></span>
 </body>
 
