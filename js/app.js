@@ -295,10 +295,23 @@ function placePhoto(name, photo) {
     };
     file.onerror = () => { loading = false; };
     document.head.append(file);
+    // Trails, for the states that have them
+    const trails = document.createElement('script');
+    trails.src = file.src.replace('js/data/search.js', 'js/data/trails/names.js');
+    trails.onload = () => {
+      for (const [code, d] of Object.entries(TRAIL_NAMES)) {
+        d.rows.forEach(([label, c, nth]) => entries.push({
+          label, code, rank: 4, key: fold(label), sub: `Trail in ${d.counties[c] ? `${d.counties[c]}, ` : ''}${STATES[code].name}`,
+          url: `trail.html?state=${code}&trail=${slugOf(`${label} ${d.counties[c] || ''}`)}${nth > 1 ? `-${nth}` : ''}`,
+        }));
+      }
+      if (input.value.trim() && loading === 'done') search();
+    };
+    document.head.append(trails);
   }
   input.addEventListener('focus', loadNames);
 
-  const resultUrl = m => (m.type ? placeUrl(m.label, m.code) : stateUrl(m.code));
+  const resultUrl = m => (m.url ? m.url : m.type ? placeUrl(m.label, m.code) : stateUrl(m.code));
   let all = [];       // every match, best first
   let matches = [];   // what's on screen (and arrow-key navigable)
   let showAll = false;
@@ -955,6 +968,12 @@ const FEATURES = [
     // Ohio's fishing list is mostly city and park-district water, so it isn't counted as state land
     [['federal', federalTotal], ['state', CATEGORIES.filter(c => c.group === 'state' && !(code === 'OH' && c.key === 'fish')).reduce((n, c) => n + counts[c.key], 0)], ['local', counts.local]]
       .filter(([, n]) => n).map(([word, n]) => `${n.toLocaleString()} ${word}`).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' places';
+
+  if (code === 'CO') {
+    const a = Object.assign(document.createElement('a'), { className: 'trails-link', href: 'trails.html' });
+    a.append(Object.assign(document.createElement('strong'), { textContent: 'Colorado trail map' }), Object.assign(document.createElement('span'), { textContent: '8,769 named trails with distance, climb, and what’s near you' }));
+    content.before(a);
+  }
 
   // Side menu: one line per kind of public land, grouped Federal / State.
   // On small screens it is replaced by the dropdown below (see styles.css).
