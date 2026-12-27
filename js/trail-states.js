@@ -18,7 +18,7 @@ const TRAIL_STATE = (() => {
   if (!map && !trail) return code;
   // Links to a spot on the map from before there was a second state
   if (!code && map && location.hash.length > 1) code = 'CO';
-  // The Map link in the menu names no state, so it opens the page for finding one
+  // The Trails link in the menu names no state, so it opens the page for finding one
   if (map) { map.hidden = !code; document.getElementById('trail-home').hidden = !!code; }
   if (!code) return null;
   const { name } = TRAIL_STATES[code];
