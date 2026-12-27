@@ -1597,3 +1597,106 @@ document.querySelectorAll('.logo-img, .footer-brand img').forEach(async img => {
 
 /* ===== Fade up the main blocks of each page (see fadeUp at the top) ===== */
 fadeUp(document.querySelectorAll('.map-toolbar, .map-wrap, .map-legend, .state-index, .category-nav, .sticker-row > li, .page > *, .footer-inner'));
+
+/* ===== Dropdowns: every <select> gets the same menu as the state pages =====
+   The real <select> stays in the page, hidden, and keeps the value, so other code uses it as usual. */
+document.querySelectorAll('select').forEach((select, n) => {
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  const wrap = el('span', { className: 'dd dd-neat' });
+  const btn = el('button', { type: 'button', className: 'dd-btn' });
+  const text = el('span', { className: 'dd-text' });
+  const caret = el('span', { className: 'dd-caret' });
+  const menu = el('span', { className: 'dd-list', hidden: true, id: `dd-list-${n}` });
+  const name = select.getAttribute('aria-label') || [...(select.labels[0]?.childNodes || [])].filter(c => c !== select).map(c => c.textContent.trim()).join(' ').trim();
+  caret.setAttribute('aria-hidden', 'true');
+  btn.setAttribute('aria-haspopup', 'listbox');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', menu.id);
+  menu.setAttribute('role', 'listbox');
+  menu.setAttribute('aria-label', name);
+  btn.append(text, caret);
+  select.before(wrap);
+  wrap.append(btn, menu, select);
+  select.hidden = true;
+
+  const items = () => [...menu.children];
+  function refresh() {
+    const at = select.selectedIndex;
+    text.textContent = select.options[at] ? select.options[at].textContent : '';
+    btn.setAttribute('aria-label', text.textContent === name ? name : `${name}: ${text.textContent}`);
+    items().forEach(o => o.setAttribute('aria-selected', String(+o.dataset.i === at)));
+  }
+  function rebuild() {
+    // An option with no value is only a prompt, so it shows on the button but not in the menu
+    menu.replaceChildren(...[...select.options].filter(o => o.value).map(o => {
+      const item = el('span', { className: 'dd-opt', textContent: o.textContent, tabIndex: -1 });
+      item.setAttribute('role', 'option');
+      item.dataset.i = o.index;
+      return item;
+    }));
+    refresh();
+  }
+  function close(back) {
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if (back) btn.focus({ preventScroll: true });
+  }
+  function open() {
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    // Below the button if there's room for a few choices, otherwise above
+    menu.classList.remove('up', 'end');
+    menu.style.maxHeight = '';
+    const b = btn.getBoundingClientRect(), m = menu.getBoundingClientRect();
+    const below = innerHeight - b.bottom - 14, above = b.top - 14;
+    const up = below < Math.min(m.height, 220) && above > below;
+    menu.classList.toggle('up', up);
+    menu.classList.toggle('end', m.right > document.documentElement.clientWidth - 8);
+    menu.style.maxHeight = `${Math.min(352, Math.max(120, up ? above : below))}px`;
+    const on = items().find(o => o.getAttribute('aria-selected') === 'true') || items()[0];
+    if (on) { on.focus({ preventScroll: true }); menu.scrollTop = on.offsetTop - menu.clientHeight / 2; }
+  }
+  function choose(i) {
+    const changed = i !== select.selectedIndex;
+    select.selectedIndex = i;
+    refresh();
+    close(true);
+    if (changed) select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  btn.addEventListener('click', () => (menu.hidden ? open() : close()));
+  menu.addEventListener('click', e => {
+    e.preventDefault(); // or a surrounding <label> would press the button again
+    const item = e.target.closest('.dd-opt');
+    if (item) choose(+item.dataset.i);
+  });
+  btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
+  let typed = '', timer;
+  menu.addEventListener('keydown', e => {
+    const all = items(), i = all.indexOf(document.activeElement);
+    const go = to => { e.preventDefault(); all[Math.min(all.length - 1, Math.max(0, to))]?.focus(); };
+    if (e.key === 'ArrowDown') go(i + 1);
+    else if (e.key === 'ArrowUp') go(i - 1);
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(all.length - 1);
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (all[i]) choose(+all[i].dataset.i); }
+    else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+    else if (e.key === 'Tab') close(true);
+    else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey) {
+      clearTimeout(timer);
+      timer = setTimeout(() => (typed = ''), 700);
+      typed += e.key.toLowerCase();
+      const hit = all.findIndex(o => o.textContent.toLowerCase().startsWith(typed));
+      if (hit >= 0) go(hit);
+    }
+    e.stopPropagation();
+  });
+  document.addEventListener('click', e => { if (!wrap.contains(e.target)) close(); });
+
+  // Keep the button right when other code sets the value, changes the choices, or moves focus here
+  const own = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+  Object.defineProperty(select, 'value', { get() { return own.get.call(this); }, set(v) { own.set.call(this, v); refresh(); } });
+  select.focus = options => btn.focus(options);
+  new MutationObserver(rebuild).observe(select, { childList: true, subtree: true, characterData: true });
+  rebuild();
+});
