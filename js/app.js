@@ -13,6 +13,9 @@ const placeUrl = (name, code) => `place.html?state=${code}&place=${slugOf(name)}
 
 // Each state's records (js/data/places/XX.js) are stored as compact rows; these turn them into objects
 const ACCESS = ['', 'OPEN', 'LIMITS'];
+// Off until the records cover every place. true brings back the list buttons and "What's there" on place pages
+// (and uncomment the Activities paragraph in about.html)
+const SHOW_ACTIVITIES = false;
 // Activities are stored as one letter each
 const ACTIVITIES = {
   a: 'camp', b: 'cabin', c: 'ramp', d: 'boat', e: 'paddle', f: 'marina', g: 'beach', h: 'swimming', i: 'fish', j: 'trail', k: 'bike', l: 'mtb', m: 'horse', n: 'ohv',
@@ -693,7 +696,7 @@ const FEATURES = [
   $('place-kind').textContent = `${TYPE_LABELS[d.t]} · ${county ? `${county}, ` : ''}${state}`;
 
   // A plain summary: our own note if there is one, then the facts
-  const has = new Set(d.has || []);
+  const has = new Set(SHOW_ACTIVITIES && d.has || []);
   const others = (PLACE_STATES[name] || []).filter(c => c !== code && !STATE_TYPES.has(d.t) || SHARED_STATE_PLACES.has(name) && c !== code);
   const size = d.land && d.water ? `${acres(d.land)} of land and ${acres(d.water)} of water`
     : d.land ? acres(d.land) : d.about ? `About ${acres(d.about).toLowerCase()}` : d.water ? `${acres(d.water)} of water` : '';
@@ -769,6 +772,7 @@ const FEATURES = [
     div.append(h, ul);
     $('place-features').append(div);
   });
+  $('place-features-section').hidden = !SHOW_ACTIVITIES;
   $('place-features-none').hidden = has.size > 0;
   $('place-features-note').hidden = !has.size;
 
@@ -1180,7 +1184,7 @@ const FEATURES = [
     wanted.clear();
     sort.value = 'name';
     chips.replaceChildren();
-    if (tools.hidden) return;
+    if (tools.hidden || !SHOW_ACTIVITIES) return;
     TESTS.forEach(([k, label]) => {
       const n = recs.filter(d => passes(d, k)).length;
       if (!n || n === recs.length) return;
