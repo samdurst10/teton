@@ -3,7 +3,7 @@
 
 const VERSION = new URL(document.currentScript.src).search;
 const EFFORT = ['Not rated', 'Easy', 'Moderate', 'Hard', 'Very hard'];
-const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center', 'Arizona Trail Association', 'Nevada Department of Conservation and Natural Resources', 'Idaho Department of Parks and Recreation', 'Bureau of Reclamation', 'Washington State Recreation and Conservation Office', 'Texas Parks and Wildlife Department', 'California Department of Parks and Recreation', 'Pacific Crest Trail Association'];
+const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center', 'Arizona Trail Association', 'Nevada Department of Conservation and Natural Resources', 'Idaho Department of Parks and Recreation', 'Bureau of Reclamation', 'Washington State Recreation and Conservation Office', 'Texas Parks and Wildlife Department', 'California Department of Parks and Recreation', 'Pacific Crest Trail Association', 'California Coastal Commission', 'City of San Diego', 'Los Angeles County Parks and Recreation'];
 const SURFACE = ['', 'Dirt', 'Gravel or packed', 'Paved'];
 const num = n => Math.round(n).toLocaleString();
 const milesLong = m => `${m < 10 ? +m.toFixed(1) || 0.1 : Math.round(m).toLocaleString()} ${+m.toFixed(1) === 1 ? 'mile' : 'miles'}`;

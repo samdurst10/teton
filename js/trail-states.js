@@ -6,6 +6,10 @@ const TRAIL_STATES = {
     name: 'Arizona', count: 1990, edges: [[31.33, -114.82], [37.01, -109.04]],
     towns: { Flagstaff: [35.198, -111.651], 'Grand Canyon Village': [36.054, -112.14], Kingman: [35.189, -114.053], Page: [36.915, -111.456], Patagonia: [31.54, -110.756], Payson: [34.231, -111.325], Phoenix: [33.448, -112.074], 'Pinetop-Lakeside': [34.143, -109.96], Prescott: [34.54, -112.469], Sedona: [34.87, -111.761], 'Sierra Vista': [31.555, -110.304], Tucson: [32.222, -110.975] },
   },
+  CA: {
+    name: 'California', count: 9213, edges: [[32.53, -124.42], [42.01, -114.13]],
+    towns: { 'Big Bear Lake': [34.244, -116.911], 'Big Sur': [36.27, -121.807], Bishop: [37.364, -118.395], Fresno: [36.738, -119.787], 'Joshua Tree': [34.135, -116.313], 'Los Angeles': [34.052, -118.244], 'Mammoth Lakes': [37.649, -118.972], 'Mount Shasta': [41.31, -122.311], 'Palm Springs': [33.83, -116.545], Redding: [40.587, -122.392], Sacramento: [38.582, -121.494], 'San Diego': [32.716, -117.161], 'San Francisco': [37.775, -122.419], 'Santa Barbara': [34.421, -119.698], 'Santa Cruz': [36.974, -122.031], 'South Lake Tahoe': [38.94, -119.977], 'Three Rivers': [36.439, -118.904], 'Yosemite Valley': [37.746, -119.59] },
+  },
   CO: {
     name: 'Colorado', count: 8769, edges: [[36.99, -109.06], [41.01, -102.04]],
     towns: { Aspen: [39.191, -106.818], Boulder: [40.015, -105.27], Breckenridge: [39.482, -106.038], 'Colorado Springs': [38.834, -104.821], Denver: [39.74, -104.99], Durango: [37.275, -107.88], 'Estes Park': [40.377, -105.522], 'Fort Collins': [40.585, -105.084], 'Grand Junction': [39.064, -108.55], Salida: [38.535, -105.999], 'Steamboat Springs': [40.485, -106.832], Telluride: [37.937, -107.812] },
