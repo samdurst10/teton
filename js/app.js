@@ -693,7 +693,7 @@ const FEATURES = [
   if (!d) {
     document.title = 'Place not found | Teton';
     $('place-name').textContent = 'Place not found';
-    $('place-summary').innerHTML = 'That link doesn’t match a place. Try the search box, or <a href="index.html">pick a state from the map</a>.';
+    $('place-summary').innerHTML = 'That link doesn’t match a place. Try the search box, or <a href="index.html">pick a state on the home page</a>.';
     $('place-body').hidden = true;
     $('place-crumbs').hidden = true;
     return;
@@ -857,7 +857,7 @@ const FEATURES = [
   if (!state) {
     document.title = 'State not found | Teton';
     nameEl.textContent = 'State not found';
-    infoEl.innerHTML = 'That link doesn’t match a state. <a href="index.html">Pick one from the map</a> instead.';
+    infoEl.innerHTML = 'That link doesn’t match a state. <a href="index.html">Pick one on the home page</a> instead.';
     content.hidden = true;
     document.getElementById('surprise').hidden = true;
     return;
@@ -969,9 +969,10 @@ const FEATURES = [
     [['federal', federalTotal], ['state', CATEGORIES.filter(c => c.group === 'state' && !(code === 'OH' && c.key === 'fish')).reduce((n, c) => n + counts[c.key], 0)], ['local', counts.local]]
       .filter(([, n]) => n).map(([word, n]) => `${n.toLocaleString()} ${word}`).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' places';
 
-  if (code === 'CO') {
-    const a = Object.assign(document.createElement('a'), { className: 'trails-link', href: 'trails.html' });
-    a.append(Object.assign(document.createElement('strong'), { textContent: 'Colorado trail map' }), Object.assign(document.createElement('span'), { textContent: '8,769 named trails with distance, climb, and what’s near you' }));
+  if (typeof TRAIL_STATES !== 'undefined' && Object.hasOwn(TRAIL_STATES, code)) {
+    const trails = TRAIL_STATES[code];
+    const a = Object.assign(document.createElement('a'), { className: 'trails-link', href: `trails.html?state=${code}` });
+    a.append(Object.assign(document.createElement('strong'), { textContent: `${trails.name} trail map` }), Object.assign(document.createElement('span'), { textContent: `${trails.count.toLocaleString()} named trails with distance, climb, and what’s near you` }));
     content.before(a);
   }
 

@@ -1,10 +1,9 @@
 /* Teton — trails: the trail map with Near me (trails.html), each trail's page (trail.html), and trails on place pages.
-   Needs app.js first. Colorado only so far; the records are in js/data/trails/ (see the note at the top of CO.js). */
+   Needs trail-states.js (which states, and the current one) and app.js first. The records are in js/data/trails/ (see the note at the top of CO.js). */
 
-const TRAIL_STATE = 'CO';
 const VERSION = new URL(document.currentScript.src).search;
 const EFFORT = ['Not rated', 'Easy', 'Moderate', 'Hard', 'Very hard'];
-const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition'];
+const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center'];
 const SURFACE = ['', 'Dirt', 'Gravel or packed', 'Paved'];
 const num = n => Math.round(n).toLocaleString();
 const milesLong = m => `${m < 10 ? +m.toFixed(1) || 0.1 : Math.round(m).toLocaleString()} ${+m.toFixed(1) === 1 ? 'mile' : 'miles'}`;
@@ -51,7 +50,7 @@ function trailRow(t, { away } = {}) {
 }
 
 /* ===== The map itself: free topographic maps from the U.S. Geological Survey ===== */
-const COLORADO = [[36.99, -109.06], [41.01, -102.04]];
+const mapUrl = (zoom, at) => `trails.html${TRAIL_STATE ? `?state=${TRAIL_STATE}` : ''}${at ? `#${zoom}/${at.map(n => (+n).toFixed(4)).join('/')}` : ''}`;
 const INK = '#1b2f5e', SKY = '#35789f';
 function baseMap(el, options) {
   const map = L.map(el, { minZoom: 6, maxZoom: 17, zoomSnap: 0.5, renderer: L.canvas({ tolerance: 8, padding: 0.3 }), ...options });
@@ -104,12 +103,93 @@ function trailLayers(map) {
   };
 }
 
+/* ===== Near me: your location stays on this device, nothing is sent anywhere ===== */
+const inEdges = (code, [lat, lon], pad = 0) => { const [[s, w], [n, e]] = TRAIL_STATES[code].edges; return lat >= s - pad && lat <= n + pad && lon >= w - pad && lon <= e + pad; };
+const trailStateAt = spot => Object.keys(TRAIL_STATES).find(code => inEdges(code, spot));
+const stateNames = () => Object.values(TRAIL_STATES).map(t => t.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
+function farFromTrails(spot) {
+  const away = ({ edges: [[s, w], [n, e]] }) => milesBetween(spot, [Math.min(n, Math.max(s, spot[0])), Math.min(e, Math.max(w, spot[1]))]);
+  const [closest] = Object.values(TRAIL_STATES).sort((a, b) => away(a) - away(b));
+  return `You’re about ${milesText(away(closest))} from ${closest.name}. Trails cover ${stateNames()} so far.`;
+}
+// say(text) shows progress, cannot(text) shows why it failed, found(spot) gets [latitude, longitude]; instead is what to try next
+function findMe(button, instead, say, cannot, found) {
+  if (!('geolocation' in navigator)) { cannot(`This browser can’t share your location. ${instead} instead.`); return; }
+  const finding = on => { button.disabled = on; button.textContent = on ? 'Finding you…' : 'Near me'; };
+  finding(true);
+  say('If your browser asks, choose Allow. Your location stays on your device.');
+  navigator.geolocation.getCurrentPosition(p => { finding(false); found([p.coords.latitude, p.coords.longitude]); }, e => {
+    finding(false);
+    const or = `or ${instead[0].toLowerCase()}${instead.slice(1)}.`;
+    cannot(e.code === 1 ? `Your browser is blocking your location. Allow it in your browser’s settings for this site, ${or}` : `Couldn’t find your location. Try again, ${or}`);
+  }, { timeout: 12000, maximumAge: 60000 });
+}
+
+/* ===== trails.html with no state chosen: search every trail, Near me, or pick a state ===== */
+(function setupTrailHome() {
+  const page = document.getElementById('trail-home');
+  if (!page || page.hidden) return;
+  const $ = id => document.getElementById(id);
+  const say = text => { $('home-status').textContent = text; $('home-status').hidden = !text; };
+  $('home-near').addEventListener('click', () => findMe($('home-near'), 'Pick a state', say, say, spot => {
+    const code = trailStateAt(spot);
+    if (code) location.href = `trails.html?state=${code}&near=me`; else say(`${farFromTrails(spot)} Pick a state to plan a trip.`);
+  }));
+  Object.entries(TRAIL_STATES).forEach(([code, { name, count }]) => {
+    const a = make('a', { href: `trails.html?state=${code}` });
+    const photo = typeof PHOTOS !== 'undefined' && PHOTOS[code];
+    if (photo) {
+      const img = make('img', { alt: '', width: 1200, height: 800, decoding: 'async', src: photo.file });
+      if (photo.focus) img.style.objectPosition = photo.focus;
+      a.append(img);
+    }
+    a.append(make('span', {}, make('strong', { textContent: name }), `${count.toLocaleString()} trails`));
+    $('home-states').append(make('li', {}, a));
+  });
+
+  // Names are in one file for every state, fetched when someone starts a search
+  const input = $('home-search');
+  let names = null, asked = false, limit = 30, typing;
+  function show() {
+    const q = fold(input.value.trim());
+    const found = q.length < 2 || !names ? [] : names.filter(t => t.key.includes(q)).sort((a, b) => b.key.startsWith(q) - a.key.startsWith(q) || a.name.localeCompare(b.name));
+    $('home-pick').hidden = q.length >= 2;
+    $('home-count').textContent = q.length < 2 ? '' : names ? `${found.length.toLocaleString()} ${found.length === 1 ? 'trail' : 'trails'} found` : 'Loading…';
+    $('home-results').replaceChildren(...found.slice(0, limit).map(t => {
+      const chev = make('span', { className: 'chev' });
+      chev.setAttribute('aria-hidden', 'true');
+      return make('li', {}, make('a', { className: 'place-row', href: t.url }, make('span', { className: 'place-text' }, make('span', { className: 'place-name', textContent: t.name }), make('span', { className: 'place-facts-line', textContent: t.where })), chev));
+    }));
+    $('home-more').hidden = found.length <= limit;
+  }
+  function load() {
+    if (asked) return;
+    asked = true;
+    document.head.append(make('script', {
+      src: `js/data/trails/names.js${VERSION}`,
+      onload: () => {
+        names = Object.entries(TRAIL_NAMES).flatMap(([code, d]) => d.rows.map(([name, c, nth]) => ({
+          name, key: fold(name), where: [d.counties[c], STATES[code].name].filter(Boolean).join(', '),
+          url: `trail.html?state=${code}&trail=${slugOf(`${name} ${d.counties[c] || ''}`)}${nth > 1 ? `-${nth}` : ''}`,
+        })));
+        show();
+      },
+      onerror: () => { asked = false; $('home-count').textContent = 'The trail names didn’t load. Check your connection and type again.'; },
+    }));
+  }
+  input.addEventListener('focus', load);
+  input.addEventListener('input', () => { load(); clearTimeout(typing); typing = setTimeout(() => { limit = 30; show(); }, 120); });
+  $('home-more').addEventListener('click', () => { const from = limit; limit += 60; show(); $('home-results').querySelectorAll('.place-row')[from]?.focus({ preventScroll: true }); });
+  if (input.value) { load(); show(); } // the browser puts the search back when you return
+})();
+
 /* ===== trails.html: the map, a list of what's on it, and Near me ===== */
 (function setupTrailMap() {
   const page = document.getElementById('trail-map-page');
-  if (!page) return;
+  if (!page || !TRAIL_STATE) return;
   const $ = id => document.getElementById(id);
   const all = trailsOf();
+  const here = TRAIL_STATES[TRAIL_STATE], EDGES = here.edges;
   const LENGTHS = [['Under 2 miles', 0, 2], ['2 to 5', 2, 5], ['5 to 10', 5, 10], ['Over 10', 10, Infinity]];
   const picked = { length: new Set(), effort: new Set() };
   let showing = 'trails', you = null, youMark = null, limit = 60, ready = false;
@@ -123,20 +203,20 @@ function trailLayers(map) {
   const CLOSE = 11;
   const RANK = { np: 1, monument: 2, nra: 3, blm: 4, nps: 5, forest: 6, grass: 7, sp: 8, refuge: 9 };
   const LEAST = { np: 0, monument: 1000, nra: 0, blm: 0, nps: 500, forest: 0, grass: 0, sp: 80, refuge: 10000 };
-  const wellKnown = p => !p.slug && p.t in RANK && totalAcres(p) >= LEAST[p.t] && (p.t !== 'sp' || /^[^/-]* State Park$/.test(p.name) && !/^(Arkansas Headwaters|Colorado River|Highline) State/.test(p.name));
+  const wellKnown = p => !p.slug && p.t in RANK && totalAcres(p) >= LEAST[p.t] && (p.t !== 'sp' || /^[^/-]* State Park$/.test(p.name) && !/^(Arkansas Headwaters|Colorado River|Highline|Jordan River Golf Course|Jordan River OHV) State/.test(p.name));
   const MID = 7.5; // state parks and refuges join here, so the whole-state view isn't crowded
   const byFame = (p, q) => (RANK[p.t] || 99) - (RANK[q.t] || 99) || totalAcres(q) - totalAcres(p);
 
   // The address remembers the view, so Back and shared links return to the same spot
-  const wholeState = () => map.fitBounds(COLORADO, { padding: [4, 4] });
-  const seeingAll = () => map.getZoom() <= map.getBoundsZoom(COLORADO) && map.getBounds().pad(0.15).contains(COLORADO);
+  const wholeState = () => map.fitBounds(EDGES, { padding: [4, 4] });
+  const seeingAll = () => map.getZoom() <= map.getBoundsZoom(EDGES) && map.getBounds().pad(0.15).contains(EDGES);
   function fromAddress() {
     const spot = location.hash.match(/^#([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/);
     if (spot && Math.abs(+spot[2]) <= 90) map.setView([+spot[2], +spot[3]], +spot[1]); else wholeState();
   }
   fromAddress();
   window.addEventListener('hashchange', fromAddress);
-  map.setMaxBounds([[33, -115], [45, -96]]);
+  map.setMaxBounds([[EDGES[0][0] - 4, EDGES[0][1] - 6], [EDGES[1][0] + 4, EDGES[1][1] + 6]]);
 
   const passes = t => (!picked.length.size || [...picked.length].some(i => t.miles >= LENGTHS[i][1] && t.miles < LENGTHS[i][2])) && (!picked.effort.size || picked.effort.has(t.effort));
   let chosen = all;
@@ -238,43 +318,34 @@ function trailLayers(map) {
     if (showing === 'places') draw();
   }));
 
-  /* Near me: stays on this device, nothing is sent anywhere */
   const say = text => { $('trail-status').textContent = text; $('trail-status').hidden = !text; };
   const near = $('near-me');
   near.addEventListener('click', () => {
     const cannot = text => { say(text); $('towns').focus({ preventScroll: true }); };
-    if (!('geolocation' in navigator)) { cannot('This browser can’t share your location. Pick a town instead.'); return; }
-    const finding = on => { near.disabled = on; near.textContent = on ? 'Finding you…' : 'Near me'; };
-    finding(true);
-    say('If your browser asks, choose Allow. Your location stays on your device.');
-    navigator.geolocation.getCurrentPosition(p => {
-      finding(false);
-      const here = [p.coords.latitude, p.coords.longitude];
-      if (!L.latLngBounds(COLORADO).pad(0.05).contains(here)) {
-        const edge = [Math.min(41, Math.max(37, here[0])), Math.min(-102.05, Math.max(-109.05, here[1]))];
-        cannot(`You’re about ${milesText(milesBetween(here, edge))} from Colorado, the only state with trails so far. Pick a town to plan a trip.`);
-        return;
-      }
+    findMe(near, 'Pick a town', say, cannot, spot => {
+      const other = !inEdges(TRAIL_STATE, spot) && trailStateAt(spot);
+      if (other) { location.href = `trails.html?state=${other}&near=me`; return; }
+      if (!inEdges(TRAIL_STATE, spot, 0.2)) { cannot(`${farFromTrails(spot)} Pick a town to plan a trip.`); return; }
       $('towns').value = '';
-      goTo(here, 'you', true);
-    }, e => {
-      finding(false);
-      cannot(e.code === 1 ? 'Your browser is blocking your location. Allow it in your browser’s settings for this site, or pick a town.' : 'Couldn’t find your location. Try again, or pick a town.');
-    }, { timeout: 12000, maximumAge: 60000 });
+      goTo(spot, 'you', true);
+    });
   });
-  function goTo(here, name, exact) {
-    you = here;
+  function goTo(spot, name, exact) {
+    you = spot;
     if (youMark) youMark.remove();
-    youMark = L.circleMarker(here, { radius: 9, weight: 5, color: INK, fillColor: '#fffdf8', fillOpacity: 1 }).bindTooltip(exact ? 'You are here' : name).addTo(map);
+    youMark = L.circleMarker(spot, { radius: 9, weight: 5, color: INK, fillColor: '#fffdf8', fillOpacity: 1 }).bindTooltip(exact ? 'You are here' : name).addTo(map);
     $('trail-sort').value = 'near';
     limit = 60;
     say(`Showing what’s near ${name}, closest first.`);
-    map.setView(here, 11.5);
+    map.setView(spot, 11.5);
     draw();
   }
-  const TOWNS = { Aspen: [39.191, -106.818], Boulder: [40.015, -105.27], Breckenridge: [39.482, -106.038], 'Colorado Springs': [38.834, -104.821], Denver: [39.74, -104.99], Durango: [37.275, -107.88], 'Estes Park': [40.377, -105.522], 'Fort Collins': [40.585, -105.084], 'Grand Junction': [39.064, -108.55], Salida: [38.535, -105.999], 'Steamboat Springs': [40.485, -106.832], Telluride: [37.937, -107.812] };
+  const TOWNS = here.towns;
   Object.keys(TOWNS).forEach(name => $('towns').append(make('option', { textContent: name, value: name })));
   $('towns').addEventListener('change', () => { const name = $('towns').value; if (name) goTo(TOWNS[name], name); });
+  Object.entries(TRAIL_STATES).forEach(([code, { name }]) => $('trail-state').append(make('option', { textContent: name, value: code })));
+  $('trail-state').value = TRAIL_STATE;
+  $('trail-state').addEventListener('change', () => { location.href = `trails.html?state=${$('trail-state').value}`; });
   // Back to the start: the whole state, and no longer sorted around you
   $('whole-state').addEventListener('click', () => {
     you = null;
@@ -287,12 +358,14 @@ function trailLayers(map) {
 
   map.on('moveend', () => {
     const c = map.getCenter();
-    if (ready) history.replaceState(null, '', `#${map.getZoom()}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`);
+    if (ready) history.replaceState(null, '', mapUrl(map.getZoom(), [c.lat, c.lng]));
     if (ready) { limit = 60; draw(); }
   });
   setTrails(all);
   draw();
   ready = true;
+  // Sent here from another state's map by Near me
+  if (new URLSearchParams(location.search).get('near') === 'me') { history.replaceState(null, '', mapUrl()); near.click(); }
 })();
 
 /* ===== trail.html: one trail ===== */
@@ -305,7 +378,7 @@ function trailLayers(map) {
   if (!t) {
     document.title = 'Trail not found | Teton';
     $('trail-name').textContent = 'Trail not found';
-    $('trail-summary').innerHTML = 'That link doesn’t match a trail. Try the search box, or <a href="trails.html">look on the trail map</a>.';
+    $('trail-summary').innerHTML = `That link doesn’t match a trail. Try the search box, or <a href="${mapUrl()}">look on the trail map</a>.`;
     $('trail-body').hidden = true;
     return;
   }
@@ -352,13 +425,13 @@ function trailLayers(map) {
     fact('On record with', t.source);
   }
   facts();
-  $('trail-rules').textContent = t.source === 'U.S. Forest Service'
+  $('trail-rules').textContent = 'Effort counts distance and climb only, not drop-offs, heat, or water crossings. ' + (t.source === 'U.S. Forest Service'
     ? 'Bike, horse, and season rules are from the Forest Service. Dogs, permits, and closures aren’t listed here, so check before you go.'
-    : 'We don’t have reliable rules for bikes, horses, dogs, or permits on this trail, so check with whoever runs it before you go.';
+    : 'We don’t have reliable rules for bikes, horses, dogs, or permits on this trail, so check with whoever runs it before you go.');
 
   const map = baseMap('trail-map', { scrollWheelZoom: false, dragging: !L.Browser.mobile });
   map.setView(t.at, 13);
-  $('trail-big').href = `trails.html#13/${t.at.join('/')}`;
+  $('trail-big').href = mapUrl(13, t.at);
   const route = L.layerGroup().addTo(map);
   save.disabled = true;
   loadCell(cellOf(t)).then(file => {
@@ -369,7 +442,7 @@ function trailLayers(map) {
     L.circleMarker(ll[0][0], { radius: 7, weight: 3, color: '#fffdf8', fillColor: SKY, fillOpacity: 1 }).bindTooltip(t.branches ? 'On this trail' : t.loop ? 'Start and finish' : 'Lower end').addTo(route);
     map.fitBounds(L.latLngBounds(ll.flat()), { padding: [28, 28], maxZoom: 16 });
     const c = map.getCenter();
-    $('trail-big').href = `trails.html#${Math.max(11, Math.min(15, map.getZoom()))}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`;
+    $('trail-big').href = mapUrl(Math.max(11, Math.min(15, map.getZoom())), [c.lat, c.lng]);
     down = drop || 0;
     facts();
     save.disabled = false;
@@ -420,11 +493,11 @@ function trailLayers(map) {
     .forEach(([x, away]) => $('trail-nearby').append(make('li', {}, trailRow(x, { away }))));
 })();
 
-/* ===== Place pages in Colorado: the trails inside ===== */
+/* ===== Place pages, in states with trails: the trails inside ===== */
 (function setupPlaceTrails() {
   const section = document.getElementById('place-trails-section');
   const q = new URLSearchParams(location.search);
-  if (!section || (q.get('state') || '').toUpperCase() !== TRAIL_STATE) return;
+  if (!section || !TRAIL_STATE) return;
   const local = q.get('in') === 'local';
   const key = q.get('place');
   const add = (tag, props) => new Promise((done, fail) => document.head.append(make(tag, { ...props, onload: done, onerror: fail })));
@@ -445,6 +518,6 @@ function trailLayers(map) {
     map.fitBounds(L.latLngBounds(here.map(t => t.at)), { padding: [30, 30], maxZoom: 14 });
     trailLayers(map)(here);
     const c = map.getCenter();
-    document.getElementById('place-trails-big').href = `trails.html#${map.getZoom()}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`;
+    document.getElementById('place-trails-big').href = mapUrl(map.getZoom(), [c.lat, c.lng]);
   }).catch(() => {});
 })();
