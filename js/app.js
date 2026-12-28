@@ -1478,6 +1478,8 @@ function stateAt(lon, lat) {
       if (inRing(lon, lat, poly[0]) && !poly.slice(1).some(h => inRing(lon, lat, h))) return code;
     }
   }
+  // The outlines leave out California's Channel Islands, Catalina included; nothing else is out there
+  if (lat > 32.75 && lat < 34.1 && lon > -120.55 && lon < -118.25) return 'CA';
   return null;
 }
 

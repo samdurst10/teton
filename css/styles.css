@@ -2109,5 +2109,6 @@ main[hidden] { display: none; }
 .place-page header { display: flex; flex-direction: column; }
 .place-page header h1 { margin-bottom: 0.35rem; }
 .place-page header .place-kind { order: 1; margin: 0.3rem 0 0; font-size: 0.85rem; }
-.place-page header .place-summary { order: 2; }
+.place-page header .place-summary, .place-page header .trail-note { order: 2; }
+.trail-note { max-width: 42rem; margin: 0.6rem 0 0; padding-left: 0.9rem; border-left: 3px solid var(--sky); font-weight: 600; }
 .place-page header .place-actions { order: 3; }

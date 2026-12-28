@@ -37,7 +37,13 @@ const drawLines = lines => lines.map(l => {
   return out;
 });
 
-const trailLength = t => (t.loop ? `${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop` : t.branches ? `${milesLong(t.miles)} in all` : `${milesLong(t.miles)} one way`);
+// Hikes whose record could mislead. last: only the final stretch is on record, so no round trip or time is shown
+const HIKE_NOTES = {
+  'CA half-dome-trail-mariposa-county': { last: true, note: 'This is only the last stretch, starting deep in the park. The full hike from Yosemite Valley is about 14 to 17 miles round trip and takes most people 10 to 12 hours. You need a permit for the cables.' },
+  'CA mount-whitney-trail-inyo-county': { note: 'The hike to the summit from Whitney Portal is about 22 miles round trip, and you need a permit all year.' },
+};
+const hikeNote = t => HIKE_NOTES[`${TRAIL_STATE} ${t.slug}`] || {};
+const trailLength = t => (hikeNote(t).last ? `Last ${milesLong(t.miles)} only` : t.loop ? `${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop` : t.branches ? `${milesLong(t.miles)} in all` : `${milesLong(t.miles)} one way`);
 const trailFacts = (t, away) => [trailLength(t), t.up >= 0 && (t.up < 20 ? 'flat' : `${num(t.up)} ft up`), t.effort && EFFORT[t.effort], away != null && `${milesText(away)} away`].filter(Boolean).join(' · ');
 function trailRow(t, { away } = {}) {
   const text = make('span', { className: 'place-text' },
@@ -438,6 +444,8 @@ function findMe(button, instead, say, cannot, found) {
   $('trail-summary').append(t.part ? 'The stretches of this long trail on record under its own name. Other parts are listed under local trail names. ' : '',
     t.branches ? `${milesLong(t.miles)} of trail in all${t.high - t.low >= 100 ? `, between ${num(t.low)} and ${num(t.high)} feet` : ''}` : t.loop ? `A ${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop${climbs}` : `${milesLong(t.miles)} one way${climbs}`,
     ...(t.places[0] ? [`, in ${theLead}`, t.places[0][0]] : t.county ? [`, in ${t.county}`] : []), '.');
+  const { note, last } = hikeNote(t);
+  if (note) $('trail-summary').after(make('p', { className: 'trail-note', textContent: note }));
 
   const out = (href, text, cls) => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
   $('trail-actions').append(out(`https://www.google.com/maps/dir/?api=1&destination=${t.at.join(',')}`, 'Directions to the start', 'tile-btn'));
@@ -455,11 +463,11 @@ function findMe(button, instead, say, cannot, found) {
   function facts() {
     dl.replaceChildren();
     const back = !t.loop && !t.branches;
-    fact('Distance', back ? `${milesLong(t.miles)} one way, ${milesLong(t.miles * 2)} there and back` : trailLength(t));
+    fact('Distance', back && !last ? `${milesLong(t.miles)} one way, ${milesLong(t.miles * 2)} there and back` : trailLength(t));
     fact('Climb', t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
     fact('Elevation', `${num(t.low)} to ${num(t.high)} ft`);
     fact('Effort', t.effort && `${EFFORT[t.effort]} (our estimate)`);
-    fact('Time', t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
+    fact('Time', !last && t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
     fact('Surface', t.surface);
     fact('Hiking season', t.season[0] && `${span(t.season[0])} in Forest Service records`);
     fact('Bikes', rule(t.bikes, t.season[1]));
