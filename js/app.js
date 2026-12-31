@@ -1660,7 +1660,12 @@ document.querySelectorAll('select').forEach((select, n) => {
     const below = innerHeight - b.bottom - 14, above = b.top - 14;
     const up = below < Math.min(m.height, 220) && above > below;
     menu.classList.toggle('up', up);
-    menu.classList.toggle('end', m.right > document.documentElement.clientWidth - 8);
+    // Keep it inside the page, and inside any scrolling panel that would cut it off
+    let edge = document.documentElement.clientWidth;
+    for (let box = wrap.parentElement; box && box !== document.body; box = box.parentElement) {
+      if (getComputedStyle(box).overflowX !== 'visible') edge = Math.min(edge, box.getBoundingClientRect().left + box.clientLeft + box.clientWidth + 8);
+    }
+    menu.classList.toggle('end', m.right > edge - 8);
     menu.style.maxHeight = `${Math.min(352, Math.max(120, up ? above : below))}px`;
     const on = items().find(o => o.getAttribute('aria-selected') === 'true') || items()[0];
     if (on) { on.focus({ preventScroll: true }); menu.scrollTop = on.offsetTop - menu.clientHeight / 2; }

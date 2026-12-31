@@ -16,7 +16,7 @@ const trailsOf = (() => {
     if (!d) return [];
     return d.rows.map(([name, miles, up, effort, low, high, lat, lon, county, source, places, flags, rules, nth, surface, number, season], id) => ({
       id, name, miles, up, effort, low, high, at: [lat, lon], county: d.counties[county] || '', source: TRAIL_SOURCE[source], places: places.map(i => d.places[i]),
-      loop: !!(flags & 1), branches: !!(flags & 2), part: !!(flags & 4), motor: !!(flags & 8), bikes: rules[0], horses: rules[1],
+      loop: !!(flags & 1), branches: !!(flags & 2), part: !!(flags & 4), motor: !!(flags & 8), joined: !!(flags & 16), bikes: rules[0], horses: rules[1],
       surface: SURFACE[surface || 0], number: number || '', season: season || [],
       slug: slugOf(`${name} ${d.counties[county] || ''}`) + (nth > 1 ? `-${nth}` : ''),
     }));
@@ -37,12 +37,12 @@ const drawLines = lines => lines.map(l => {
   return out;
 });
 
-// Hikes whose record could mislead. last: only the final stretch is on record, so no round trip or time is shown
-const HIKE_NOTES = {
-  'CA half-dome-trail-mariposa-county': { last: true, note: 'This is only the last stretch, starting deep in the park. The full hike from Yosemite Valley is about 14 to 17 miles round trip and takes most people 10 to 12 hours. You need a permit for the cables.' },
-  'CA mount-whitney-trail-inyo-county': { note: 'The hike to the summit from Whitney Portal is about 22 miles round trip, and you need a permit all year.' },
-};
-const hikeNote = t => HIKE_NOTES[`${TRAIL_STATE} ${t.slug}`] || {};
+// Famous hikes, best known first, with notes (js/data/hikes.js)
+const famousHikes = (window.HIKES && HIKES[TRAIL_STATE]) || [];
+const fameOf = new Map(famousHikes.map((h, i) => [h.slug, i]));
+const fame = t => fameOf.get(t.slug) ?? Infinity;
+const byKnown = (t, u) => (fame(t) === fame(u) ? 0 : fame(t) - fame(u));
+const hikeNote = t => famousHikes[fameOf.get(t.slug)] || {};
 const trailLength = t => (hikeNote(t).last ? `Last ${milesLong(t.miles)} only` : t.loop ? `${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop` : t.branches ? `${milesLong(t.miles)} in all` : `${milesLong(t.miles)} one way`);
 const trailFacts = (t, away) => [trailLength(t), t.up >= 0 && (t.up < 20 ? 'flat' : `${num(t.up)} ft up`), t.effort && EFFORT[t.effort], away != null && `${milesText(away)} away`].filter(Boolean).join(' · ');
 function trailRow(t, { away } = {}) {
@@ -104,7 +104,13 @@ function trailLayers(map) {
     dots.clearLayers();
     routes.clearLayers();
     drawn.clear();
-    trails.forEach(t => L.circleMarker(t.at, { radius: 4, weight: 1.5, color: '#fffdf8', fillColor: SKY, fillOpacity: 1 }).bindPopup(() => popup(t)).addTo(dots));
+    // Famous hikes get a bigger dot, on top of the rest
+    const known = trails.filter(t => fameOf.has(t.slug)).sort((t, u) => byKnown(u, t));
+    [...trails.filter(t => !fameOf.has(t.slug)), ...known].forEach(t => {
+      const big = fameOf.has(t.slug);
+      const dot = L.circleMarker(t.at, { radius: big ? 7 : 4, weight: big ? 2 : 1.5, color: '#fffdf8', fillColor: big ? INK : SKY, fillOpacity: 1 }).bindPopup(() => popup(t)).addTo(dots);
+      if (big && !L.Browser.mobile) dot.bindTooltip(t.name, { direction: 'top', offset: [0, -7], className: 'map-name' }).on('popupopen', () => dot.closeTooltip());
+    });
     drawRoutes();
   };
 }
@@ -208,6 +214,10 @@ function findMe(button, instead, say, cannot, found) {
   const here = TRAIL_STATES[TRAIL_STATE], EDGES = here.edges;
   const LENGTHS = [['Under 2 miles', 0, 2], ['2 to 5', 2, 5], ['5 to 10', 5, 10], ['Over 10', 10, Infinity]];
   const picked = { length: new Set(), effort: new Set() };
+  // States with a list of famous hikes start with those
+  const FIRST = famousHikes.length ? 'known' : 'near';
+  if (FIRST === 'near') $('trail-sort').querySelector('[value="known"]').remove();
+  $('trail-sort').value = FIRST;
   let showing = 'trails', you = null, youMark = null, limit = 60, ready = false;
 
   const map = baseMap('trail-map', {});
@@ -254,7 +264,7 @@ function findMe(button, instead, say, cannot, found) {
       .map(x => (covers(x) ? { x, away: 0, wide: true } : { x, away: milesBetween(from, x.at) }));
     const sort = $('trail-sort').value;
     const size = x => (showing === 'trails' ? x.miles : totalAcres(x));
-    pool.sort(sort === 'name' ? (p, q) => p.x.name.localeCompare(q.x.name) : sort === 'short' ? (p, q) => size(p.x) - size(q.x) : sort === 'long' ? (p, q) => size(q.x) - size(p.x) : far && !you ? (p, q) => byFame(p.x, q.x) : (p, q) => p.away - q.away);
+    pool.sort(sort === 'name' ? (p, q) => p.x.name.localeCompare(q.x.name) : sort === 'short' ? (p, q) => size(p.x) - size(q.x) : sort === 'long' ? (p, q) => size(q.x) - size(p.x) : sort === 'known' ? (p, q) => (showing === 'trails' ? byKnown(p.x, q.x) : byFame(p.x, q.x)) || p.away - q.away : far && !you ? (p, q) => byFame(p.x, q.x) : (p, q) => p.away - q.away);
     const word = showing === 'trails' ? ['trail', 'trails'] : ['place', 'places'];
     $('trail-count').textContent = `${pool.length.toLocaleString()} ${word[pool.length === 1 ? 0 : 1]} ${searching ? 'found' : 'in this view'}`;
     $('zoom-hint').hidden = !far;
@@ -385,6 +395,7 @@ function findMe(button, instead, say, cannot, found) {
     if (youMark) youMark.remove();
     $('towns').value = '';
     say('');
+    if ($('trail-sort').value === 'near') $('trail-sort').value = FIRST;
     wholeState();
     draw();
   });
@@ -444,10 +455,10 @@ function findMe(button, instead, say, cannot, found) {
   $('trail-summary').append(t.part ? 'The stretches of this long trail on record under its own name. Other parts are listed under local trail names. ' : '',
     t.branches ? `${milesLong(t.miles)} of trail in all${t.high - t.low >= 100 ? `, between ${num(t.low)} and ${num(t.high)} feet` : ''}` : t.loop ? `A ${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop${climbs}` : `${milesLong(t.miles)} one way${climbs}`,
     ...(t.places[0] ? [`, in ${theLead}`, t.places[0][0]] : t.county ? [`, in ${t.county}`] : []), '.');
-  const { note, last } = hikeNote(t);
-  if (note) $('trail-summary').after(make('p', { className: 'trail-note', textContent: note }));
+  const out = (href, text, cls = '') => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
+  const { note, last, link } = hikeNote(t);
+  if (note) $('trail-summary').after(make('p', { className: 'trail-note' }, note, ...(link ? [' ', out(...link)] : [])));
 
-  const out = (href, text, cls) => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
   $('trail-actions').append(out(`https://www.google.com/maps/dir/?api=1&destination=${t.at.join(',')}`, 'Directions to the start', 'tile-btn'));
   const save = make('button', { type: 'button', className: 'tile-btn', textContent: 'Save the route (GPX)' });
   $('trail-actions').append(save, out(`https://www.google.com/search?q=${encodeURIComponent(`${t.name} ${t.places[0] ? t.places[0][0] : t.county} ${state}`)}`, 'Find the official page', 'tile-btn'));
@@ -475,7 +486,7 @@ function findMe(button, instead, say, cannot, found) {
     fact('Motor vehicles', t.motor && 'Shared with motorcycles or off-road vehicles');
     fact('Runs through', ...t.places.flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
     fact('Trail number', t.number);
-    fact('On record with', t.source);
+    fact('On record with', t.joined ? `${t.source || 'The U.S. Geological Survey'}. We joined the trails it follows into one route.` : t.source);
   }
   facts();
   $('trail-rules').textContent = 'Effort counts distance and climb only, not drop-offs, heat, or water crossings. ' + (t.source === 'U.S. Forest Service'
@@ -492,7 +503,7 @@ function findMe(button, instead, say, cannot, found) {
     const ll = drawLines(lines);
     L.polyline(ll, { color: '#fffdf8', weight: 8, opacity: 0.9, interactive: false }).addTo(route);
     L.polyline(ll, { color: INK, weight: 4, interactive: false }).addTo(route);
-    L.circleMarker(ll[0][0], { radius: 7, weight: 3, color: '#fffdf8', fillColor: SKY, fillOpacity: 1 }).bindTooltip(t.branches ? 'On this trail' : t.loop ? 'Start and finish' : 'Lower end').addTo(route);
+    L.circleMarker(ll[0][0], { radius: 7, weight: 3, color: '#fffdf8', fillColor: SKY, fillOpacity: 1 }).bindTooltip(t.branches ? 'On this trail' : t.loop ? 'Start and finish' : t.joined ? 'Start' : 'Lower end').addTo(route);
     map.fitBounds(L.latLngBounds(ll.flat()), { padding: [28, 28], maxZoom: 16 });
     const c = map.getCenter();
     $('trail-big').href = mapUrl(Math.max(11, Math.min(15, map.getZoom())), [c.lat, c.lng]);
@@ -519,7 +530,7 @@ function findMe(button, instead, say, cannot, found) {
     const top = ft.map((v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('L');
     $('trail-profile-section').hidden = false;
     $('trail-profile').innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Elevation from ${num(ft[0])} feet to ${num(ft[ft.length - 1])} feet, highest ${num(hi)} feet"><path class="fill" d="M0 ${H}L${top}L${W} ${H}Z"/><path class="line" d="M${top}"/></svg><span class="profile-mark" hidden></span>`;
-    $('profile-start').textContent = `${t.loop ? 'Start' : 'Lower end'}: ${num(ft[0])} ft`;
+    $('profile-start').textContent = `${t.loop || t.joined ? 'Start' : 'Lower end'}: ${num(ft[0])} ft`;
     $('profile-end').textContent = `${milesLong(t.miles)}: ${num(ft[ft.length - 1])} ft`;
     const far = [0];
     for (let i = 1; i < line.length; i++) far.push(far[i - 1] + milesBetween(line[i - 1], line[i]));
@@ -562,7 +573,7 @@ function findMe(button, instead, say, cannot, found) {
     const FIRST = 12;
     document.getElementById('trails-title').textContent = `${here.length.toLocaleString()} ${here.length === 1 ? 'trail' : 'trails'} here`;
     const list = document.getElementById('place-trails'), more = document.getElementById('place-trails-more');
-    const sorted = [...here].sort((a, b) => b.miles - a.miles);
+    const sorted = [...here].sort((a, b) => byKnown(a, b) || b.miles - a.miles);
     let shown = 0;
     const next = n => { sorted.slice(shown, shown + n).forEach(t => list.append(make('li', {}, trailRow(t)))); shown += n; more.hidden = shown >= sorted.length; more.textContent = `Show more (${Math.max(0, sorted.length - shown).toLocaleString()} left)`; };
     next(FIRST);

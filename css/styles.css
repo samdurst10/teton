@@ -1924,7 +1924,7 @@ a.place-row .chev { transform: rotate(-45deg); }
 .trail-head h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }
 .trail-head p { margin: 0.35rem 0 0; }
 .trail-explorer { display: grid; grid-template-columns: 25rem minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-.trail-side { grid-column: 1; grid-row: 1; max-height: calc(100vh - 6.5rem); padding-right: 0.75rem; overflow-y: auto; }
+.trail-side { grid-column: 1; grid-row: 1; min-height: min(24rem, calc(100vh - 6.5rem)); max-height: calc(100vh - 6.5rem); padding-right: 0.75rem; overflow-y: auto; }
 .trail-map { position: relative; z-index: 0; height: 24rem; border: 1px solid var(--paper-3); border-radius: 12px; background: var(--mtn-tint); overflow: hidden; }
 .trail-map-big { grid-column: 2; position: sticky; top: 5.5rem; height: calc(100vh - 6.5rem); min-height: 22rem; }
 .trail-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.75rem; }
@@ -1964,7 +1964,7 @@ a.place-row .chev { transform: rotate(-45deg); }
 @media (hover: hover) { .trails-link:hover .trails-link-go { color: var(--sky); } }
 @media (max-width: 900px) {
   .trail-explorer, .trail-grid { grid-template-columns: minmax(0, 1fr); }
-  .trail-side { grid-column: 1; grid-row: auto; max-height: none; padding-right: 0; overflow: visible; }
+  .trail-side { grid-column: 1; grid-row: auto; min-height: 0; max-height: none; padding-right: 0; overflow: visible; }
   .trail-map-big { grid-column: 1; position: relative; top: 0; height: 55vh; }
   .trail-map { height: 20rem; }
   .trail-explorer .trail-map-big { height: 55vh; }
@@ -2096,7 +2096,11 @@ main[hidden] { display: none; }
 .trail-explorer.map-only { grid-template-columns: minmax(0, 1fr); }
 .trail-explorer.map-only .trail-side { display: none; }
 .trail-explorer.map-only .trail-map-big { grid-column: 1; }
-@media (max-width: 900px) { .trail-explorer.map-only .trail-map-big { height: calc(100svh - 8.5rem); } }
+@media (max-width: 900px) {
+  /* Edge to edge, filling the screen below the 79px menu bar */
+  .trail-explorer.map-only { scroll-margin-top: calc(79px - 6rem); }
+  .trail-explorer.map-only .trail-map-big { width: auto; height: calc(100svh - 79px); margin-inline: calc(-1 * 1.5rem); border-width: 1px 0; border-radius: 0; }
+}
 .map-reset { height: 2.3rem; padding: 0 0.95rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--white); box-shadow: 0 1px 4px rgba(20, 30, 60, 0.25); color: var(--navy); font: 600 0.9rem var(--font-body); cursor: pointer; }
 .map-reset:hover { border-color: var(--sky); }
 #trail-map-page .trail-status { margin: -0.4rem 0 1rem; padding: 0; border: 0; border-radius: 0; background: none; font-weight: 400; }
