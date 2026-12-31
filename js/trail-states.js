@@ -30,6 +30,10 @@ const TRAIL_STATES = {
     name: 'New Mexico', count: 1399, edges: [[31.33, -109.06], [37.01, -103.0]],
     towns: { Alamogordo: [32.9, -105.96], Albuquerque: [35.084, -106.65], Carlsbad: [32.421, -104.229], Farmington: [36.728, -108.219], Gallup: [35.528, -108.743], 'Las Cruces': [32.32, -106.764], 'Los Alamos': [35.881, -106.299], Ruidoso: [33.332, -105.673], 'Santa Fe': [35.687, -105.938], 'Silver City': [32.77, -108.28], Taos: [36.407, -105.573] },
   },
+  NY: {
+    name: 'New York', count: 3530, edges: [[40.49, -79.77], [45.02, -71.85]],
+    towns: { Albany: [42.653, -73.757], Beacon: [41.505, -73.97], Buffalo: [42.887, -78.879], Ellicottville: [42.275, -78.673], Ithaca: [42.444, -76.502], 'Lake George': [43.426, -73.712], 'Lake Placid': [44.28, -73.98], Montauk: [41.036, -71.954], 'New Paltz': [41.748, -74.087], 'New York City': [40.754, -73.984], 'Niagara Falls': [43.095, -79.04], 'Old Forge': [43.71, -74.973], Phoenicia: [42.084, -74.314], Rochester: [43.157, -77.609], Syracuse: [43.048, -76.147], 'Watkins Glen': [42.381, -76.873] },
+  },
   UT: {
     name: 'Utah', count: 3874, edges: [[36.99, -114.06], [42.01, -109.03]],
     towns: { Blanding: [37.624, -109.478], 'Cedar City': [37.677, -113.062], Escalante: [37.77, -111.602], Kanab: [37.047, -112.526], Logan: [41.737, -111.834], Moab: [38.573, -109.55], Ogden: [41.223, -111.974], 'Park City': [40.646, -111.498], Provo: [40.234, -111.659], 'Salt Lake City': [40.761, -111.891], Springdale: [37.189, -112.999], 'St. George': [37.096, -113.568], Torrey: [38.299, -111.419], Vernal: [40.456, -109.529] },
