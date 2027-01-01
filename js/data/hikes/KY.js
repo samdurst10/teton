@@ -1,0 +1,33 @@
+/* Popular hikes, best known first. They lead the list on the trail map and on place pages.
+   slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
+   last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
+(window.HIKES ||= {}).KY = [
+  { slug: 'double-arch-trail-powell-county' },
+  { slug: 'auxier-ridge-trail-powell-county' },
+  { slug: 'court-house-rock-trail-powell-county' },
+  { slug: 'grays-arch-trail-powell-county' },
+  { slug: 'rock-bridge-wolfe-county' },
+  { slug: 'whistling-arch-trail-wolfe-county' },
+  { slug: 'chimney-top-trail-wolfe-county' },
+  { slug: 'sky-bridge-wolfe-county' },
+  { slug: 'angel-windows-trail-wolfe-county' },
+  { slug: 'swift-camp-creek-trail-wolfe-county' },
+  { slug: 'rough-trail-powell-county' },
+  { slug: 'hidden-arch-trail-wolfe-county' },
+  { slug: 'yahoo-arch-trail-mccreary-county' },
+  { slug: 'eagle-falls-trail-mccreary-county', last: true },
+  { slug: 'moonbow-trail-whitley-county' },
+  { slug: 'dog-slaughter-trail-whitley-county' },
+  { slug: 'bark-camp-trail-whitley-county' },
+  { slug: 'natural-bridge-carter-county' },
+  { slug: 'the-original-no-1-trail-powell-county' },
+  { slug: 'balanced-rock-no-2-trail-powell-county' },
+  { slug: 'bad-branch-falls-trail-letcher-county' },
+  { slug: 'cedar-sink-front-country-trail-edmonson-county' },
+  { slug: 'echo-river-spring-trail-edmonson-county' },
+  { slug: 'turnhole-bend-hiking-trail-edmonson-county' },
+  { slug: 'ridge-trail-bell-county' },
+  { slug: 'white-rocks-overlook-trail-harlan-county', last: true },
+  { slug: 'sheltowee-trace-trail-laurel-county' },
+  { slug: 'canal-loop-lyon-county' },
+];

@@ -1,0 +1,33 @@
+/* Popular hikes, best known first. They lead the list on the trail map and on place pages.
+   slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
+   last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
+(window.HIKES ||= {}).NY = [
+  { slug: 'kaaterskill-falls-trail-greene-county' },
+  { slug: 'van-hoevenberg-trail-to-marcy-essex-county', note: 'The classic way up Mount Marcy, the highest mountain in New York.' },
+  { slug: 'breakneck-ridge-trail-dutchess-county', note: 'Closed: the trailhead is shut for construction until about mid-2027. Check before you go. When it’s open, expect steep rock scrambling.', link: ['https://www.nynjtc.org/?p=10581', 'Closure details'] },
+  { slug: 'gorge-trail-schuyler-county', note: 'The famous gorge in Watkins Glen State Park. It closes from late October to mid or late May.', link: ['https://parks.ny.gov/visit/state-parks/watkins-glen-state-park', 'Watkins Glen State Park'] },
+  { slug: 'devils-path-greene-county' },
+  { slug: 'algonquin-trail-essex-county', note: 'Climbs Algonquin Peak, the second highest mountain in New York.' },
+  { slug: 'roaring-brook-trail-to-giant-mountain-essex-county' },
+  { slug: 'gorge-trail-wyoming-county', note: 'Follows the gorge through Letchworth State Park.' },
+  { slug: 'burroughs-range-trail-wittenberg-cornell-ulster-county', note: 'Crosses Slide, Cornell, and Wittenberg mountains in the Catskills.' },
+  { slug: 'gorge-trail-tompkins-county', note: 'In Robert H. Treman State Park.' },
+  { slug: 'gorge-trail-tompkins-county-2', note: 'Leads to Taughannock Falls.' },
+  { slug: 'mount-jo-trail-essex-county' },
+  { slug: 'ampersand-mountain-trail-franklin-county' },
+  { slug: 'indian-ladder-trail-albany-county', note: 'Runs below the cliffs in Thacher State Park. It closes for the winter.' },
+  { slug: 'gertrudes-nose-trail-ulster-county' },
+  { slug: 'major-welch-trail-orange-county', note: 'Climbs Bear Mountain.' },
+  { slug: 'rondaxe-fire-tower-trail-herkimer-county', note: 'Climbs Bald Mountain, near Old Forge, to a fire tower.' },
+  { slug: 'escarpment-trail-greene-county' },
+  { slug: 'blue-mountain-trail-hamilton-county' },
+  { slug: 'avalanche-pass-trail-essex-county' },
+  { slug: 'big-slide-trail-essex-county' },
+  { slug: 'tongue-mountain-range-trail-warren-county' },
+  { slug: 'buck-mountain-trail-washington-county' },
+  { slug: 'snowy-mountain-trail-hamilton-county' },
+  { slug: 'hadley-mountain-trail-saratoga-county' },
+  { slug: 'niagara-gorge-rim-trail-niagara-county' },
+  { slug: 'old-croton-aqueduct-trail-westchester-county' },
+  { slug: 'camp-smith-trail-westchester-county' },
+];

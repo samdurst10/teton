@@ -1,0 +1,32 @@
+/* Popular hikes, best known first. They lead the list on the trail map and on place pages.
+   slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
+   last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
+(window.HIKES ||= {}).MI = [
+  { slug: 'escarpment-trail-ontonagon-county' },
+  { slug: 'north-country-national-scenic-trail-alger-county-3' },
+  { slug: 'lake-superior-trail-gogebic-county' },
+  { slug: 'big-carp-river-trail-ontonagon-county' },
+  { slug: 'little-carp-river-trail-ontonagon-county' },
+  { slug: 'union-spring-trail-ontonagon-county' },
+  { slug: 'government-peak-trail-ontonagon-county' },
+  { slug: 'giant-pines-loop-trail-luce-county' },
+  { slug: 'river-trail-chippewa-county' },
+  { slug: 'manistee-river-trail-manistee-county' },
+  { slug: 'nordhouse-dunes-m9-7-trail-mason-county' },
+  { slug: 'little-presque-isle-harlow-lake-trails-hogback-mountain-north-marquette-county' },
+  { slug: 'little-presque-isle-harlow-lake-trails-sugarloaf-marquette-county' },
+  { slug: 'jordan-valley-pathway-antrim-county' },
+  { slug: 'ridge-trail-ludington-state-park-maroon-mason-county' },
+  { slug: 'ridge-trail-mason-county' },
+  { slug: 'lighthouse-trail-mason-county' },
+  { slug: 'laughing-whitefish-falls-trail-alger-county' },
+  { slug: 'sturgeon-falls-trail-houghton-county' },
+  { slug: 'waterloo-pinckney-trail-washtenaw-county' },
+  { slug: 'potawatomi-trail-washtenaw-county' },
+  { slug: 'waterloo-pinckney-hiking-trail-jackson-county' },
+  { slug: 'mount-randal-trail-berrien-county' },
+  { slug: 'grand-island-bike-trail-alger-county' },
+  { slug: 'clark-lake-trail-gogebic-county' },
+  { slug: 'ocqueoc-falls-bicentennial-pathway-presque-isle-county' },
+  { slug: 'high-country-pathway-montmorency-county' },
+];

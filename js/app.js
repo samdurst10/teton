@@ -299,7 +299,7 @@ function placePhoto(name, photo) {
     const trails = document.createElement('script');
     trails.src = file.src.replace('js/data/search.js', 'js/data/trails/names.js');
     trails.onload = () => {
-      for (const [code, d] of Object.entries(TRAIL_NAMES)) {
+      for (const [code, d] of [...Object.entries(TRAIL_NAMES), ...Object.entries(window.OSM_TRAIL_NAMES || {})]) {
         d.rows.forEach(([label, c, nth]) => entries.push({
           label, code, rank: 4, key: fold(label), sub: `Trail in ${d.counties[c] ? `${d.counties[c]}, ` : ''}${STATES[code].name}`,
           url: `trail.html?state=${code}&trail=${slugOf(`${label} ${d.counties[c] || ''}`)}${nth > 1 ? `-${nth}` : ''}`,
@@ -307,7 +307,10 @@ function placePhoto(name, photo) {
       }
       if (input.value.trim() && loading === 'done') search();
     };
-    document.head.append(trails);
+    const extra = document.createElement('script');
+    extra.src = file.src.replace('js/data/search.js', 'js/data/trails/osm/names.js');
+    extra.onload = extra.onerror = () => document.head.append(trails);
+    document.head.append(extra);
   }
   input.addEventListener('focus', loadNames);
 
@@ -1029,7 +1032,7 @@ const FEATURES = [
     const words = el('span', { className: 'trails-link-text' });
     words.append(el('strong', { textContent: `${trails.name} trail map` }), el('span', { textContent: `${trails.count.toLocaleString()} named trails with distance, climb, and what’s near you` }));
     words.append(el('span', { className: 'tile-btn trails-link-go', textContent: 'Open the map' }));
-    a.append(el('img', { src: `images/trail-maps/${code}.svg?v=6`, alt: '' }), words);
+    a.append(el('img', { src: `images/trail-maps/${code}.svg?v=8`, alt: '' }), words);
     content.before(a);
   }
 

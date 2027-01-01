@@ -1,0 +1,31 @@
+/* Popular hikes, best known first. They lead the list on the trail map and on place pages.
+   slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
+   last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
+(window.HIKES ||= {}).MA = [
+  { slug: 'hopper-trail-berkshire-county' },
+  { slug: 'thunderbolt-trail-berkshire-county' },
+  { slug: 'bellows-pipe-trail-berkshire-county' },
+  { slug: 'haley-farm-trail-berkshire-county' },
+  { slug: 'alander-mountain-trail-berkshire-county' },
+  { slug: 'money-brook-trail-berkshire-county' },
+  { slug: 'race-brook-trail-berkshire-county' },
+  { slug: 'great-island-trail-barnstable-county' },
+  { slug: 'atlantic-white-cedar-swamp-trail-barnstable-county' },
+  { slug: 'fort-hill-trail-barnstable-county' },
+  { slug: 'nauset-marsh-trail-barnstable-county' },
+  { slug: 'beech-forest-trail-barnstable-county' },
+  { slug: 'pilgrim-spring-trail-barnstable-county' },
+  { slug: 'rocky-pond-path-plymouth-county' },
+  { slug: 'old-purgatory-trail-worcester-county' },
+  { slug: 'rock-circuit-trail-middlesex-county' },
+  { slug: 'skyline-trail-middlesex-county' },
+  { slug: 'battle-road-trail-multi-purpose-recreational-path-middlesex-county' },
+  { slug: 'totem-trail-franklin-county' },
+  { slug: 'dunbar-brook-trail-franklin-county' },
+  { slug: 'spruce-hill-trail-franklin-county' },
+  { slug: 'hellcat-boardwalk-trail-essex-county' },
+  { slug: 'pine-hill-trail-worcester-county' },
+  { slug: 'cape-cod-rail-trail-barnstable-county' },
+  { slug: 'busby-trail-berkshire-county' },
+  { slug: 'appalachian-national-scenic-trail-berkshire-county' },
+];

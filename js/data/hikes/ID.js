@@ -1,0 +1,30 @@
+/* Popular hikes, best known first. They lead the list on the trail map and on place pages.
+   slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
+   last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
+(window.HIKES ||= {}).ID = [
+  { slug: 'iron-creek-stanley-lake-trail-custer-county' },
+  { slug: 'alice-lake-redfish-lake-trail-custer-county' },
+  { slug: 'borah-peak-trail-custer-county' },
+  { slug: 'bench-lakes-trail-custer-county' },
+  { slug: 'pioneer-cabin-trail-blaine-county' },
+  { slug: 'scotchman-peak-trail-bonner-county' },
+  { slug: 'north-crater-trail-butte-county' },
+  { slug: 'inferno-cone-trail-butte-county' },
+  { slug: 'tree-molds-trail-butte-county' },
+  { slug: 'broken-top-loop-trail-butte-county' },
+  { slug: 'lower-palisades-creek-trail-bonneville-county' },
+  { slug: 'coffee-pot-rapids-trail-fremont-county' },
+  { slug: 'hell-roaring-trail-custer-county' },
+  { slug: 'beehive-lakes-trail-boundary-county' },
+  { slug: 'harrison-lake-trail-boundary-county' },
+  { slug: 'mickinnick-trail-bonner-county' },
+  { slug: 'roman-nose-lakes-trail-boundary-county' },
+  { slug: 'elk-creek-falls-trail-clearwater-county' },
+  { slug: 'hobo-cedar-grove-botanical-trail-shoshone-county' },
+  { slug: 'gold-hill-trail-idaho-county' },
+  { slug: 'mores-mountain-interpretive-trail-boise-county' },
+  { slug: 'hulls-gulch-interpretive-trail-ada-county' },
+  { slug: 'adams-gulch-trail-blaine-county' },
+  { slug: 'proctor-mountain-trail-blaine-county' },
+  { slug: 'hyndman-creek-trail-blaine-county' },
+];

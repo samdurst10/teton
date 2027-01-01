@@ -1,0 +1,31 @@
+/* Popular hikes, best known first. They lead the list on the trail map and on place pages.
+   slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
+   last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
+(window.HIKES ||= {}).AR = [
+  { slug: 'whitaker-point-trail-newton-county' },
+  { slug: 'lost-valley-trail-newton-county' },
+  { slug: 'hemmed-in-hollow-compton-falls-trail-newton-county' },
+  { slug: 'cedar-falls-trail-conway-county' },
+  { slug: 'seven-hollows-trail-conway-county' },
+  { slug: 'west-summit-trail-pulaski-county' },
+  { slug: 'east-summit-trail-pulaski-county' },
+  { slug: 'yellow-rock-trail-washington-county' },
+  { slug: 'indian-rockhouse-trail-marion-county' },
+  { slug: 'sunset-trail-garland-county' },
+  { slug: 'devils-den-trail-washington-county' },
+  { slug: 'pedestal-rock-trail-pope-county' },
+  { slug: 'kings-bluff-trail-pope-county' },
+  { slug: 'glory-hole-trail-newton-county' },
+  { slug: 'alum-cove-trail-newton-county' },
+  { slug: 'big-bluff-goat-trail-newton-county' },
+  { slug: 'signal-hill-trail-logan-county' },
+  { slug: 'ozark-highlands-trail-johnson-county' },
+  { slug: 'ouachita-national-recreation-trail-pulaski-county' },
+  { slug: 'buffalo-river-trail-newton-county' },
+  { slug: 'athens-big-fork-north-trail-polk-county' },
+  { slug: 'kings-river-falls-trail-madison-county' },
+  { slug: 'rim-trail-yell-county' },
+  { slug: 'white-rock-mountain-rim-loop-franklin-county' },
+  { slug: 'c-creek-tall-peak-trail-polk-county' },
+  { slug: 'north-sylamore-creek-trail-stone-county' },
+];

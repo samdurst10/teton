@@ -1,6 +1,8 @@
 /* The states that have trails, which is all of them and Washington, D.C. Each one's files are in js/data/trails/.
-   count must match the state's file; edges are south-west and north-east; towns are for "Start from a town".
+   count must match the state's file, plus its OpenStreetMap file if it has one; edges are south-west and north-east; towns are for "Start from a town".
    On the trail map and trail pages this also loads the chosen state's records, before app.js runs. */
+// States with more trails from OpenStreetMap, kept in js/data/trails/osm/ because of their license. They are part of count.
+const OSM_TRAIL_STATES = ['HI', 'ME'];
 const TRAIL_STATES = {
   AL: {
     name: 'Alabama', count: 496, edges: [[30.21, -88.48], [35.02, -84.88]],
@@ -47,7 +49,7 @@ const TRAIL_STATES = {
     towns: { Athens: [33.961, -83.378], Atlanta: [33.749, -84.388], Blairsville: [34.876, -83.958], 'Blue Ridge': [34.864, -84.324], Brunswick: [31.15, -81.491], Chatsworth: [34.766, -84.77], Clayton: [34.878, -83.401], Cleveland: [34.597, -83.763], Dahlonega: [34.533, -83.985], Dalton: [34.77, -84.97], Ellijay: [34.695, -84.482], Gainesville: [34.298, -83.824], Helen: [34.701, -83.732], Hiawassee: [34.949, -83.757], LaFayette: [34.705, -85.282], Macon: [32.809, -83.694], Madison: [33.596, -83.468], Marietta: [33.953, -84.55], Rome: [34.257, -85.165], Savannah: [32.084, -81.1], 'St. Marys': [30.757, -81.578], Toccoa: [34.577, -83.332] },
   },
   HI: {
-    name: 'Hawaii', count: 200, edges: [[18.85, -159.86], [22.29, -154.74]],
+    name: 'Hawaii', count: 260, edges: [[18.85, -159.86], [22.29, -154.74]],
     towns: { 'Captain Cook': [19.497, -155.922], Hana: [20.774, -156.013], Hanalei: [22.202, -159.503], Hilo: [19.722, -155.087], Honolulu: [21.307, -157.858], Kahului: [20.882, -156.474], 'Kailua-Kona': [19.64, -155.996], Kapaa: [22.088, -159.352], Kaunakakai: [21.09, -157.017], Kula: [20.777, -156.338], Lahaina: [20.874, -156.677], 'Lanai City': [20.828, -156.915], Lihue: [21.972, -159.356], Princeville: [22.218, -159.479], Volcano: [19.428, -155.235], Wahiawa: [21.501, -158.018], Wailuku: [20.89, -156.501] },
   },
   ID: {
@@ -79,8 +81,8 @@ const TRAIL_STATES = {
     towns: { Alexandria: [31.311, -92.445], 'Bossier City': [32.516, -93.732], Covington: [30.475, -90.101], Lafayette: [30.224, -92.02], Leesville: [31.144, -93.261], Mandeville: [30.358, -90.066], Minden: [32.615, -93.287], Monroe: [32.509, -92.119], Natchitoches: [31.761, -93.086], 'New Orleans': [29.955, -90.075], Shreveport: [32.525, -93.75], Slidell: [30.275, -89.781], 'St. Francisville': [30.784, -91.376] },
   },
   ME: {
-    name: 'Maine', count: 117, edges: [[43.05, -71.09], [47.47, -66.94]],
-    towns: { Bangor: [44.801, -68.778], 'Bar Harbor': [44.388, -68.204], Bethel: [44.404, -70.791], Calais: [45.189, -67.279], Caribou: [46.861, -68.012], Ellsworth: [44.543, -68.419], Lubec: [44.861, -66.984], Machias: [44.715, -67.461], Millinocket: [45.657, -68.71], 'Presque Isle': [46.681, -68.016], 'Southwest Harbor': [44.28, -68.325] },
+    name: 'Maine', count: 867, edges: [[43.05, -71.09], [47.47, -66.94]],
+    towns: { Augusta: [44.311, -69.779], Bangor: [44.801, -68.778], 'Bar Harbor': [44.388, -68.204], Bethel: [44.404, -70.791], Brunswick: [43.915, -69.965], Calais: [45.189, -67.279], Camden: [44.21, -69.065], Caribou: [46.861, -68.012], Ellsworth: [44.543, -68.419], Farmington: [44.671, -70.151], Greenville: [45.459, -69.591], Kennebunkport: [43.362, -70.477], Lubec: [44.861, -66.984], Machias: [44.715, -67.461], Millinocket: [45.657, -68.71], Monson: [45.287, -69.501], Portland: [43.661, -70.255], 'Presque Isle': [46.681, -68.016], Rangeley: [44.966, -70.643], Rockland: [44.104, -69.109], 'Southwest Harbor': [44.28, -68.325], Stratton: [45.141, -70.441], Waterville: [44.552, -69.632] },
   },
   MD: {
     name: 'Maryland', count: 540, edges: [[37.9, -79.5], [39.73, -75.04]],
@@ -211,7 +213,13 @@ const TRAIL_STATE = (() => {
   const map = document.getElementById('trail-map-page'), trail = document.getElementById('trail-page');
   const asked = (new URLSearchParams(location.search).get('state') || '').toUpperCase();
   let code = Object.hasOwn(TRAIL_STATES, asked) ? asked : null;
-  if (!map && !trail) return code;
+  const version = new URL(document.currentScript.src).search;
+  const addHikes = () => document.write(`<script src="js/data/hikes/${code}.js${version}"><\/script>`);
+  // Place pages list their popular hikes first, and load the rest of the trails later
+  if (!map && !trail) {
+    if (code && document.getElementById('place-trails')) addHikes();
+    return code;
+  }
   // Links to a spot on the map from before there was a second state
   if (!code && map && location.hash.length > 1) code = 'CO';
   // The Trails link in the menu names no state, so it opens the page for finding one
@@ -228,8 +236,9 @@ const TRAIL_STATE = (() => {
     back.textContent = `← ${name} trails`;
     back.href = `trails.html?state=${code}`;
   }
-  const version = new URL(document.currentScript.src).search;
   if (map) document.write(`<script src="js/data/places/${code}.js${version}"><\/script>`);
   document.write(`<script src="js/data/trails/${code}.js${version}"><\/script>`);
+  if (OSM_TRAIL_STATES.includes(code)) document.write(`<script src="js/data/trails/osm/${code}.js${version}"><\/script>`);
+  addHikes();
   return code;
 })();

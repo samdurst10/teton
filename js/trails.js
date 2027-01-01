@@ -3,32 +3,87 @@
 
 const VERSION = new URL(document.currentScript.src).search;
 const EFFORT = ['Not rated', 'Easy', 'Moderate', 'Hard', 'Very hard'];
-const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center', 'Arizona Trail Association', 'Nevada Department of Conservation and Natural Resources', 'Idaho Department of Parks and Recreation', 'Bureau of Reclamation', 'Washington State Recreation and Conservation Office', 'Texas Parks and Wildlife Department', 'California Department of Parks and Recreation', 'Pacific Crest Trail Association', 'California Coastal Commission', 'City of San Diego', 'Los Angeles County Parks and Recreation', 'New York State Parks', 'New York State Department of Environmental Conservation', 'North Country Trail Association', 'Appalachian Trail Conservancy', 'Massachusetts Bureau of Geographic Information', 'Vermont Agency of Natural Resources', 'New Jersey Department of Environmental Protection', 'Pennsylvania Department of Conservation and Natural Resources', 'New Hampshire GRANIT', 'State of Tennessee', 'Indiana Department of Natural Resources', 'West Virginia GIS Technical Center', 'Florida Department of Environmental Protection', 'Iowa Department of Natural Resources', 'Virginia Department of Conservation and Recreation', 'Ohio Department of Natural Resources', 'Minnesota Department of Natural Resources', 'Michigan Department of Natural Resources', 'Connecticut Department of Energy and Environmental Protection', 'New Jersey State Park Service', 'Maryland Department of Natural Resources', 'Alabama Department of Conservation and Natural Resources', 'North Carolina State Parks', 'Delaware Department of Natural Resources and Environmental Control', 'Kentucky Division of Geographic Information', 'Nebraska Game and Parks Commission', 'Alaska State Parks', 'Pennsylvania Game Commission', 'Missouri Department of Conservation', 'South Dakota Department of Game, Fish and Parks', 'Arkansas GIS Office', 'Missouri State Parks', 'Hawaii Department of Land and Natural Resources', 'Macomb County, Michigan', 'North Dakota Parks and Recreation Department', 'Missouri Department of Natural Resources', 'Kentucky State Parks', 'Arkansas Game and Fish Commission', 'Ice Age Trail Alliance', 'Florida Trail Association', 'Wisconsin Department of Natural Resources', 'DeSoto County, Mississippi', 'Tennessee Valley Authority', 'DC Geographic Information System', 'Kentucky Department of Fish and Wildlife Resources', 'New Hampshire Department of Information Technology', 'Connecticut Forest & Park Association', 'Trinity Trail Preservation Association', 'Tennessee Department of Environment and Conservation'];
+const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center', 'Arizona Trail Association', 'Nevada Department of Conservation and Natural Resources', 'Idaho Department of Parks and Recreation', 'Bureau of Reclamation', 'Washington State Recreation and Conservation Office', 'Texas Parks and Wildlife Department', 'California Department of Parks and Recreation', 'Pacific Crest Trail Association', 'California Coastal Commission', 'City of San Diego', 'Los Angeles County Parks and Recreation', 'New York State Parks', 'New York State Department of Environmental Conservation', 'North Country Trail Association', 'Appalachian Trail Conservancy', 'Massachusetts Bureau of Geographic Information', 'Vermont Agency of Natural Resources', 'New Jersey Department of Environmental Protection', 'Pennsylvania Department of Conservation and Natural Resources', 'New Hampshire GRANIT', 'State of Tennessee', 'Indiana Department of Natural Resources', 'West Virginia GIS Technical Center', 'Florida Department of Environmental Protection', 'Iowa Department of Natural Resources', 'Virginia Department of Conservation and Recreation', 'Ohio Department of Natural Resources', 'Minnesota Department of Natural Resources', 'Michigan Department of Natural Resources', 'Connecticut Department of Energy and Environmental Protection', 'New Jersey State Park Service', 'Maryland Department of Natural Resources', 'Alabama Department of Conservation and Natural Resources', 'North Carolina State Parks', 'Delaware Department of Natural Resources and Environmental Control', 'Kentucky Division of Geographic Information', 'Nebraska Game and Parks Commission', 'Alaska State Parks', 'Pennsylvania Game Commission', 'Missouri Department of Conservation', 'South Dakota Department of Game, Fish and Parks', 'Arkansas GIS Office', 'Missouri State Parks', 'Hawaii Department of Land and Natural Resources', 'Macomb County, Michigan', 'North Dakota Parks and Recreation Department', 'Missouri Department of Natural Resources', 'Kentucky State Parks', 'Arkansas Game and Fish Commission', 'Ice Age Trail Alliance', 'Florida Trail Association', 'Wisconsin Department of Natural Resources', 'DeSoto County, Mississippi', 'Tennessee Valley Authority', 'DC Geographic Information System', 'Kentucky Department of Fish and Wildlife Resources', 'New Hampshire Department of Information Technology', 'Connecticut Forest & Park Association', 'Trinity Trail Preservation Association', 'Tennessee Department of Environment and Conservation', 'OpenStreetMap contributors'];
 const SURFACE = ['', 'Dirt', 'Gravel or packed', 'Paved'];
 const num = n => Math.round(n).toLocaleString();
 const milesLong = m => `${m < 10 ? +m.toFixed(1) || 0.1 : Math.round(m).toLocaleString()} ${+m.toFixed(1) === 1 ? 'mile' : 'miles'}`;
 const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
 
+// Trails that distance and climb alone would rate too low. Each has a warning, and a rating: 4 very hard (a fall could kill), or 3 hard where given.
+const RUNGS = 'This trail climbs cliffs with big drop-offs, using iron rungs or ladders.';
+const EXPOSED = {
+  AK: { 'flattop-mountain-trail-anchorage-municipality': ['The last stretch to the top is a steep, rocky scramble.', 3] },
+  AR: { 'big-bluff-goat-trail-newton-county': 'This trail follows a narrow ledge across a high cliff above the Buffalo River.' },
+  AZ: {
+    'cathedral-rock-trail-yavapai-county': ['This trail is a steep climb on bare rock, and you’ll use your hands in places.', 3],
+    'siphon-draw-trail-pinal-county': ['Past the end of this trail, the climb to the Flatiron is a steep, unmarked rock scramble.', 3],
+  },
+  CA: { 'mist-trail-mariposa-county': ['This trail climbs steep stone steps beside the waterfalls, and they’re often wet and slick.', 3] },
+  CO: { 'capitol-peak-route-pitkin-county': 'This route leads toward Capitol Peak, where the climb crosses loose rock and a knife-edge ridge with long drops. People have died there.' },
+  HI: { 'koko-crater-tramway-honolulu-county': ['This trail is about 1,000 steep steps on old railroad ties, and one stretch is a bridge with gaps.', 3] },
+  MD: { 'billy-goat-trail-section-a-montgomery-county': ['This trail scrambles over big rocks and up a steep cliff face above the river.', 3] },
+  ME: {
+    'knife-edge-trail-piscataquis-county': 'This trail follows a narrow, rocky ridge with long drops on both sides.',
+    'cathedral-trail-piscataquis-county': 'This trail climbs straight up steep boulders and ledges.',
+    'precipice-trail-hancock-county': RUNGS, 'beehive-trail-hancock-county': RUNGS, 'jordan-cliffs-trail-hancock-county': RUNGS,
+    'beech-cliff-trail-hancock-county': RUNGS, 'ladder-trail-hancock-county': RUNGS,
+  },
+  NH: {
+    'huntington-ravine-trail-coos-county': 'This trail climbs steep, exposed rock slabs, where a slip could mean a long fall.',
+    'king-ravine-trail-coos-county': 'This trail scrambles over huge boulders and up a very steep headwall.',
+    'madison-gulf-trail-coos-county': 'This trail climbs a very steep headwall with slick rock slabs.',
+  },
+  NM: { 'alcove-house-trail-sandoval-county': ['The last part climbs 140 feet up a cliff on wooden ladders and stone stairs.', 3] },
+  TX: { 'emory-peak-trail-brewster-county': ['The last few yards to the top are a steep rock scramble with drop-offs.', 3] },
+  UT: {
+    'angels-landing-trail-washington-county': 'This trail follows a narrow ridge with chains to hold and long drops on both sides.',
+    'kings-peak-trail-duchesne-county': 'The last climb is a long scramble over loose boulders above 12,000 feet.',
+  },
+  VA: {
+    'bearfence-loop-trail-page-county': ['This loop includes a rock scramble where you need to use your hands.', 3],
+    'dragons-tooth-trail-roanoke-county': ['The top part is a rock scramble with iron rungs.', 3],
+  },
+  VT: {
+    'hell-brook-trail-lamoille-county': 'This trail climbs very steep rock that’s often wet and slick.',
+    'profanity-trail-lamoille-county': ['This trail is short but very steep and rocky.', 3],
+  },
+};
+// Trails from OpenStreetMap live in their own files (js/data/trails/osm/); their ids start here so the two sets never clash
+const OSM_ID = 1e6;
+const OSM_LINK = 'https://www.openstreetmap.org/copyright';
 const trailsOf = (() => {
   let made;
   return () => (made ||= (() => {
-    const d = window.TRAILS && TRAILS[TRAIL_STATE];
-    if (!d) return [];
-    return d.rows.map(([name, miles, up, effort, low, high, lat, lon, county, source, places, flags, rules, nth, surface, number, season], id) => ({
-      id, name, miles, up, effort, low, high, at: [lat, lon], county: d.counties[county] || '', source: TRAIL_SOURCE[source], places: places.map(i => d.places[i]),
+    const main = window.TRAILS && TRAILS[TRAIL_STATE], more = window.OSM_TRAILS && OSM_TRAILS[TRAIL_STATE];
+    if (!main) return [];
+    const read = (d, osm) => d.rows.map(([name, miles, up, effort, low, high, lat, lon, county, source, places, flags, rules, nth, surface, number, season], i) => ({
+      id: osm ? OSM_ID + i : i, osm, name, miles, up, effort, low, high, at: [lat, lon], county: d.counties[county] || '', source: TRAIL_SOURCE[source], places: places.map(i => d.places[i]),
       loop: !!(flags & 1), branches: !!(flags & 2), part: !!(flags & 4), motor: !!(flags & 8), joined: !!(flags & 16), bikes: rules[0], horses: rules[1],
       surface: SURFACE[surface || 0], number: number || '', season: season || [],
       slug: slugOf(`${name} ${d.counties[county] || ''}`) + (nth > 1 ? `-${nth}` : ''),
     }));
+    const all = more ? [...read(main, false), ...read(more, true)] : read(main, false);
+    all.forEach(t => {
+      const [warning, effort = 4] = [EXPOSED[TRAIL_STATE]?.[t.slug] || []].flat();
+      if (warning) Object.assign(t, { warning, effort: Math.max(effort, t.effort) });
+    });
+    return all;
   })());
 })();
 const trailUrl = t => `trail.html?state=${TRAIL_STATE}&trail=${t.slug}`;
 
 // Routes come in small files, one per quarter degree, fetched as the map reaches them
-const cellOf = t => `${Math.floor(t.at[1] * 4)}_${Math.floor(t.at[0] * 4)}`;
+const cellOf = t => `${t.osm ? 'osm/' : ''}${Math.floor(t.at[1] * 4)}_${Math.floor(t.at[0] * 4)}`;
 const loadCell = (() => {
   const got = {};
-  return key => (got[key] ||= fetch(`js/data/trails/${TRAIL_STATE}/${key}.json${VERSION}`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete got[key]; throw e; }));
+  const read = async key => {
+    const osm = key.startsWith('osm/');
+    const r = await fetch(`js/data/trails/${osm ? 'osm/' : ''}${TRAIL_STATE}/${key.replace('osm/', '')}.json${VERSION}`);
+    if (!r.ok) throw new Error(r.status);
+    const file = await r.json();
+    return osm ? Object.fromEntries(Object.entries(file).map(([i, route]) => [OSM_ID + +i, route])) : file;
+  };
+  return key => (got[key] ||= read(key).catch(e => { delete got[key]; throw e; }));
 })();
 const drawLines = lines => lines.map(l => {
   const out = [];
@@ -37,7 +92,7 @@ const drawLines = lines => lines.map(l => {
   return out;
 });
 
-// Famous hikes, best known first, with notes (js/data/hikes.js)
+// Famous hikes, best known first, with notes (js/data/hikes/, one file per state)
 const famousHikes = (window.HIKES && HIKES[TRAIL_STATE]) || [];
 const fameOf = new Map(famousHikes.map((h, i) => [h.slug, i]));
 const fame = t => fameOf.get(t.slug) ?? Infinity;
@@ -66,6 +121,7 @@ function baseMap(el, options) {
   const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, className: kind === 'USGSTopo' ? 'topo' : 'satellite', attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
   const topo = layer('USGSTopo').addTo(map);
   L.control.layers({ Topographic: topo, Satellite: layer('USGSImageryTopo') }, null, { position: 'topright' }).addTo(map);
+  if (OSM_TRAIL_STATES.includes(TRAIL_STATE)) map.attributionControl.addAttribution(`Some trails © <a href="${OSM_LINK}" target="_blank" rel="noopener">OpenStreetMap</a>`);
   L.control.scale({ metric: false }).addTo(map);
   return map;
 }
@@ -83,7 +139,7 @@ function trailLayers(map) {
   async function drawRoutes() {
     if (map.getZoom() < CLOSE) { routes.clearLayers(); drawn.clear(); return; }
     const b = map.getBounds().pad(0.2);
-    const cells = Object.entries(TRAILS[TRAIL_STATE].cells).filter(([, [w, s, e, n]]) => w <= b.getEast() && e >= b.getWest() && s <= b.getNorth() && n >= b.getSouth()).map(([k]) => k);
+    const cells = [...Object.entries(TRAILS[TRAIL_STATE].cells), ...Object.entries(window.OSM_TRAILS?.[TRAIL_STATE]?.cells || {}).map(([k, box]) => [`osm/${k}`, box])].filter(([, [w, s, e, n]]) => w <= b.getEast() && e >= b.getWest() && s <= b.getNorth() && n >= b.getSouth()).map(([k]) => k);
     const files = await Promise.all(cells.map(k => loadCell(k).catch(() => ({}))));
     if (map.getZoom() < CLOSE) return;
     const now = map.getBounds().pad(0.2);
@@ -194,10 +250,11 @@ function findMe(button, instead, say, cannot, found) {
   function load() {
     if (asked) return;
     asked = true;
-    document.head.append(make('script', {
+    const extra = make('script', { src: `js/data/trails/osm/names.js${VERSION}` });
+    extra.onload = extra.onerror = () => document.head.append(make('script', {
       src: `js/data/trails/names.js${VERSION}`,
       onload: () => {
-        names = Object.entries(TRAIL_NAMES).flatMap(([code, d]) => d.rows.map(([name, c, nth]) => ({
+        names = [...Object.entries(TRAIL_NAMES), ...Object.entries(window.OSM_TRAIL_NAMES || {})].flatMap(([code, d]) => d.rows.map(([name, c, nth]) => ({
           name, key: fold(name), where: [d.counties[c], STATES[code].name].filter(Boolean).join(', '),
           url: `trail.html?state=${code}&trail=${slugOf(`${name} ${d.counties[c] || ''}`)}${nth > 1 ? `-${nth}` : ''}`,
         })));
@@ -205,6 +262,7 @@ function findMe(button, instead, say, cannot, found) {
       },
       onerror: () => { asked = false; $('home-count').textContent = 'The trail names didn’t load. Check your connection and type again.'; },
     }));
+    document.head.append(extra);
   }
   input.addEventListener('focus', load);
   input.addEventListener('input', () => { load(); clearTimeout(typing); typing = setTimeout(() => { limit = 30; show(); }, 120); });
@@ -596,7 +654,7 @@ function findMe(button, instead, say, cannot, found) {
     t.branches ? `${milesLong(t.miles)} of trail in all${t.high - t.low >= 100 ? `, between ${num(t.low)} and ${num(t.high)} feet` : ''}` : t.loop ? `A ${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop${climbs}` : `${milesLong(t.miles)} one way${climbs}`,
     ...(t.places[0] ? [`, in ${theLead}`, t.places[0][0]] : t.county ? [`, in ${t.county}`] : []), '.');
   const out = (href, text, cls = '') => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
-  const { note, last, link } = hikeNote(t);
+  const { last, link, note = last && 'This is only the last stretch. You have to hike other trails to reach it, so plan for a longer day.' } = hikeNote(t);
   if (note) $('trail-summary').after(make('p', { className: 'trail-note' }, note, ...(link ? [' ', out(...link)] : [])));
 
   $('trail-actions').append(out(`https://www.google.com/maps/dir/?api=1&destination=${t.at.join(',')}`, 'Directions to the start', 'tile-btn'));
@@ -661,10 +719,13 @@ function findMe(button, instead, say, cannot, found) {
     fact('Motor vehicles', t.motor && 'Shared with motorcycles or off-road vehicles');
     fact('Runs through', ...t.places.flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
     fact('Trail number', t.number);
-    fact('On record with', t.joined ? `${t.source || 'The U.S. Geological Survey'}. We joined the trails it follows into one route.` : t.source);
+    if (t.osm) fact('Mapped by', make('a', { href: OSM_LINK, target: '_blank', rel: 'noopener', textContent: 'OpenStreetMap contributors' }));
+    else fact('On record with', t.joined ? `${t.source || 'The U.S. Geological Survey'}. We joined the trails it follows into one route.` : t.source);
   }
   facts();
-  $('trail-rules').textContent = 'Effort counts distance and climb only, not drop-offs, heat, or water crossings. ' + (t.source === 'U.S. Forest Service'
+  $('trail-rules').textContent = (t.warning ? `${t.warning} We rate it ${EFFORT[t.effort].toLowerCase()} for that reason. ` : '') + 'Effort counts distance and climb only, not drop-offs, heat, or water crossings. ' + (t.osm
+    ? 'Volunteers mapped this trail, not the park. Check with the park that it’s open, and for rules on bikes, horses, dogs, and permits.'
+    : t.source === 'U.S. Forest Service'
     ? 'Bike, horse, and season rules are from the Forest Service. Dogs, permits, and closures aren’t listed here, so check before you go.'
     : 'We don’t have reliable rules for bikes, horses, dogs, or permits on this trail, so check with whoever runs it before you go.');
 
@@ -687,7 +748,7 @@ function findMe(button, instead, say, cannot, found) {
     save.disabled = false;
     save.addEventListener('click', () => {
       const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Teton" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><desc>Route from the U.S. Geological Survey. Simplified, so don't rely on it alone.</desc></metadata>\n<trk><name>${esc(t.name)}</name>${ll.map(l => `<trkseg>${l.map(([a, b]) => `<trkpt lat="${a.toFixed(5)}" lon="${b.toFixed(5)}"/>`).join('')}</trkseg>`).join('')}</trk>\n</gpx>\n`;
+      const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Teton" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><desc>${t.osm ? 'Route © OpenStreetMap contributors, under the Open Database License (openstreetmap.org/copyright).' : 'Route from the U.S. Geological Survey.'} Simplified, so don't rely on it alone.</desc></metadata>\n<trk><name>${esc(t.name)}</name>${ll.map(l => `<trkseg>${l.map(([a, b]) => `<trkpt lat="${a.toFixed(5)}" lon="${b.toFixed(5)}"/>`).join('')}</trkseg>`).join('')}</trk>\n</gpx>\n`;
       const url = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
       make('a', { href: url, download: `${t.slug}.gpx` }).click();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
@@ -740,7 +801,8 @@ function findMe(button, instead, say, cannot, found) {
   const local = q.get('in') === 'local';
   const key = q.get('place');
   const add = (tag, props) => new Promise((done, fail) => document.head.append(make(tag, { ...props, onload: done, onerror: fail })));
-  add('script', { src: `js/data/trails/${TRAIL_STATE}.js${VERSION}` }).then(async () => {
+  Promise.all([add('script', { src: `js/data/trails/${TRAIL_STATE}.js${VERSION}` }),
+    OSM_TRAIL_STATES.includes(TRAIL_STATE) && add('script', { src: `js/data/trails/osm/${TRAIL_STATE}.js${VERSION}` }).catch(() => {})]).then(async () => {
     const here = trailsOf().filter(t => t.places.some(p => (local ? p[1] === key : !p[1] && slugOf(p[0]) === key)));
     if (!here.length) return;
     await Promise.all([add('link', { rel: 'stylesheet', href: `js/vendor/leaflet/leaflet.css${VERSION}` }), add('script', { src: `js/vendor/leaflet/leaflet.js${VERSION}` })]);
