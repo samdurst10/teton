@@ -2163,7 +2163,7 @@ main[hidden] { display: none; }
   :root { --tabs: calc(3.6rem + env(safe-area-inset-bottom)); }
   html { scroll-padding-bottom: var(--tabs); }
   body { padding-right: env(safe-area-inset-right); padding-left: env(safe-area-inset-left); }
-  .tab-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--tabs); padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.5rem, env(safe-area-inset-left)); border-top: 1px solid var(--paper-3); background: var(--paper); view-transition-name: tab-bar; }
+  .tab-bar { position: fixed; right: 0; bottom: 0; left: 0; z-index: 30; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--tabs); padding: 0 max(0.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.5rem, env(safe-area-inset-left)); border-top: 1px solid var(--paper-3); background: var(--paper); view-transition-name: tab-bar; }
   .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink-dim); font: 600 0.78rem/1 var(--font-body); text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .tab svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .tab[aria-current], .tab[aria-expanded="true"] { color: var(--navy); }
@@ -2175,8 +2175,8 @@ main[hidden] { display: none; }
   /* Out of the way while typing and under the full-screen map */
   body:has(input:focus, textarea:focus) .tab-bar, .map-full .tab-bar { display: none; }
   html:not(.map-full) .map-tools .near-btn { display: none; }
-  /* Places, Trails and Search have tabs, so the menu holds the rest */
-  .nav-menu:not(.searching) .search, .nav-menu.searching .nav-links, .nav-links li:has(a[href$="index.html"], a[href$="trails.html"]) { display: none; }
+  /* Places, Trails, My hikes and Search have tabs, so the menu holds the rest */
+  .nav-menu:not(.searching) .search, .nav-menu.searching .nav-links, .nav-links li:has(a[href$="index.html"], a[href$="trails.html"], a[href$="hikes.html"]) { display: none; }
   .nav-links { grid-template-columns: repeat(3, auto); justify-content: start; gap: 0.6rem 2rem; }
   .nav-menu.searching .search { width: 100%; }
   .nav-menu.searching .search-results { right: 0; left: 0; width: auto; max-width: none; max-height: min(70vh, calc(100dvh - 9rem)); }
@@ -2202,3 +2202,29 @@ main[hidden] { display: none; }
 .map-app:not(.map-full) body .tab-bar { display: grid; }
 @media (min-width: 861px) { .map-app:not(.map-full) body .tab-bar { display: none; } }
 @media (prefers-reduced-motion: reduce) { .map-app .trail-side.is-settling { transition: none; } }
+
+/* ===== Saved hikes ===== */
+.keep-hike, .did-hike { gap: 0.5rem; }
+.keep-hike::before, .did-hike::before, .hike-mark::before { content: ''; flex: none; width: 0.85rem; height: 1.05rem; background: var(--sky); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%, 0 0, 18% 14%, 18% 76%, 50% 58%, 82% 76%, 82% 14%, 18% 14%); }
+.keep-hike[aria-pressed="true"]::before, .hike-mark::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+.did-hike::before { width: 1.05rem; height: 0.85rem; clip-path: polygon(0 52%, 14% 36%, 37% 64%, 86% 4%, 100% 20%, 38% 100%); opacity: 0.45; }
+.did-hike[aria-pressed="true"]::before { opacity: 1; }
+.hike-status { margin: 0.6rem 0 0; }
+.hike-status .text-btn { min-height: 0; }
+.place-page header .hike-status { order: 4; }
+.hike-mark { display: flex; align-items: center; gap: 0.4rem; color: var(--navy); font-weight: 600; }
+.hike-mark::before { width: 0.6rem; height: 0.75rem; }
+.hikes-page { max-width: 1180px; }
+.hikes-page .trail-head p:empty { display: none; }
+.trail-page-wide.hikes-page .trail-head p:not(:empty) { display: block; }
+.hikes-page .show-switch { max-width: 44rem; }
+.hikes-page .show-switch button { flex: none; min-height: 2.6rem; margin-bottom: -1px; padding: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-dim); font-size: 1rem; }
+.hikes-page .show-switch button[aria-pressed="true"] { border-bottom-color: var(--sky); color: var(--navy); }
+.hikes-page .place-list, .hikes-page .panel-note { max-width: 44rem; }
+.hikes-page .place-list { border-top: 0; }
+.hikes-page .hike-status { margin-bottom: 0.6rem; }
+.hikes-page .panel-note { margin-top: 1.5rem; }
+.hike-actions { display: flex; gap: 1.5rem; padding: 0 0.2rem 0.5rem; }
+.hike-date { color: var(--navy); font-weight: 600; }
+#hike-empty { padding: 1.5rem 0 0.5rem; }
+#hike-empty p { margin: 0 0 0.5rem; font-size: 1.1rem; }

@@ -580,7 +580,8 @@ document.addEventListener('keydown', e => {
   const input = document.querySelector('.search input');
   const places = document.querySelector('.nav-links a[href$="index.html"]');
   const trails = document.querySelector('.nav-links a[href$="trails.html"]');
-  if (!toggle || !menu || !input || !places || !trails) return;
+  const hikes = document.querySelector('.nav-links a[href$="hikes.html"]');
+  if (!toggle || !menu || !input || !places || !trails || !hikes) return;
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
   const tab = (tag, label, d, props) => {
     const t = Object.assign(document.createElement(tag), { className: 'tab', innerHTML: icon(d) }, props);
@@ -592,10 +593,12 @@ document.addEventListener('keydown', e => {
   const tabs = [
     tab('a', 'Places', '<path d="M12 21s-6.8-6.1-6.8-11.2a6.8 6.8 0 0 1 13.6 0C18.8 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>', { href: places.getAttribute('href') }),
     tab('a', 'Trails', '<path d="M2.5 19.5 9 7.5l4 7 2.3-3.6 6.2 8.6z"/>', { href: trails.getAttribute('href') }),
-    near, search,
+    near,
+    tab('a', 'My hikes', '<path d="M6.5 3.5h11v17L12 16.2l-5.5 4.3z"/>', { href: hikes.getAttribute('href') }),
+    search,
   ];
   const page = location.pathname.split('/').pop().replace(/\.html$/, '');
-  const at = /^trails?$/.test(page) ? 1 : /^(index|state|place)?$/.test(page) ? 0 : -1;
+  const at = /^trails?$/.test(page) ? 1 : page === 'hikes' ? 3 : /^(index|state|place)?$/.test(page) ? 0 : -1;
   if (at >= 0) tabs[at].setAttribute('aria-current', document.querySelector('.nav-links [aria-current]') ? 'page' : 'true');
   const bar = Object.assign(document.createElement('div'), { className: 'tab-bar' });
   bar.setAttribute('role', 'navigation');

@@ -1,0 +1,93 @@
+/* Teton — saved hikes. They're kept in this browser only; nothing is sent anywhere.
+   trail.html saves them, hikes.html lists them, and trail lists mark them. Each one keeps its own name and facts,
+   so My hikes opens without loading any state's trails. Load before trails.js. */
+const SavedHikes = (() => {
+  const KEY = 'teton-hikes';
+  function read() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      return d && typeof d.hikes === 'object' && d.hikes ? d.hikes : {};
+    } catch (e) { return {}; }
+  }
+  // False when the browser won't store anything, as in some private windows
+  function write(hikes) {
+    try { localStorage.setItem(KEY, JSON.stringify({ v: 1, hikes })); } catch (e) { return false; }
+    // Ask the browser not to clear them when it tidies up
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+    return true;
+  }
+  return {
+    KEY,
+    key: (state, slug) => `${state}/${slug}`,
+    all: () => Object.entries(read()).filter(([, h]) => h && h.name).map(([key, h]) => ({ ...h, key })),
+    get(key) { const all = read(); return Object.hasOwn(all, key) ? all[key] : null; },
+    set(key, hike) { return write({ ...read(), [key]: hike }); },
+    remove(key) { const all = read(); delete all[key]; return write(all); },
+    // Another tab changed them, or Back brought up an older copy of this page
+    onChange(run) {
+      addEventListener('storage', e => { if (e.key === KEY || e.key === null) run(); });
+      addEventListener('pageshow', e => { if (e.persisted) run(); });
+    },
+  };
+})();
+const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+
+/* ===== hikes.html ===== */
+(function setupMyHikes() {
+  const list = document.getElementById('hike-list');
+  if (!list) return;
+  const $ = id => document.getElementById(id);
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const tabs = [...document.querySelectorAll('[data-hikes]')];
+  let showing = location.hash === '#done' ? 'done' : 'todo', undo = null;
+  const long = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
+
+  function say(text, action) {
+    $('hike-status').replaceChildren(text, ...(action ? [' ', el('button', { type: 'button', className: 'text-btn', textContent: 'Undo', onclick: action })] : []));
+    $('hike-status').hidden = !text;
+  }
+  const change = (ok, text, action) => { if (ok) say(text, action); else say('This browser isn’t letting us save that. Private windows often block it.'); draw(); };
+
+  function draw() {
+    const all = SavedHikes.all();
+    const done = all.filter(h => h.done).sort((a, b) => b.done.localeCompare(a.done) || b.at - a.at);
+    const todo = all.filter(h => !h.done).sort((a, b) => b.at - a.at);
+    const shown = showing === 'done' ? done : todo;
+    tabs.forEach(t => {
+      const n = t.dataset.hikes === 'done' ? done.length : todo.length;
+      t.textContent = `${t.dataset.hikes === 'done' ? 'Done' : 'Want to hike'}${n ? ` (${n})` : ''}`;
+      t.setAttribute('aria-pressed', String(t.dataset.hikes === showing));
+    });
+    const miles = done.reduce((sum, h) => sum + (+h.miles || 0), 0);
+    $('hike-total').textContent = done.length ? `${done.length} ${done.length === 1 ? 'hike' : 'hikes'} done, on ${miles < 10 ? +miles.toFixed(1) : Math.round(miles).toLocaleString()} miles of trail.` : '';
+    list.replaceChildren(...shown.map(h => {
+      const { key, ...hike } = h;
+      const [state, slug] = key.split('/');
+      const chev = el('span', { className: 'chev' });
+      chev.setAttribute('aria-hidden', 'true');
+      const row = el('a', { className: 'place-row', href: `trail.html?state=${encodeURIComponent(state)}&trail=${encodeURIComponent(slug)}` },
+        el('span', { className: 'place-text' },
+          el('span', { className: 'place-name', textContent: h.name }),
+          el('span', { className: 'place-facts-line', textContent: h.facts || '' }),
+          el('span', { className: 'place-facts-line', textContent: [h.place, STATES[state] && STATES[state].name].filter(Boolean).join(', ') }),
+          ...(h.done ? [el('span', { className: 'place-facts-line hike-date', textContent: `Hiked ${long(h.done)}` })] : [])), chev);
+      const button = (text, label, run) => { const b = el('button', { type: 'button', className: 'text-btn', textContent: text, onclick: run }); b.setAttribute('aria-label', `${text}: ${label}`); return b; };
+      const back = () => change(SavedHikes.set(key, hike), '');
+      return el('li', {}, row, el('div', { className: 'hike-actions' },
+        h.done
+          ? button('Hike it again', h.name, () => change(SavedHikes.set(key, { ...hike, done: null, at: Date.now() }), `${h.name} is back on your list.`, back))
+          : button('I hiked this', h.name, () => change(SavedHikes.set(key, { ...hike, done: todayIs() }), `${h.name} is done. Nice.`, back)),
+        button('Remove', h.name, () => change(SavedHikes.remove(key), `Removed ${h.name}.`, back))));
+    }));
+    $('hike-empty').hidden = shown.length > 0;
+    $('hike-empty-text').textContent = showing === 'done' ? 'Nothing here yet. After a hike, tap “I hiked this” on its page.' : 'No hikes saved yet. Find a trail you like and tap “Save hike.”';
+  }
+  tabs.forEach(t => t.addEventListener('click', () => {
+    showing = t.dataset.hikes;
+    history.replaceState(history.state, '', showing === 'done' ? '#done' : location.pathname + location.search);
+    say('');
+    draw();
+  }));
+  SavedHikes.onChange(draw);
+  draw();
+})();

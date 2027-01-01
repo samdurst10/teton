@@ -50,6 +50,8 @@ function trailRow(t, { away } = {}) {
     make('span', { className: 'place-name', textContent: t.name }),
     make('span', { className: 'place-facts-line', textContent: trailFacts(t, away) }),
     make('span', { className: 'place-facts-line', textContent: t.places[0] ? t.places[0][0] : t.county }));
+  const saved = SavedHikes.get(SavedHikes.key(TRAIL_STATE, t.slug));
+  if (saved) text.append(make('span', { className: 'place-facts-line hike-mark', textContent: saved.done ? 'Hiked' : 'Saved' }));
   const chev = make('span', { className: 'chev' });
   chev.setAttribute('aria-hidden', 'true');
   return make('a', { className: 'place-row', href: trailUrl(t) }, text, chev);
@@ -598,6 +600,41 @@ function findMe(button, instead, say, cannot, found) {
 
   $('trail-actions').append(out(`https://www.google.com/maps/dir/?api=1&destination=${t.at.join(',')}`, 'Directions to the start', 'tile-btn'));
   const save = make('button', { type: 'button', className: 'tile-btn', textContent: 'Save the route (GPX)' });
+
+  // Save hike and I hiked this: kept in this browser, and listed on hikes.html
+  const key = SavedHikes.key(TRAIL_STATE, t.slug);
+  const keep = make('button', { type: 'button', className: 'tile-btn keep-hike' }), did = make('button', { type: 'button', className: 'tile-btn did-hike' });
+  const told = make('p', { className: 'hike-status', hidden: true });
+  told.setAttribute('role', 'status');
+  let removed = null; // so saving again right away keeps the date
+  const showSaved = () => {
+    const h = SavedHikes.get(key);
+    keep.textContent = h ? 'Saved' : 'Save hike';
+    did.textContent = h && h.done ? 'Hiked' : 'I hiked this';
+    keep.setAttribute('aria-pressed', String(!!h));
+    did.setAttribute('aria-pressed', String(!!(h && h.done)));
+  };
+  const keepIt = (ok, ...text) => {
+    told.replaceChildren(...(ok ? text : ['This browser isn’t letting us save hikes. Private windows often block it.']));
+    told.hidden = false;
+    showSaved();
+  };
+  const myHikes = (hash = '') => make('a', { href: `hikes.html${hash}`, textContent: 'My hikes' });
+  const fresh = () => ({ name: t.name, facts: trailFacts(t), place: t.places[0] ? t.places[0][0] : t.county, miles: t.miles, at: Date.now(), done: null });
+  keep.addEventListener('click', () => {
+    const h = SavedHikes.get(key);
+    if (h) { removed = h; keepIt(SavedHikes.remove(key), 'Removed from ', myHikes(), '.'); }
+    else keepIt(SavedHikes.set(key, removed || fresh()), 'Saved to ', myHikes(removed && removed.done ? '#done' : ''), ' on this device.');
+  });
+  did.addEventListener('click', () => {
+    const h = SavedHikes.get(key) || fresh();
+    if (h.done) keepIt(SavedHikes.set(key, { ...h, done: null }), 'Moved back to the hikes you want to do in ', myHikes(), '.');
+    else keepIt(SavedHikes.set(key, { ...h, done: todayIs() }), 'Nice. It’s marked done in ', myHikes('#done'), '.');
+  });
+  SavedHikes.onChange(showSaved);
+  showSaved();
+  $('trail-actions').prepend(keep, did);
+  $('trail-actions').after(told);
   $('trail-actions').append(save, out(`https://www.google.com/search?q=${encodeURIComponent(`${t.name} ${t.places[0] ? t.places[0][0] : t.county} ${state}`)}`, 'Find the official page', 'tile-btn'));
 
   // Walking pace of 2 miles an hour, plus half an hour for every 1,000 feet up
