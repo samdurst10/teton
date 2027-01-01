@@ -356,7 +356,7 @@ function findMe(button, instead, say, cannot, found) {
   const say = text => { $('trail-status').textContent = text; $('trail-status').hidden = !text; };
   const near = $('near-me');
   near.addEventListener('click', () => {
-    const cannot = text => { say(text); $('towns').focus({ preventScroll: true }); };
+    const cannot = text => { say(text); if (!document.documentElement.classList.contains('map-full')) $('towns').focus({ preventScroll: true }); };
     findMe(near, 'Pick a town', say, cannot, spot => {
       const state = trailStateAt(spot);
       if (state && state !== TRAIL_STATE) { location.href = `trails.html?state=${state}&near=me`; return; }
@@ -400,27 +400,53 @@ function findMe(button, instead, say, cannot, found) {
     draw();
   });
 
-  // Hide the list to see only the map; it stays that way until you close the tab
+  // Computers: Hide list leaves only the map, until you close the tab.
+  // Phones: the map covers the whole screen, and the phone's own back button closes it.
   const explorer = document.querySelector('.trail-explorer');
+  const phone = matchMedia('(max-width: 900px), (pointer: coarse) and (max-height: 500px)');
   function mapOnly(on) {
-    const all = seeingAll();
+    const all = on !== explorer.classList.contains('map-only') && seeingAll();
     explorer.classList.toggle('map-only', on);
-    $('list-toggle').textContent = on ? 'Show list' : 'Hide list';
+    document.documentElement.classList.toggle('map-full', on && phone.matches);
+    $('list-toggle').textContent = phone.matches ? (on ? 'Close' : 'Full screen') : on ? 'Show list' : 'Hide list';
     $('list-toggle').setAttribute('aria-expanded', String(!on));
     map.invalidateSize({ animate: false });
     if (all) wholeState();
   }
   $('list-toggle').addEventListener('click', () => {
     const on = !explorer.classList.contains('map-only');
+    if (phone.matches) {
+      if (on) { history.pushState({ mapFull: true }, '', location.href); mapOnly(true); }
+      else if (history.state?.mapFull) history.back();
+      else mapOnly(false);
+      return;
+    }
     mapOnly(on);
     if (on) explorer.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     try { sessionStorage.setItem('teton-map-only', on ? '1' : ''); } catch {}
   });
-  try { if (sessionStorage.getItem('teton-map-only')) mapOnly(true); } catch {}
+  addEventListener('popstate', () => {
+    if (!phone.matches) return;
+    mapOnly(!!history.state?.mapFull);
+    const c = map.getCenter();
+    history.replaceState(history.state, '', mapUrl(map.getZoom(), [c.lat, c.lng]));
+  });
+  // On phones Near me sits on the map, so it can be reached full screen too
+  const nearSpot = document.createComment('Near me goes here on computers');
+  near.before(nearSpot);
+  function fitControls() {
+    if (phone.matches) $('list-toggle').after(near);
+    else nearSpot.after(near);
+    mapOnly(explorer.classList.contains('map-only'));
+  }
+  fitControls();
+  phone.addEventListener('change', fitControls);
+  if (phone.matches) { if (history.state?.mapFull) mapOnly(true); }
+  else try { if (sessionStorage.getItem('teton-map-only')) mapOnly(true); } catch {}
 
   map.on('moveend', () => {
     const c = map.getCenter();
-    if (ready) history.replaceState(null, '', mapUrl(map.getZoom(), [c.lat, c.lng]));
+    if (ready) history.replaceState(history.state, '', mapUrl(map.getZoom(), [c.lat, c.lng]));
     if (ready) { limit = 60; draw(); }
   });
   setTrails(all);

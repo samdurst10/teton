@@ -2096,10 +2096,16 @@ main[hidden] { display: none; }
 .trail-explorer.map-only { grid-template-columns: minmax(0, 1fr); }
 .trail-explorer.map-only .trail-side { display: none; }
 .trail-explorer.map-only .trail-map-big { grid-column: 1; }
-@media (max-width: 900px) {
-  /* Edge to edge, filling the screen below the 79px menu bar */
-  .trail-explorer.map-only { scroll-margin-top: calc(79px - 6rem); }
-  .trail-explorer.map-only .trail-map-big { width: auto; height: calc(100svh - 79px); margin-inline: calc(-1 * 1.5rem); border-width: 1px 0; border-radius: 0; }
+@media (max-width: 900px), (pointer: coarse) and (max-height: 500px) {
+  /* Phones: the map covers the whole screen, menu bar included */
+  .map-full, .map-full body { overflow: hidden; }
+  .map-full body > nav, .map-full .site-footer, .map-full #trail-map-page > :not(.trail-explorer, #trail-status) { visibility: hidden; }
+  .trail-explorer.map-only .trail-side { display: block; visibility: hidden; }
+  .trail-explorer.map-only .trail-map-big { position: fixed; inset: 0; z-index: 100; width: auto; height: auto; min-height: 0; border: 0; border-radius: 0; }
+  .map-full #trail-map-page .trail-status { position: fixed; pointer-events: none; right: 0.75rem; bottom: 2.5rem; left: 0.75rem; z-index: 101; margin: 0; padding: 0.7rem 1rem; border-radius: 10px; background: var(--white); box-shadow: 0 2px 10px rgba(20, 30, 60, 0.3); }
+  .map-tools { flex-wrap: wrap; max-width: calc(100% - 5rem); }
+  .map-tools .map-reset, .map-tools .near-btn { min-height: 0; height: 2.6rem; }
+  .map-tools .near-btn { padding: 0 0.95rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--white); box-shadow: 0 1px 4px rgba(20, 30, 60, 0.25); color: var(--navy); font-size: 0.9rem; }
 }
 .map-reset { height: 2.3rem; padding: 0 0.95rem; border: 1px solid var(--edge); border-radius: 10px; background: var(--white); box-shadow: 0 1px 4px rgba(20, 30, 60, 0.25); color: var(--navy); font: 600 0.9rem var(--font-body); cursor: pointer; }
 .map-reset:hover { border-color: var(--sky); }
@@ -2116,3 +2122,37 @@ main[hidden] { display: none; }
 .place-page header .place-summary, .place-page header .trail-note { order: 2; }
 .trail-note { max-width: 42rem; margin: 0.6rem 0 0; padding-left: 0.9rem; border-left: 3px solid var(--sky); font-weight: 600; }
 .place-page header .place-actions { order: 3; }
+
+/* ===== Phones: a slimmer top bar, the map and photos sooner, and nothing that makes the page jump ===== */
+@media (max-width: 860px) {
+  .nav-container { gap: 0.5rem 0.25rem; padding-block: 0.4rem; }
+  .logo .logo-svg, .logo img.logo-img { height: 46px; }
+  .menu-toggle { border-color: transparent !important; margin-right: -0.6rem; }
+  /* iPhones zoom the page in when a box with smaller text is tapped */
+  input, select, textarea { font-size: 1rem !important; }
+  a, button, .dd-opt { touch-action: manipulation; }
+  a.place-row:active { background: var(--mtn-tint); }
+  /* Place pages: the photo comes before the facts */
+  .place-grid { margin-top: 1.5rem; }
+  .place-grid > aside { display: contents; }
+  #place-photo { order: -1; }
+  #place-photo:empty { display: none; }
+  #place-photo + .place-map { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .trail-page-wide .trail-head p { display: none; }
+  .trail-page-wide .crumbs { margin-bottom: 0.75rem; }
+  .trail-page-wide .trail-head h1 { font-size: 1.55rem; }
+  .trail-page-wide .trail-head { margin-bottom: 0.5rem; }
+  .trail-buttons { margin-bottom: 0.6rem; }
+  .trail-explorer .trail-map-big { margin-inline: -1rem; }
+  .trail-explorer.map-only .trail-map-big { margin: 0; }
+  /* Two states across instead of one long stack */
+  .trail-states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+  .trail-states a { aspect-ratio: 1; padding: 0.8rem; }
+  .trail-states strong { font-size: 1.05rem; }
+  /* One row to swipe, instead of a list above the map */
+  .map-metric { flex-wrap: nowrap; width: calc(100% + 3rem); margin-inline: -1.5rem; padding-inline: 1.5rem; overflow-x: auto; scrollbar-width: none; }
+  .map-metric::-webkit-scrollbar { display: none; }
+  .map-metric > * { flex: none; }
+}
