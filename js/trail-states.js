@@ -45,7 +45,7 @@ const TRAIL_STATES = {
     towns: { Apalachicola: [29.726, -84.983], Bradenton: [27.499, -82.575], Bristol: [30.432, -84.976], Clermont: [28.549, -81.773], 'Crystal River': [28.902, -82.593], 'Daytona Beach': [29.211, -81.023], DeLand: [29.028, -81.303], 'Everglades City': [25.858, -81.386], 'Fort Lauderdale': [26.122, -80.143], 'Fort Myers': [26.641, -81.872], 'Fort Pierce': [27.447, -80.326], Gainesville: [29.652, -82.325], Homestead: [25.469, -80.478], Jacksonville: [30.332, -81.656], 'Key West': [24.556, -81.783], Lakeland: [28.039, -81.95], 'Live Oak': [30.295, -82.984], Melbourne: [28.084, -80.608], Miami: [25.774, -80.194], Naples: [26.142, -81.795], Ocala: [29.187, -82.14], Okeechobee: [27.244, -80.83], Orlando: [28.538, -81.379], 'Panama City': [30.159, -85.66], Pensacola: [30.421, -87.217], Sarasota: [27.336, -82.531], Sebring: [27.496, -81.441], 'St. Augustine': [29.896, -81.312], 'St. Petersburg': [27.764, -82.646], Tallahassee: [30.438, -84.281], Tampa: [27.948, -82.458], Titusville: [28.612, -80.808], 'West Palm Beach': [26.715, -80.053], 'White Springs': [30.33, -82.759] },
   },
   GA: {
-    name: 'Georgia', count: 534, edges: [[30.35, -85.62], [35.01, -80.83]],
+    name: 'Georgia', count: 533, edges: [[30.35, -85.62], [35.01, -80.83]],
     towns: { Athens: [33.961, -83.378], Atlanta: [33.749, -84.388], Blairsville: [34.876, -83.958], 'Blue Ridge': [34.864, -84.324], Brunswick: [31.15, -81.491], Chatsworth: [34.766, -84.77], Clayton: [34.878, -83.401], Cleveland: [34.597, -83.763], Dahlonega: [34.533, -83.985], Dalton: [34.77, -84.97], Ellijay: [34.695, -84.482], Gainesville: [34.298, -83.824], Helen: [34.701, -83.732], Hiawassee: [34.949, -83.757], LaFayette: [34.705, -85.282], Macon: [32.809, -83.694], Madison: [33.596, -83.468], Marietta: [33.953, -84.55], Rome: [34.257, -85.165], Savannah: [32.084, -81.1], 'St. Marys': [30.757, -81.578], Toccoa: [34.577, -83.332] },
   },
   HI: {
@@ -53,7 +53,7 @@ const TRAIL_STATES = {
     towns: { 'Captain Cook': [19.497, -155.922], Hana: [20.774, -156.013], Hanalei: [22.202, -159.503], Hilo: [19.722, -155.087], Honolulu: [21.307, -157.858], Kahului: [20.882, -156.474], 'Kailua-Kona': [19.64, -155.996], Kapaa: [22.088, -159.352], Kaunakakai: [21.09, -157.017], Kula: [20.777, -156.338], Lahaina: [20.874, -156.677], 'Lanai City': [20.828, -156.915], Lihue: [21.972, -159.356], Princeville: [22.218, -159.479], Volcano: [19.428, -155.235], Wahiawa: [21.501, -158.018], Wailuku: [20.89, -156.501] },
   },
   ID: {
-    name: 'Idaho', count: 5051, edges: [[41.98, -117.25], [49.01, -111.04]],
+    name: 'Idaho', count: 5052, edges: [[41.98, -117.25], [49.01, -111.04]],
     towns: { Ashton: [44.072, -111.448], Boise: [43.615, -116.202], 'Bonners Ferry': [48.691, -116.316], Burley: [42.536, -113.793], Cascade: [44.516, -116.042], Challis: [44.505, -114.232], "Coeur d'Alene": [47.678, -116.78], Driggs: [43.723, -111.111], 'Elk City': [45.827, -115.437], 'Garden Valley': [44.09, -115.952], Grangeville: [45.927, -116.122], Hailey: [43.52, -114.315], 'Idaho City': [43.829, -115.835], 'Idaho Falls': [43.492, -112.034], 'Island Park': [44.424, -111.371], Kellogg: [47.538, -116.119], Ketchum: [43.681, -114.364], Kooskia: [46.145, -115.978], 'Lava Hot Springs': [42.619, -112.011], Lewiston: [46.4, -117.001], Mackay: [43.915, -113.613], 'Malad City': [42.192, -112.251], McCall: [44.911, -116.099], Montpelier: [42.322, -111.298], Moscow: [46.732, -117], 'Mountain Home': [43.133, -115.691], Orofino: [46.479, -116.255], Pocatello: [42.871, -112.446], Preston: [42.096, -111.877], 'Priest River': [48.181, -116.909], Riggins: [45.422, -116.315], Salmon: [45.176, -113.896], Sandpoint: [48.277, -116.553], 'St. Maries': [47.315, -116.572], Stanley: [44.216, -114.931], 'Swan Valley': [43.456, -111.342], 'Twin Falls': [42.563, -114.461], Victor: [43.603, -111.111], Wallace: [47.474, -115.928], Weiser: [44.251, -116.969] },
   },
   IL: {
@@ -69,7 +69,7 @@ const TRAIL_STATES = {
     towns: { Ames: [42.035, -93.62], Boone: [42.06, -93.88], Burlington: [40.808, -91.113], 'Cedar Falls': [42.528, -92.445], 'Cedar Rapids': [42.008, -91.644], 'Council Bluffs': [41.262, -95.861], Davenport: [41.524, -90.578], Decorah: [43.303, -91.786], 'Des Moines': [41.601, -93.609], Dubuque: [42.501, -90.665], 'Fort Dodge': [42.497, -94.168], 'Iowa City': [41.661, -91.53], Keosauqua: [40.73, -91.962], Lansing: [43.362, -91.217], Marshalltown: [42.049, -92.908], 'Mason City': [43.154, -93.201], McGregor: [43.018, -91.183], Muscatine: [41.424, -91.043], Okoboji: [43.386, -95.148], Ottumwa: [41.02, -92.411], 'Sioux City': [42.5, -96.4], 'Strawberry Point': [42.684, -91.534], Waterloo: [42.493, -92.343] },
   },
   KS: {
-    name: 'Kansas', count: 107, edges: [[36.98, -102.06], [40.01, -94.58]],
+    name: 'Kansas', count: 108, edges: [[36.98, -102.06], [40.01, -94.58]],
     towns: { Elkhart: [37.008, -101.89], Emporia: [38.404, -96.182], 'Fort Scott': [37.84, -94.708], Lawrence: [38.972, -95.235], Salina: [38.84, -97.611], Topeka: [39.048, -95.678] },
   },
   KY: {
@@ -89,11 +89,11 @@ const TRAIL_STATES = {
     towns: { Annapolis: [38.978, -76.492], Baltimore: [39.29, -76.612], 'Bel Air': [39.536, -76.348], Berlin: [38.323, -75.218], Boonsboro: [39.506, -77.652], Cambridge: [38.563, -76.079], Chestertown: [39.209, -76.067], Cumberland: [39.653, -78.763], Easton: [38.774, -76.076], 'Ellicott City': [39.267, -76.798], Frederick: [39.414, -77.411], Frostburg: [39.658, -78.928], Hagerstown: [39.642, -77.72], Hancock: [39.699, -78.18], 'La Plata': [38.529, -76.975], Oakland: [39.408, -79.407], 'Ocean City': [38.337, -75.085], Salisbury: [38.361, -75.599], 'Silver Spring': [38.991, -77.026], 'Snow Hill': [38.177, -75.393], Solomons: [38.318, -76.454], Thurmont: [39.624, -77.411], Westminster: [39.575, -76.996] },
   },
   MA: {
-    name: 'Massachusetts', count: 963, edges: [[41.23, -73.52], [42.9, -69.92]],
+    name: 'Massachusetts', count: 964, edges: [[41.23, -73.52], [42.9, -69.92]],
     towns: { Amherst: [42.38, -72.523], Barnstable: [41.7, -70.299], Boston: [42.358, -71.06], Concord: [42.46, -71.349], 'Fall River': [41.701, -71.155], Falmouth: [41.552, -70.615], Fitchburg: [42.583, -71.802], Gloucester: [42.616, -70.662], 'Great Barrington': [42.196, -73.362], Greenfield: [42.588, -72.6], Lenox: [42.356, -73.285], Lowell: [42.633, -71.316], Nantucket: [41.283, -70.099], 'New Bedford': [41.636, -70.934], 'North Adams': [42.701, -73.109], Northampton: [42.325, -72.641], Pittsfield: [42.45, -73.245], Plymouth: [41.958, -70.667], Provincetown: [42.058, -70.179], Springfield: [42.101, -72.59], Stockbridge: [42.288, -73.32], Sturbridge: [42.108, -72.079], Wellfleet: [41.938, -70.033], Westfield: [42.125, -72.75], Williamstown: [42.712, -73.204], Worcester: [42.263, -71.802] },
   },
   MI: {
-    name: 'Michigan', count: 1259, edges: [[41.69, -90.43], [48.2, -82.4]],
+    name: 'Michigan', count: 1260, edges: [[41.69, -90.43], [48.2, -82.4]],
     towns: { Alpena: [45.062, -83.433], 'Ann Arbor': [42.271, -83.726], Baldwin: [43.901, -85.852], Cadillac: [44.252, -85.401], Cheboygan: [45.647, -84.474], 'Copper Harbor': [47.469, -87.888], Detroit: [42.331, -83.046], Escanaba: [45.745, -87.065], Flint: [43.013, -83.687], Gaylord: [45.028, -84.675], 'Grand Marais': [46.671, -85.985], 'Grand Rapids': [42.963, -85.668], Grayling: [44.661, -84.715], Houghton: [47.122, -88.569], 'Iron Mountain': [45.82, -88.066], Ironwood: [46.455, -90.171], Jackson: [42.246, -84.401], Kalamazoo: [42.292, -85.587], Lansing: [42.733, -84.556], Ludington: [43.955, -86.453], 'Mackinaw City': [45.784, -84.728], Manistee: [44.244, -86.324], Marquette: [46.544, -87.395], Midland: [43.616, -84.247], Mio: [44.652, -84.13], Munising: [46.411, -86.648], Muskegon: [43.234, -86.248], Newberry: [46.355, -85.51], Ontonagon: [46.871, -89.314], Paradise: [46.628, -85.038], Petoskey: [45.373, -84.955], 'Sault Ste. Marie': [46.476, -84.371], 'Traverse City': [44.763, -85.621] },
   },
   MN: {
@@ -145,7 +145,7 @@ const TRAIL_STATES = {
     towns: { Bismarck: [46.808, -100.784], Bottineau: [48.827, -100.446], 'Devils Lake': [48.112, -98.876], Dickinson: [46.879, -102.79], Garrison: [47.652, -101.416], 'Grand Forks': [47.925, -97.033], 'Grassy Butte': [47.393, -103.248], Lisbon: [46.442, -97.681], Medora: [46.914, -103.524], 'Valley City': [46.923, -98.003], Walhalla: [48.923, -97.918], 'Watford City': [47.802, -103.283], Williston: [48.147, -103.618] },
   },
   OH: {
-    name: 'Ohio', count: 1072, edges: [[38.39, -84.83], [41.99, -80.51]],
+    name: 'Ohio', count: 1073, edges: [[38.39, -84.83], [41.99, -80.51]],
     towns: { Akron: [41.081, -81.519], Athens: [39.329, -82.101], Canton: [40.799, -81.378], Chillicothe: [39.333, -82.982], Cincinnati: [39.103, -84.515], Cleveland: [41.5, -81.695], Columbus: [39.961, -82.999], Dayton: [39.759, -84.192], Gallipolis: [38.81, -82.202], Ironton: [38.537, -82.683], Lancaster: [39.714, -82.599], Logan: [39.54, -82.407], Loudonville: [40.635, -82.233], Mansfield: [40.758, -82.515], Marietta: [39.415, -81.455], McArthur: [39.246, -82.478], Nelsonville: [39.459, -82.232], Oregon: [41.644, -83.487], Peninsula: [41.241, -81.553], Portsmouth: [38.732, -82.998], Sandusky: [41.449, -82.708], Springfield: [39.924, -83.809], Toledo: [41.664, -83.555], Wooster: [40.805, -81.935], 'Yellow Springs': [39.806, -83.887], Youngstown: [41.1, -80.65], Zanesville: [39.94, -82.013] },
   },
   OK: {
@@ -161,7 +161,7 @@ const TRAIL_STATES = {
     towns: { Allentown: [40.608, -75.49], Altoona: [40.519, -78.395], Bedford: [40.019, -78.504], Bradford: [41.956, -78.644], Chambersburg: [39.938, -77.661], Clarion: [41.215, -79.385], 'Delaware Water Gap': [40.979, -75.143], Duncannon: [40.398, -77.023], Erie: [42.129, -80.085], Gettysburg: [39.831, -77.231], Harrisburg: [40.274, -76.884], 'Jim Thorpe': [40.876, -75.732], Johnstown: [40.327, -78.922], Lancaster: [40.038, -76.306], Lewisburg: [40.965, -76.884], Ligonier: [40.243, -79.238], 'Lock Haven': [41.137, -77.447], Mansfield: [41.807, -77.077], Milford: [41.322, -74.802], Ohiopyle: [39.872, -79.492], Philadelphia: [39.952, -75.164], Pittsburgh: [40.441, -79.996], 'Port Clinton': [40.582, -76.024], Reading: [40.336, -75.927], Renovo: [41.326, -77.751], Scranton: [41.409, -75.662], Shippensburg: [40.051, -77.52], 'State College': [40.793, -77.86], Stroudsburg: [40.987, -75.195], Towanda: [41.768, -76.443], Uniontown: [39.9, -79.716], Warren: [41.844, -79.145], Wellsboro: [41.749, -77.301], 'Wilkes-Barre': [41.246, -75.881], Williamsport: [41.241, -77.001], York: [39.963, -76.728] },
   },
   RI: {
-    name: 'Rhode Island', count: 85, edges: [[41.14, -71.87], [42.03, -71.11]],
+    name: 'Rhode Island', count: 84, edges: [[41.14, -71.87], [42.03, -71.11]],
     towns: { Charlestown: [41.383, -71.642], Kingston: [41.48, -71.523], Middletown: [41.546, -71.291], 'Narragansett Pier': [41.432, -71.456], Newport: [41.49, -71.313], Providence: [41.824, -71.413], Wakefield: [41.437, -71.501], Westerly: [41.378, -71.827] },
   },
   SC: {
@@ -169,7 +169,7 @@ const TRAIL_STATES = {
     towns: { Beaufort: [32.432, -80.67], Charleston: [32.777, -79.931], Cheraw: [34.698, -79.883], Chester: [34.705, -81.214], Columbia: [34.001, -81.035], Edgefield: [33.79, -81.93], Georgetown: [33.377, -79.294], Greenville: [34.853, -82.394], Greenwood: [34.195, -82.162], 'Hilton Head Island': [32.216, -80.753], McClellanville: [33.088, -79.461], McCormick: [33.913, -82.293], 'Moncks Corner': [33.196, -80.013], 'Myrtle Beach': [33.689, -78.887], Newberry: [34.275, -81.619], Pickens: [34.883, -82.707], 'Rock Hill': [34.925, -81.025], Santee: [33.475, -80.486], Spartanburg: [34.95, -81.932], Sumter: [33.92, -80.341], 'Travelers Rest': [34.968, -82.443], Union: [34.715, -81.624], Walhalla: [34.765, -83.064], York: [34.994, -81.242] },
   },
   SD: {
-    name: 'South Dakota', count: 340, edges: [[42.47, -104.07], [45.96, -96.43]],
+    name: 'South Dakota', count: 341, edges: [[42.47, -104.07], [45.96, -96.43]],
     towns: { Aberdeen: [45.465, -98.486], 'Belle Fourche': [44.671, -103.852], Brookings: [44.311, -96.798], Custer: [43.767, -103.599], Deadwood: [44.377, -103.73], 'Hill City': [43.932, -103.575], 'Hot Springs': [43.432, -103.474], Interior: [43.727, -101.984], Keystone: [43.896, -103.418], Lead: [44.352, -103.765], Mobridge: [45.537, -100.428], Pierre: [44.368, -100.351], 'Rapid City': [44.081, -103.231], 'Sioux Falls': [43.55, -96.7], Spearfish: [44.491, -103.859], Sturgis: [44.41, -103.509], Vermillion: [42.779, -96.929], Wall: [43.992, -102.242], Watertown: [44.899, -97.115], Yankton: [42.871, -97.397] },
   },
   TN: {
@@ -209,8 +209,8 @@ const TRAIL_STATES = {
     towns: { Afton: [42.725, -110.932], Alpine: [43.164, -111.018], 'Big Piney': [42.538, -110.114], Buffalo: [44.348, -106.699], Casper: [42.85, -106.325], Centennial: [41.298, -106.142], Cody: [44.526, -109.056], Dubois: [43.533, -109.63], Encampment: [41.209, -106.79], Gillette: [44.291, -105.502], 'Green River': [41.529, -109.466], Greybull: [44.489, -108.056], Jackson: [43.48, -110.762], Lander: [42.833, -108.731], Laramie: [41.311, -105.591], Lovell: [44.837, -108.39], Moran: [43.842, -110.508], Newcastle: [43.855, -104.205], Pinedale: [42.866, -109.861], Riverton: [43.025, -108.38], Saratoga: [41.455, -106.806], Sheridan: [44.797, -106.956], 'Star Valley Ranch': [42.971, -110.956], Story: [44.575, -106.887], Sundance: [44.406, -104.376], 'Ten Sleep': [44.034, -107.451], 'Teton Village': [43.588, -110.828], Wapiti: [44.469, -109.438], Wilson: [43.501, -110.875] },
   },
 };
-// States with full hikes (js/data/full-hikes/): famous ones from the parking area to the end and back
-const FULL_HIKE_STATES = ['AZ', 'CA', 'CO', 'HI', 'ME', 'MT', 'NH', 'NY', 'OR', 'TN', 'UT', 'VA', 'WA', 'WY'];
+// States with full hikes (js/data/full-hikes/): famous ones from the parking area to the end and back. Every state has at least one.
+const FULL_HIKE_STATES = Object.keys(TRAIL_STATES).filter(s => s !== 'DC');
 const TRAIL_STATE = (() => {
   const map = document.getElementById('trail-map-page'), trail = document.getElementById('trail-page');
   const asked = (new URLSearchParams(location.search).get('state') || '').toUpperCase();

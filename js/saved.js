@@ -48,6 +48,18 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
   }
   const change = (ok, text, action) => { if (ok) say(text, action); else say('This browser isn’t letting us save that. Private windows often block it.'); draw(); };
 
+  // Feet climbed. Hikes saved before this was kept have it in their facts ("6.2 miles · 1,450 ft up · Hard"). Null when it isn't known.
+  const climb = h => {
+    if (h.up >= 0) return h.up;
+    const m = /([\d,]+) ft up/.exec(h.facts || '');
+    return m ? +m[1].replace(/,/g, '') : /(^| · )flat( · |$)/.test(h.facts || '') ? 0 : null;
+  };
+  const elevation = h => {
+    const up = climb(h);
+    if (up === null) return '';
+    return `Elevation: ${up < 20 ? 'flat' : `${up.toLocaleString()} ft up`}${h.high > 0 ? `, high point ${h.high.toLocaleString()} ft` : ''}`;
+  };
+
   function draw() {
     const all = SavedHikes.all();
     const done = all.filter(h => h.done).sort((a, b) => b.done.localeCompare(a.done) || b.at - a.at);
@@ -58,8 +70,10 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
       t.textContent = `${t.dataset.hikes === 'done' ? 'Done' : 'Want to hike'}${n ? ` (${n})` : ''}`;
       t.setAttribute('aria-pressed', String(t.dataset.hikes === showing));
     });
-    const miles = done.reduce((sum, h) => sum + (+h.miles || 0), 0);
-    $('hike-total').textContent = done.length ? `${done.length} ${done.length === 1 ? 'hike' : 'hikes'} done, on ${miles < 10 ? +miles.toFixed(1) : Math.round(miles).toLocaleString()} miles of trail.` : '';
+    const miles = done.reduce((sum, h) => sum + (+(/^([\d.]+) miles? round trip/.exec(h.facts || '') || [])[1] || +h.miles || 0), 0); // full hikes count there and back
+    const climbs = done.map(climb), known = climbs.filter(n => n !== null), feet = known.reduce((sum, n) => sum + n, 0);
+    const climbed = feet >= 20 ? `, with ${known.length < done.length ? 'at least ' : ''}${feet.toLocaleString()} feet of climbing` : '';
+    $('hike-total').textContent = done.length ? `${done.length} ${done.length === 1 ? 'hike' : 'hikes'} done, on ${miles < 10 ? +miles.toFixed(1) : Math.round(miles).toLocaleString()} miles of trail${climbed}.` : '';
     list.replaceChildren(...shown.map(h => {
       const { key, ...hike } = h;
       const [state, slug] = key.split('/');
@@ -68,7 +82,8 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
       const row = el('a', { className: 'place-row', href: `trail.html?state=${encodeURIComponent(state)}&trail=${encodeURIComponent(slug)}` },
         el('span', { className: 'place-text' },
           el('span', { className: 'place-name', textContent: h.name }),
-          el('span', { className: 'place-facts-line', textContent: h.facts || '' }),
+          el('span', { className: 'place-facts-line', textContent: (h.facts || '').split(' · ').filter(f => f !== 'flat' && !/ ft up$/.test(f)).join(' · ') }),
+          ...(elevation(h) ? [el('span', { className: 'place-facts-line', textContent: elevation(h) })] : []),
           el('span', { className: 'place-facts-line', textContent: [h.place, STATES[state] && STATES[state].name].filter(Boolean).join(', ') }),
           ...(h.done ? [el('span', { className: 'place-facts-line hike-date', textContent: `Hiked ${long(h.done)}` })] : [])), chev);
       const button = (text, label, run) => { const b = el('button', { type: 'button', className: 'text-btn', textContent: text, onclick: run }); b.setAttribute('aria-label', `${text}: ${label}`); return b; };

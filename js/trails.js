@@ -693,7 +693,7 @@ function findMe(button, instead, say, cannot, found) {
   const climbs = t.up >= 100 ? `, climbing ${num(t.up)} feet` : t.up >= 0 ? ', mostly flat' : '';
   const theLead = /^(BLM land|.*\b(Forest|Wilderness|Refuge|Monument|Area|Grassland)$)/.test(t.places[0]?.[0] || '') && !/^BLM/.test(t.places[0][0]) ? 'the ' : '';
   $('trail-summary').append(t.part ? 'The stretches of this long trail on record under its own name. Other parts are listed under local trail names. ' : '',
-    t.full ? `${t.loop ? `${/^8/.test(t.total) ? 'An' : 'A'} ${roundTrip(t)}` : roundTrip(t)}, climbing ${num(t.up)} feet${t.down ? ' on the way back' : ''}` : t.branches ? `${milesLong(t.miles)} of trail in all${t.high - t.low >= 100 ? `, between ${num(t.low)} and ${num(t.high)} feet` : ''}` : t.loop ? `A ${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop${climbs}` : `${milesLong(t.miles)} one way${climbs}`,
+    t.full ? `${t.loop ? `${/^8/.test(t.total) ? 'An' : 'A'} ${roundTrip(t)}` : roundTrip(t)}${t.up < 20 ? ', mostly flat' : `, climbing ${num(t.up)} feet${t.down ? ' on the way back' : ''}`}` : t.branches ? `${milesLong(t.miles)} of trail in all${t.high - t.low >= 100 ? `, between ${num(t.low)} and ${num(t.high)} feet` : ''}` : t.loop ? `A ${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop${climbs}` : `${milesLong(t.miles)} one way${climbs}`,
     ...(t.places[0] ? [/ Trail$/.test(t.places[0][0]) ? ', on the ' : `, in ${theLead}`, t.places[0][0]] : t.county ? [`, in ${t.county}`] : []), '.');
   const out = (href, text, cls = '') => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
   const { last, link, note = last && 'This is only the last stretch. You have to hike other trails to reach it, so plan for a longer day.' } = hikeNote(t);
@@ -728,7 +728,7 @@ function findMe(button, instead, say, cannot, found) {
     showSaved();
   };
   const myHikes = (hash = '') => make('a', { href: `hikes.html${hash}`, textContent: 'My hikes' });
-  const fresh = () => ({ name: t.name, facts: trailFacts(t), place: t.places[0] ? t.places[0][0] : t.county, miles: t.miles, at: Date.now(), done: null });
+  const fresh = () => ({ name: t.name, facts: trailFacts(t), place: t.places[0] ? t.places[0][0] : t.county, miles: t.total || t.miles, up: t.up >= 0 ? t.up : null, high: t.high > 0 ? t.high : null, at: Date.now(), done: null });
   keep.addEventListener('click', () => {
     const h = SavedHikes.get(key);
     if (h) { removed = h; keepIt(SavedHikes.remove(key), 'Removed from ', myHikes(), '.'); }
@@ -762,7 +762,7 @@ function findMe(button, instead, say, cannot, found) {
     dl.replaceChildren();
     const back = !t.loop && !t.branches;
     fact('Distance', t.full ? `${roundTrip(t)}${t.by ? ` (${t.by})` : ', measured on our map'}` : back && !last ? `${milesLong(t.miles)} one way, ${milesLong(t.miles * 2)} there and back` : trailLength(t));
-    fact('Climb', t.full ? `${num(t.up)} ft${t.down ? ', all on the way back' : ''}` : t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
+    fact('Climb', t.full && t.up < 20 ? 'Mostly flat' : t.full ? `${num(t.up)} ft${t.down ? ', all on the way back' : ''}` : t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
     fact('Elevation', `${num(t.low)} to ${num(t.high)} ft`);
     fact('Effort', t.effort && `${EFFORT[t.effort]} (our estimate)`);
     fact('Time', t.time ? `${t.time[0].toUpperCase()}${t.time.slice(1)}` : !last && t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
