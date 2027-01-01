@@ -410,7 +410,7 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   const toggle = document.querySelector('.menu-toggle');
   const menu = document.getElementById('nav-menu');
-  if (toggle && menu && !menu.classList.contains('open') && getComputedStyle(toggle).display !== 'none') toggle.click();
+  if (toggle && menu && !menu.classList.contains('searching') && getComputedStyle(toggle).display !== 'none') { document.querySelector('.tab-bar button').click(); return; }
   input.focus();
 });
 
@@ -571,6 +571,56 @@ document.addEventListener('keydown', e => {
     btn.setAttribute('aria-expanded', String(open));
     menu.classList.toggle('open', open);
   });
+})();
+
+/* ===== Phones: the tab bar along the bottom ===== */
+(function setupTabBar() {
+  const toggle = document.querySelector('.menu-toggle');
+  const menu = document.getElementById('nav-menu');
+  const input = document.querySelector('.search input');
+  const places = document.querySelector('.nav-links a[href$="index.html"]');
+  const trails = document.querySelector('.nav-links a[href$="trails.html"]');
+  if (!toggle || !menu || !input || !places || !trails) return;
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const tab = (tag, label, d, props) => {
+    const t = Object.assign(document.createElement(tag), { className: 'tab', innerHTML: icon(d) }, props);
+    t.append(Object.assign(document.createElement('span'), { textContent: label }));
+    return t;
+  };
+  const near = tab('a', 'Near me', '<path d="M20.5 3.5 13.6 20.5l-2.9-7.2-7.2-2.9z"/>', { href: `${trails.getAttribute('href')}?near=me` });
+  const search = tab('button', 'Search', '<circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.2 15.2 5.3 5.3"/>', { type: 'button' });
+  const tabs = [
+    tab('a', 'Places', '<path d="M12 21s-6.8-6.1-6.8-11.2a6.8 6.8 0 0 1 13.6 0C18.8 14.9 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/>', { href: places.getAttribute('href') }),
+    tab('a', 'Trails', '<path d="M2.5 19.5 9 7.5l4 7 2.3-3.6 6.2 8.6z"/>', { href: trails.getAttribute('href') }),
+    near, search,
+  ];
+  const page = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const at = /^trails?$/.test(page) ? 1 : /^(index|state|place)?$/.test(page) ? 0 : -1;
+  if (at >= 0) tabs[at].setAttribute('aria-current', document.querySelector('.nav-links [aria-current]') ? 'page' : 'true');
+  const bar = Object.assign(document.createElement('div'), { className: 'tab-bar' });
+  bar.setAttribute('role', 'navigation');
+  bar.setAttribute('aria-label', 'Quick links');
+  bar.append(...tabs);
+  document.body.append(bar);
+
+  // On the trail pages Near me works right where you are
+  near.addEventListener('click', e => {
+    const button = document.querySelector('#trail-map-page:not([hidden]) #near-me, #trail-home:not([hidden]) #home-near');
+    if (!button) return;
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    button.click();
+  });
+  // Search opens under the top bar with only the search box showing
+  const searching = on => { menu.classList.toggle('searching', on); search.setAttribute('aria-expanded', String(on)); };
+  searching(false);
+  search.addEventListener('click', () => {
+    if (menu.classList.contains('searching')) { toggle.click(); return; }
+    if (!menu.classList.contains('open')) toggle.click();
+    searching(true);
+    input.focus();
+  });
+  toggle.addEventListener('click', () => { if (!menu.classList.contains('open')) searching(false); });
 })();
 
 /* ===== Kinds of public land, in the order the state page lists them ===== */
@@ -1657,7 +1707,8 @@ document.querySelectorAll('select').forEach((select, n) => {
     menu.classList.remove('up', 'end');
     menu.style.maxHeight = '';
     const b = btn.getBoundingClientRect(), m = menu.getBoundingClientRect();
-    const below = innerHeight - b.bottom - 14, above = b.top - 14;
+    const tabs = document.querySelector('.tab-bar')?.offsetHeight || 0; // 0 when it isn't showing
+    const below = innerHeight - tabs - b.bottom - 14, above = b.top - 14;
     const up = below < Math.min(m.height, 220) && above > below;
     menu.classList.toggle('up', up);
     // Keep it inside the page, and inside any scrolling panel that would cut it off

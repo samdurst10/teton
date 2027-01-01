@@ -153,10 +153,15 @@ function findMe(button, instead, say, cannot, found) {
   if (!page || page.hidden) return;
   const $ = id => document.getElementById(id);
   const say = text => { $('home-status').textContent = text; $('home-status').hidden = !text; };
-  $('home-near').addEventListener('click', () => findMe($('home-near'), 'Pick a state', say, say, spot => {
-    const code = trailStateAt(spot);
-    if (code) location.href = `trails.html?state=${code}&near=me`; else say(`${farFromTrails(spot)} Pick a state to plan a trip.`);
-  }));
+  const nearby = elsewhere => findMe($('home-near'), 'Pick a state', say, say, spot => {
+    const code = trailStateAt(spot), state = stateAt(spot[1], spot[0]);
+    if (code) location.href = `trails.html?state=${code}&near=me`;
+    else if (elsewhere && state) location.href = `state.html?code=${state}`; // no trails there yet, but there is public land
+    else say(`${farFromTrails(spot)} Pick a state to plan a trip.`);
+  });
+  $('home-near').addEventListener('click', () => nearby(false));
+  // From the Near me tab on another page
+  if (new URLSearchParams(location.search).get('near') === 'me') { history.replaceState(null, '', 'trails.html'); nearby(true); }
   Object.entries(TRAIL_STATES).forEach(([code, { name, count }]) => {
     const a = make('a', { href: `trails.html?state=${code}` });
     const photo = typeof PHOTOS !== 'undefined' && PHOTOS[code];
