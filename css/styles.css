@@ -2181,3 +2181,24 @@ main[hidden] { display: none; }
   .nav-menu.searching .search { width: 100%; }
   .nav-menu.searching .search-results { right: 0; left: 0; width: auto; max-width: none; max-height: min(70vh, calc(100dvh - 9rem)); }
 }
+
+/* ===== Phones: the trail map fills the screen, with the list on a sheet you drag up over it ===== */
+.map-app, .map-app body { overflow: hidden; overscroll-behavior: none; }
+.map-app .site-footer, .map-app #trail-map-page .crumbs { display: none; }
+.map-app #trail-map-page { padding: 0; }
+.map-app #trail-map-page .trail-head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+.map-app #trail-map-page .trail-buttons { position: fixed; top: var(--app-top, 60px); right: 0; left: 0; z-index: 15; flex-wrap: nowrap; align-items: center; height: 2.9rem; margin: 0; padding: 0 max(1.5rem, env(safe-area-inset-right)) 0 max(1.5rem, env(safe-area-inset-left)); border-bottom: 1px solid var(--paper-3); background: var(--paper); }
+.map-app .trail-explorer { display: block; }
+.map-app .trail-explorer:not(.map-only) .trail-map-big { position: fixed; top: calc(var(--app-top, 60px) + 2.9rem); right: 0; bottom: var(--map-gap, 45vh); left: 0; z-index: 1; width: auto; height: auto; min-height: 0; margin: 0; border: 0; border-radius: 0; }
+.map-app .trail-explorer:not(.map-only) .leaflet-bottom { margin-bottom: 14px; }
+.map-app .trail-side { position: fixed; right: 0; bottom: var(--tabs, 0px); left: 0; z-index: 10; max-height: none; min-height: 0; padding: 0 max(1.5rem, env(safe-area-inset-right)) 1rem max(1.5rem, env(safe-area-inset-left)); overflow: hidden auto; overscroll-behavior: contain; border-radius: 16px 16px 0 0; background: var(--paper); box-shadow: 0 -2px 14px rgba(20, 30, 60, 0.22); }
+.map-app .trail-side.is-settling { transition: height 0.28s cubic-bezier(0.22, 0.8, 0.3, 1); }
+.sheet-grip { position: sticky; top: 0; z-index: 3; display: block; width: 100%; height: 1.5rem; padding: 0; border: 0; background: var(--paper); cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.sheet-grip::before { content: ''; display: block; width: 2.6rem; height: 0.3rem; margin: 0 auto; border-radius: 999px; background: var(--ink-dim); opacity: 0.55; }
+.sheet-grip:focus-visible { outline: 2px solid var(--sky); outline-offset: -3px; border-radius: 12px; }
+.map-app .trail-side .show-switch { position: sticky; top: 1.5rem; z-index: 3; margin-bottom: 0.75rem; background: var(--paper); touch-action: none; }
+.map-app:not(.map-full) #trail-map-page .trail-status { margin: 0 0 0.75rem; }
+/* The tabs stay put here while typing, so the sheet doesn't jump */
+.map-app:not(.map-full) body .tab-bar { display: grid; }
+@media (min-width: 861px) { .map-app:not(.map-full) body .tab-bar { display: none; } }
+@media (prefers-reduced-motion: reduce) { .map-app .trail-side.is-settling { transition: none; } }

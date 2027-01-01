@@ -59,7 +59,7 @@ function trailRow(t, { away } = {}) {
 const mapUrl = (zoom, at) => `trails.html${TRAIL_STATE ? `?state=${TRAIL_STATE}` : ''}${at ? `#${zoom}/${at.map(n => (+n).toFixed(4)).join('/')}` : ''}`;
 const INK = '#1b2f5e', SKY = '#35789f';
 function baseMap(el, options) {
-  const map = L.map(el, { minZoom: 5, maxZoom: 17, zoomSnap: 0.5, renderer: L.canvas({ tolerance: 8, padding: 0.3 }), ...options });
+  const map = L.map(el, { minZoom: 4, maxZoom: 17, zoomSnap: 0.5, renderer: L.canvas({ tolerance: 8, padding: 0.3 }), ...options });
   map.attributionControl.setPrefix(false);
   const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, className: kind === 'USGSTopo' ? 'topo' : 'satellite', attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
   const topo = layer('USGSTopo').addTo(map);
@@ -239,7 +239,7 @@ function findMe(button, instead, say, cannot, found) {
   const byFame = (p, q) => (RANK[p.t] || 99) - (RANK[q.t] || 99) || totalAcres(q) - totalAcres(p);
 
   // The address remembers the view, so Back and shared links return to the same spot
-  const wholeState = () => map.fitBounds(EDGES, { padding: [4, 4] });
+  const wholeState = () => map.fitBounds(EDGES, { padding: [4, 4], ...(!ready && { animate: false }) });
   const seeingAll = () => map.getZoom() <= map.getBoundsZoom(EDGES) && map.getBounds().pad(0.15).contains(EDGES);
   function fromAddress() {
     const spot = location.hash.match(/^#([\d.]+)\/(-?[\d.]+)\/(-?[\d.]+)$/);
@@ -271,7 +271,7 @@ function findMe(button, instead, say, cannot, found) {
     const size = x => (showing === 'trails' ? x.miles : totalAcres(x));
     pool.sort(sort === 'name' ? (p, q) => p.x.name.localeCompare(q.x.name) : sort === 'short' ? (p, q) => size(p.x) - size(q.x) : sort === 'long' ? (p, q) => size(q.x) - size(p.x) : sort === 'known' ? (p, q) => (showing === 'trails' ? byKnown(p.x, q.x) : byFame(p.x, q.x)) || p.away - q.away : far && !you ? (p, q) => byFame(p.x, q.x) : (p, q) => p.away - q.away);
     const word = showing === 'trails' ? ['trail', 'trails'] : ['place', 'places'];
-    $('trail-count').textContent = `${pool.length.toLocaleString()} ${word[pool.length === 1 ? 0 : 1]} ${searching ? 'found' : 'in this view'}`;
+    $('trail-count').textContent = `${pool.length.toLocaleString()} ${word[pool.length === 1 ? 0 : 1]} ${searching ? 'found' : document.documentElement.classList.contains('map-app') ? '' : 'in this view'}`.trim();
     $('zoom-hint').hidden = !far;
     const inUse = picked.length.size + picked.effort.size;
     $('filter-toggle').textContent = inUse ? `Filters (${inUse})` : 'Filters';
@@ -371,6 +371,7 @@ function findMe(button, instead, say, cannot, found) {
     });
   });
   function goTo(spot, name, exact) {
+    showMap();
     you = spot;
     if (youMark) youMark.remove();
     youMark = L.circleMarker(spot, { radius: 9, weight: 5, color: INK, fillColor: '#fffdf8', fillOpacity: 1 }).bindTooltip(exact ? 'You are here' : name).addTo(map);
@@ -415,13 +416,14 @@ function findMe(button, instead, say, cannot, found) {
     document.documentElement.classList.toggle('map-full', on && phone.matches);
     $('list-toggle').textContent = phone.matches ? (on ? 'Close' : 'Full screen') : on ? 'Show list' : 'Hide list';
     $('list-toggle').setAttribute('aria-expanded', String(!on));
+    placeStatus();
     map.invalidateSize({ animate: false });
     if (all) wholeState();
   }
   $('list-toggle').addEventListener('click', () => {
     const on = !explorer.classList.contains('map-only');
     if (phone.matches) {
-      if (on) { history.pushState({ mapFull: true }, '', location.href); mapOnly(true); }
+      if (on) { history.pushState({ ...history.state, mapFull: true }, '', location.href); mapOnly(true); }
       else if (history.state?.mapFull) history.back();
       else mapOnly(false);
       return;
@@ -439,20 +441,124 @@ function findMe(button, instead, say, cannot, found) {
   // On phones Near me sits on the map, so it can be reached full screen too
   const nearSpot = document.createComment('Near me goes here on computers');
   near.before(nearSpot);
+  // ... and the list is a sheet over the map, dragged between three heights: peek, half, and full
+  const sheet = $('trail-side'), tabs = sheet.querySelector('.show-switch'), strip = page.querySelector('.trail-buttons'), root = document.documentElement;
+  const STOPS = ['peek', 'half', 'full'], EDGE = 14; // the map reaches this far under the sheet's rounded corners
+  const grip = make('button', { type: 'button', className: 'sheet-grip' });
+  grip.setAttribute('aria-controls', 'trail-side');
+  const notes = [...page.children].filter(n => n.matches('p.panel-note'));
+  const statusSpot = document.createComment('the status goes here on computers, and over a full-screen map');
+  $('trail-status').before(statusSpot);
+  let stop = STOPS.includes(history.state?.sheet) ? history.state.sheet : 'half', settle;
+  const tabBar = () => document.querySelector('.tab-bar')?.offsetHeight || 0;
+  const heights = () => {
+    const room = innerHeight - strip.getBoundingClientRect().bottom - tabBar();
+    const peek = grip.offsetHeight + tabs.offsetHeight + 8;
+    return { peek, half: Math.max(peek, Math.round(room * 0.52)), full: room };
+  };
+  const inSheet = () => phone.matches && !explorer.classList.contains('map-only');
+  const tall = () => sheet.getBoundingClientRect().height;
+  // The map ends where the sheet begins, so its middle and its list match what you can see
+  function sizeMap(name, refit) {
+    const before = refit && seeingAll(), h = heights();
+    root.style.setProperty('--map-gap', `${tabBar() + (name === 'peek' ? h.peek : h.half) - EDGE}px`);
+    map.invalidateSize({ pan: false });
+    if (before) wholeState();
+  }
+  function setSheet(name, now) {
+    const h = heights();
+    clearTimeout(settle);
+    stop = name;
+    sheet.classList.toggle('is-settling', !now);
+    sheet.style.height = `${h[name]}px`;
+    if (name === 'peek') sheet.scrollTop = 0;
+    grip.setAttribute('aria-expanded', String(name !== 'peek'));
+    grip.setAttribute('aria-label', name === 'full' ? 'Show the map' : 'Show more of the list');
+    if (now) sizeMap(name, true);
+    else settle = setTimeout(() => { sheet.classList.remove('is-settling'); if (inSheet()) sizeMap(name, true); if (redraw) { redraw = false; draw(); } }, 300);
+    if (ready) history.replaceState({ ...history.state, sheet: name }, '');
+  }
+  grip.addEventListener('click', () => { if (!grip.dragged) setSheet({ peek: 'half', half: 'full', full: 'peek' }[stop]); });
+  grip.addEventListener('keydown', e => {
+    const by = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (by) { e.preventDefault(); setSheet(STOPS[Math.min(2, Math.max(0, STOPS.indexOf(stop) + by))]); }
+  });
+  tabs.addEventListener('click', () => { if (inSheet() && stop === 'peek') setSheet('half'); });
+  $('trail-search').addEventListener('focus', () => { if (inSheet()) setSheet('full'); });
+  // Sorting and filters need room to open
+  sheet.querySelector('.panel-sort').addEventListener('click', () => { if (inSheet() && stop !== 'full') setSheet('full', true); }, true);
+  const showMap = () => { if (inSheet() && stop === 'full') setSheet('half', true); };
+
+  let drag = null, redraw = false;
+  function dragStart(x, y, target) {
+    drag = inSheet() && !target.closest('.dd-list') ? { x, y, from: tall(), last: y, at: performance.now(), speed: 0, head: !!target.closest('.sheet-grip, .show-switch'), on: null } : null;
+    grip.dragged = false;
+  }
+  // Returns true while the sheet is being dragged; otherwise the finger is scrolling the list
+  function dragMove(x, y) {
+    if (!drag) return false;
+    const h = heights(), up = drag.y - y;
+    if (drag.on === null) {
+      if (Math.max(Math.abs(up), Math.abs(x - drag.x)) < 4) return false;
+      drag.on = Math.abs(up) >= Math.abs(x - drag.x) && (drag.head || (up > 0 ? drag.from < h.full - 1 : sheet.scrollTop <= 0));
+      if (drag.on) { clearTimeout(settle); sheet.classList.remove('is-settling'); grip.dragged = true; if (stop !== 'peek') sizeMap('peek'); }
+    }
+    if (!drag.on) return false;
+    const now = performance.now();
+    drag.speed = 0.6 * drag.speed + 0.4 * (drag.last - y) / Math.max(1, now - drag.at);
+    drag.last = y; drag.at = now;
+    sheet.style.height = `${Math.min(h.full, Math.max(h.peek, drag.from + up))}px`;
+    return true;
+  }
+  function dragEnd() {
+    if (drag?.on) {
+      setTimeout(() => { grip.dragged = false; }, 100); // the click that follows a drag isn't a tap
+      const h = heights(), at = tall(), speed = performance.now() - drag.at > 90 ? 0 : drag.speed;
+      const near = [...STOPS].sort((a, b) => Math.abs(h[a] - at) - Math.abs(h[b] - at))[0];
+      setSheet(speed > 0.3 ? STOPS.find(n => h[n] > at + 1) || 'full' : speed < -0.3 ? [...STOPS].reverse().find(n => h[n] < at - 1) || 'peek' : near);
+    }
+    drag = null;
+  }
+  sheet.addEventListener('touchstart', e => { if (e.touches.length === 1) dragStart(e.touches[0].clientX, e.touches[0].clientY, e.target); else dragEnd(); }, { passive: true });
+  sheet.addEventListener('touchmove', e => { if (dragMove(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
+  sheet.addEventListener('touchend', dragEnd);
+  sheet.addEventListener('touchcancel', dragEnd);
+  // With a mouse, in a narrow window, the top of the sheet drags it
+  sheet.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button || !e.target.closest('.sheet-grip, .show-switch')) return;
+    dragStart(e.clientX, e.clientY, e.target);
+    const move = m => { if (dragMove(m.clientX, m.clientY)) m.preventDefault(); };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', () => { removeEventListener('pointermove', move); dragEnd(); }, { once: true });
+  });
+
+  function placeStatus() { if (inSheet()) tabs.after($('trail-status')); else statusSpot.after($('trail-status')); }
+  function measure() {
+    const bar = document.querySelector('body > nav');
+    if (!bar.querySelector('.nav-menu.open')) root.style.setProperty('--app-top', `${bar.getBoundingClientRect().height}px`);
+    if (inSheet() && !drag) setSheet(stop, true);
+  }
   function fitControls() {
-    if (phone.matches) $('list-toggle').after(near);
-    else nearSpot.after(near);
+    root.classList.toggle('map-app', phone.matches);
+    if (phone.matches) { $('list-toggle').after(near); sheet.prepend(grip); sheet.append(...notes); }
+    else { nearSpot.after(near); grip.remove(); page.append(...notes); sheet.style.height = ''; }
     mapOnly(explorer.classList.contains('map-only'));
+    measure();
+    map.invalidateSize({ animate: false });
   }
   fitControls();
+  if (phone.matches) fromAddress();
   phone.addEventListener('change', fitControls);
+  addEventListener('resize', measure);
   if (phone.matches) { if (history.state?.mapFull) mapOnly(true); }
   else try { if (sessionStorage.getItem('teton-map-only')) mapOnly(true); } catch {}
 
   map.on('moveend', () => {
     const c = map.getCenter();
     if (ready) history.replaceState(history.state, '', mapUrl(map.getZoom(), [c.lat, c.lng]));
-    if (ready) { limit = 60; draw(); }
+    // Not while the sheet is dragged: redrawing would take away the row under your finger, and end the drag
+    if (ready && drag?.on) redraw = true;
+    else if (ready) { limit = 60; draw(); }
   });
   setTrails(all);
   draw();
