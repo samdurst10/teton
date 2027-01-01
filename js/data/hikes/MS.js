@@ -2,6 +2,9 @@
    slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).MS = [
+  { slug: 'outcroppings-trail-tishomingo-county' },
+  { slug: 'ccc-camp-trail-tishomingo-county' },
+  { slug: 'bear-creek-trail-tishomingo-county' },
   { slug: 'black-creek-trail-perry-county' },
   { slug: 'tuxachanie-hiking-trail-harrison-county' },
   { slug: 'national-scenic-trail-potkopinu-jefferson-county' },

@@ -1,0 +1,46 @@
+/* Idaho trails from OpenStreetMap, inside public parks and not in our other records. Kept apart from the rest because of their license.
+   © OpenStreetMap contributors. This file, the routes in ID/, and names.js in this folder are available under the Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+   Pulled January 2027, then joined, matched to parks, and measured. Climb is from public elevation data. Same layout as ../ID.js. */
+window.OSM_TRAILS = window.OSM_TRAILS || {};
+OSM_TRAILS.ID = {
+counties: ["Ada County","Owyhee County","Cassia County","Fremont County","Kootenai County"],
+places: [["Mesa Reserve","mesa-reserve-ada-county"],["Penitentiary Os"],["Table Rock Trail","table-rock-trail-ada-county"],["Boyer-Satz","boyer-satz-ada-county"],["Quarry Trail","quarry-trail-ada-county"],["Castle Rock Reserve","castle-rock-reserve-ada-county"],["Military Reserve","military-reserve-ada-county"],["Boise Front ACEC"],["Bruneau Dunes State Park"],["Morley Nelson Snake River Birds of Prey National Conservation Area"],["Barber Park","barber-park-ada-county"],["Marianne Williams Park","marianne-williams-park-ada-county"],["Greenbelt Se","greenbelt-se-ada-county"],["Greenbelt - E Parkcenter","greenbelt-e-parkcenter-ada-county"],["City of Rocks National Reserve"],["Caribou-Targhee National Forest"]],
+cells: {"-465_174":[-116.192,43.565,-116.129,43.641],"-463_171":[-115.697,42.895,-115.692,42.898],"-455_168":[-113.707,42.067,-113.705,42.067],"-446_176":[-111.325,44.176,-111.319,44.187],"-467_190":[-116.679,47.615,-116.664,47.619]},
+rows: [
+["#14 Tram Trail",1.19,827,3,2728,3566,43.592,-116.1634,0,68,[0],0,"--"],
+["#15 Table Rock Trail",1.56,852,2,2788,3645,43.6036,-116.1622,0,68,[1],0,"--"],
+["#16 Table Rock Loop (East)",0.53,324,1,3249,3594,43.5914,-116.1464,0,68,[0,2],0,"--"],
+["#16A Rock Garden Trail",0.74,104,1,3099,3213,43.5913,-116.1542,0,68,[3,0],0,"--"],
+["#16B Rock Island (West) Trail",0.8,197,1,2975,3189,43.5893,-116.1556,0,68,[0,3],0,"--"],
+["#18 Quarry Trail",0.54,104,1,2968,3078,43.6039,-116.1583,0,68,[4,5],0,"--"],
+["#19 Shoshone-Paiute Tribes Trail",0.73,178,1,2776,2985,43.6085,-116.171,0,68,[5],0,"--"],
+["#19A Shoshone-Bannock Tribes Trail",1.15,-1,1,2738,2791,43.6039,-116.1623,0,68,[5],2,"--"],
+["#20 Ridge Crest Trail",0.58,266,1,2874,3152,43.62,-116.1701,0,68,[6],0,"--"],
+["#20 Ridgecrest Trail",0.51,214,1,2941,3162,43.6289,-116.1705,0,68,[6],0,"--"],
+["#21 The Ponds Loop",0.24,9,1,2743,2757,43.6153,-116.1858,0,68,[6],0,"--"],
+["#22 Central Ridge Trail",1.86,484,2,2789,3276,43.6199,-116.1821,0,68,[6],0,"--"],
+["#22A Central Ridge Spur (North)",0.34,41,1,3010,3053,43.6229,-116.1725,0,68,[6],0,"--"],
+["#22A Central Ridge Spur (South)",0.43,168,1,2789,2965,43.6199,-116.1821,0,68,[6],0,"--"],
+["#22B Freestone Creek Trail",0.35,61,1,2802,2871,43.6211,-116.1808,0,68,[6],0,"--"],
+["#22C Mountain Cove Trail",0.94,146,1,2789,2941,43.62,-116.1826,0,68,[6],0,"--"],
+["#25 Eagle Ridge Trail",0.44,82,1,2868,2963,43.6193,-116.171,0,68,[6],0,"--"],
+["#25A Eagle Ridge Loop",1.1,-1,1,2757,2949,43.6185,-116.1832,0,68,[6],2,"--"],
+["#27 Cottonwood Creek Trail",0.76,72,1,2795,2874,43.6195,-116.184,0,68,[6],0,"--"],
+["#27A Toll Road Trail",0.67,82,1,2787,2874,43.6201,-116.183,0,68,[6],0,"--"],
+["#44 Two Point Trail",1.16,172,1,3093,3273,43.6259,-116.1669,0,68,[6],0,"--"],
+["#5 Freestone Ridge Trail",2.01,890,2,3217,4118,43.6297,-116.1582,0,68,[7],0,"--"],
+["#8 Heroes Trail",0.85,215,1,2723,2944,43.6235,-116.1915,0,68,[6],0,"--"],
+["Big Lake Loop",0.41,16,1,2492,2523,42.8954,-115.6975,1,68,[8,9],0,"--"],
+["Boise Greenbelt Trail",3.85,-1,1,2736,2762,43.5658,-116.1338,0,68,[10,11],2,"--"],
+["Boise Greenbelt Trail",0.9,-1,1,2718,2734,43.5911,-116.1707,0,68,[12],2,"--",2,0,0],
+["Boise Greenbelt Trail Spur",0.94,-1,1,2730,2741,43.5832,-116.161,0,68,[12,13],2,"--"],
+["Dungeon Trail",0.1,9,1,6149,6185,42.0673,-113.707,2,68,[14],0,"--"],
+["Elephant Rock Loop",0.51,105,1,2807,2937,43.6214,-116.1814,0,68,[6],0,"--"],
+["M17 To Tram Trail",0.11,0,1,3142,3165,43.5905,-116.1472,0,68,[0],0,"--"],
+["M18 To Tram Trail",0.22,21,1,3218,3251,43.5895,-116.1444,0,68,[0],0,"--"],
+["Mesa Nature Trail",0.94,85,1,5594,5706,44.1758,-111.3196,3,68,[15],0,"--"],
+["Mineral Ridge Trail",2.26,647,3,2159,2812,47.6153,-116.6785,4,68,[],0,"--"],
+["Pedestrian-Only (Table Rock) Trail",0.16,130,1,2793,2942,43.6036,-116.162,0,68,[2],0,"--"],
+["Return Trail",0.12,0,1,2747,2756,43.6163,-116.1835,0,68,[6],0,"--"],
+["The Ponds Loop",0.21,17,1,2743,2763,43.6153,-116.1858,0,68,[6],0,"--"]
+] };

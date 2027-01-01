@@ -8,6 +8,8 @@
   { slug: 'bench-lakes-trail-custer-county' },
   { slug: 'pioneer-cabin-trail-blaine-county' },
   { slug: 'scotchman-peak-trail-bonner-county' },
+  { slug: '15-table-rock-trail-ada-county' },
+  { slug: 'mineral-ridge-trail-kootenai-county' },
   { slug: 'north-crater-trail-butte-county' },
   { slug: 'inferno-cone-trail-butte-county' },
   { slug: 'tree-molds-trail-butte-county' },

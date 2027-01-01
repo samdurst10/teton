@@ -3,6 +3,9 @@
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).LA = [
   { slug: 'bayou-coquille-trail-jefferson-parish' },
+  { slug: 'tunica-hills-trail-a-west-feliciana-parish' },
+  { slug: 'gorge-trail-washington-parish' },
+  { slug: 'backbone-ridge-trail-evangeline-parish' },
   { slug: 'foot-trail-ring-levee-with-christmas-road-jefferson-parish' },
   { slug: 'foot-trail-old-barataria-jefferson-parish' },
   { slug: 'wild-azalea-trail-rapides-parish' },

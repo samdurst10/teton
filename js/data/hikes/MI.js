@@ -2,12 +2,22 @@
    slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).MI = [
+  { slug: 'empire-bluff-trail-leelanau-county' },
+  { slug: 'chapel-rock-trail-alger-county' },
+  { slug: 'sleeping-bear-point-trail-leelanau-county' },
+  { slug: 'pyramid-point-trail-leelanau-county' },
+  { slug: 'mosquito-falls-trail-alger-county' },
+  { slug: 'greenstone-ridge-trail-keweenaw-county', note: 'Isle Royale is closed from November 1 to April 15. You get there by boat or seaplane.', link: ['https://www.nps.gov/isro/planyourvisit/hours.htm', 'Park season'] },
   { slug: 'escarpment-trail-ontonagon-county' },
   { slug: 'north-country-national-scenic-trail-alger-county-3' },
   { slug: 'lake-superior-trail-gogebic-county' },
   { slug: 'big-carp-river-trail-ontonagon-county' },
   { slug: 'little-carp-river-trail-ontonagon-county' },
   { slug: 'union-spring-trail-ontonagon-county' },
+  { slug: 'minong-ridge-trail-keweenaw-county', note: 'Isle Royale is closed from November 1 to April 15. You get there by boat or seaplane.', link: ['https://www.nps.gov/isro/planyourvisit/hours.htm', 'Park season'] },
+  { slug: 'treat-farm-trail-leelanau-county' },
+  { slug: 'miners-falls-trail-alger-county' },
+  { slug: 'tranquil-bluff-trail-mackinac-county' },
   { slug: 'government-peak-trail-ontonagon-county' },
   { slug: 'giant-pines-loop-trail-luce-county' },
   { slug: 'river-trail-chippewa-county' },

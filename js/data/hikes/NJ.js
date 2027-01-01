@@ -2,6 +2,7 @@
    slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).NJ = [
+  { slug: 'mount-tammany-trail-warren-county' },
   { slug: 'dunnfield-creek-trail-warren-county' },
   { slug: 'buttermilk-falls-trail-morris-county' },
   { slug: 'kaiser-trail-warren-county' },

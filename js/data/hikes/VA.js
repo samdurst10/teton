@@ -3,12 +3,17 @@
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).VA = [
   { slug: 'ridge-trail-madison-county', note: 'The rocky way up Old Rag. From March 1 to November 30 you need a day ticket. The main parking lot has been closed for work, due to finish in early 2027.', link: ['https://www.nps.gov/shen/planyourvisit/faqs-oldrag.htm', 'Old Rag tickets'] },
+  { slug: 'mcafees-knob-trail-roanoke-county', note: 'This is the fire road up to McAfee Knob. The last stretch to the cliff is on the Appalachian Trail. Parking is tight, and a weekend shuttle runs for part of the year.', link: ['https://roanokecountyva.gov/2942/McAfee-Knob-Trailhead-Shuttle', 'McAfee Knob shuttle'] },
   { slug: 'whiteoak-canyon-trail-madison-county' },
   { slug: 'cedar-run-trail-madison-county' },
   { slug: 'stony-man-trail-madison-county' },
   { slug: 'hawksbill-trail-upper-madison-county' },
   { slug: 'dragons-tooth-trail-roanoke-county' },
   { slug: 'cascades-trail-giles-county' },
+  { slug: 'twin-pinnacles-trail-grayson-county' },
+  { slug: 'mollys-knob-trail-smyth-county' },
+  { slug: 'blue-suck-falls-trail-bath-county' },
+  { slug: 'tuscarora-overlook-trail-bath-county' },
   { slug: 'crabtree-falls-trail-nelson-county' },
   { slug: 'humpback-rocks-trail-augusta-county' },
   { slug: 'sharp-top-summit-trail-bedford-county' },

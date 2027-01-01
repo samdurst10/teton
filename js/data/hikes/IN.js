@@ -2,6 +2,11 @@
    slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).IN = [
+  { slug: 'trail-three-parke-county', note: 'This is Trail 3 at Turkey Run State Park.' },
+  { slug: 'trail-9-indiana-dunes-porter-county' },
+  { slug: 'trail-8-indiana-dunes-porter-county' },
+  { slug: 'trail-2-clifty-falls-jefferson-county' },
+  { slug: 'trail-10-shades-montgomery-county' },
   { slug: 'cowles-bog-trail-porter-county' },
   { slug: 'dune-ridge-trail-porter-county' },
   { slug: 'dune-succession-trail-porter-county' },

@@ -3,6 +3,11 @@
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).OH = [
   { slug: 'grandma-gatewood-trail-hocking-county' },
+  { slug: 'upper-falls-loop-trail-hocking-county', note: 'This short loop is at Old Man’s Cave.' },
+  { slug: 'cedar-falls-trail-hocking-county' },
+  { slug: 'rim-trail-hocking-county', note: 'This trail follows the top of the cliffs at Conkles Hollow.' },
+  { slug: 'gorge-trail-hocking-county', note: 'This trail follows the bottom of the gorge at Conkles Hollow.' },
+  { slug: 'ash-rim-trail-hocking-county' },
   { slug: 'ledges-trail-summit-county' },
   { slug: 'brandywine-gorge-loop-summit-county' },
   { slug: 'cantwell-gorge-trail-hocking-county' },

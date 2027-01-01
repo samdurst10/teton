@@ -10,6 +10,8 @@
   { slug: 'fifth-falls-trail-lake-county' },
   { slug: 'caribou-rock-trail-cook-county' },
   { slug: 'magnetic-rock-trail-cook-county' },
+  { slug: 'palisade-head-trail-lake-county' },
+  { slug: 'shipwreck-loop-lake-county' },
   { slug: 'honeymoon-bluff-trail-cook-county' },
   { slug: 'border-route-cook-county' },
   { slug: 'kekekabic-trail-cook-county' },

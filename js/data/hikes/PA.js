@@ -3,6 +3,10 @@
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).PA = [
   { slug: 'ohiopyle-state-park-hiking-trails-fayette-county' },
+  { slug: 'falls-trail-luzerne-county' },
+  { slug: 'ferncliff-trail-fayette-county' },
+  { slug: 'great-gorge-trail-fayette-county' },
+  { slug: 'thousand-steps-huntingdon-county' },
   { slug: 'ricketts-glen-state-park-trails-luzerne-county' },
   { slug: 'turkey-path-trail-tioga-county' },
   { slug: 'west-rim-trail-tioga-county' },

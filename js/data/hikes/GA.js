@@ -2,9 +2,19 @@
    slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).GA = [
+  { slug: 'byron-herbert-reece-trail-union-county-2', note: 'This trail climbs to the Appalachian Trail, which goes on to the top of Blood Mountain.' },
+  { slug: 'north-rim-trail-rabun-county', note: 'The rim trails are open without a permit. Going down to the gorge floor takes a free permit, and only 100 are given out each day.', link: ['https://gastateparks.org/TallulahGorge', 'Gorge permits'] },
+  { slug: 'south-rim-trail-rabun-county', note: 'The rim trails are open without a permit. Going down to the gorge floor takes a free permit, and only 100 are given out each day.', link: ['https://gastateparks.org/TallulahGorge', 'Gorge permits'] },
+  { slug: 'west-rim-loop-trail-dade-county' },
+  { slug: 'walk-up-trail-dekalb-county' },
+  { slug: 'canyon-loop-trail-stewart-county' },
   { slug: 'raven-cliffs-trail-white-county' },
   { slug: 'anna-ruby-falls-trail-white-county' },
   { slug: 'appalachian-approach-trail-dawson-county' },
+  { slug: 'sittons-gulch-trail-dade-county' },
+  { slug: 'red-trail-douglas-county' },
+  { slug: 'cherokee-trail-dekalb-county' },
+  { slug: 'trahlyta-lake-trail-union-county' },
   { slug: 'brasstown-bald-trail-towns-county' },
   { slug: 'arkaquah-trail-union-county' },
   { slug: 'kennesaw-mountain-trail-cobb-county' },

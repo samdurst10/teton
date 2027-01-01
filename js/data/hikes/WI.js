@@ -2,9 +2,20 @@
    slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).WI = [
+  { slug: 'balanced-rock-trail-sauk-county' },
+  { slug: 'west-bluff-trail-sauk-county' },
+  { slug: 'east-bluff-trail-sauk-county' },
+  { slug: 'tumbled-rocks-trail-sauk-county' },
+  { slug: 'eagle-trail-door-county' },
+  { slug: 'bradys-bluff-trail-trempealeau-county' },
+  { slug: 'willow-falls-trail-st-croix-county' },
   { slug: 'ice-age-national-scenic-trail-sauk-county' },
   { slug: 'morgan-falls-trail-ashland-county' },
   { slug: 'st-peters-dome-trail-ashland-county' },
+  { slug: 'potholes-trail-sauk-county' },
+  { slug: 'grottos-trail-sauk-county' },
+  { slug: 'brownstone-loop-trail-ashland-county' },
+  { slug: 'red-granite-falls-trail-ashland-county' },
   { slug: 'lakeshore-trail-bayfield-county' },
   { slug: 'quarry-bay-trail-ashland-county' },
   { slug: 'northwest-beach-trail-ashland-county' },

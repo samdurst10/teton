@@ -32,6 +32,8 @@
   { slug: 'chittenden-loop-trail-park-county' },
   { slug: 'south-rim-trail-park-county' },
   { slug: 'north-rim-trail-park-county' },
+  { slug: 'hidden-falls-trail-laramie-county' },
+  { slug: 'popo-agie-nature-trail-fremont-county' },
   { slug: 'brink-of-lower-falls-trail-park-county', note: 'This trail closes every winter.', link: ['https://www.nps.gov/thingstodo/yell-trail-brink-of-the-lower-falls.htm', 'Trail details'] },
   { slug: 'uncle-toms-trail-park-county' },
   { slug: 'artist-point-point-sublime-trail-park-county' },

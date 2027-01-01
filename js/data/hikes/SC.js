@@ -2,6 +2,13 @@
    slug: the trail's address in trail.html. note: what the record can't tell you. link: [address, text] for permits and rules.
    last: only the final stretch is on record, so no round trip or time is shown. Notes were checked in January 2027. */
 (window.HIKES ||= {}).SC = [
+  { slug: 'table-rock-trail-pickens-county' },
+  { slug: 'raven-cliff-falls-trail-greenville-county' },
+  { slug: 'rainbow-falls-trail-greenville-county', note: 'On weekends and holidays, reserve parking at Jones Gap if you plan to arrive between 9 a.m. and 1 p.m.', link: ['https://southcarolinaparks.com/jones-gap', 'Jones Gap details'] },
+  { slug: 'pinnacle-mountain-trail-pickens-county' },
+  { slug: 'jones-gap-trail-greenville-county' },
+  { slug: 'carrick-creek-loop-pickens-county', note: 'Work at the nature center started in July 2026, so the start of the trails has moved. Follow the signs from the parking lot.', link: ['https://southcarolinaparks.com/table-rock', 'Table Rock details'] },
+  { slug: 'rim-of-the-gap-trail-greenville-county', note: 'This trail closes for the winter because of ice.', link: ['https://southcarolinaparks.com/caesars-head', 'Caesars Head details'] },
   { slug: 'foothills-trail-oconee-county' },
   { slug: 'lower-boardwalk-richland-county' },
   { slug: 'elevated-boardwalk-richland-county' },

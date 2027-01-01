@@ -4,6 +4,13 @@
 (window.HIKES ||= {}).AZ = [
   { slug: 'bright-angel-trail-coconino-county' },
   { slug: 'south-kaibab-trail-coconino-county' },
+  { slug: 'echo-canyon-trail-maricopa-county', note: 'One of two ways up Camelback Mountain. It closes from 8 a.m. to 5 p.m. on days with an extreme heat warning. Dogs aren’t allowed.', link: ['https://www.phoenix.gov/administration/departments/parks/activities-facilities/trails/camelback-mountain.html', 'Camelback details'] },
+  { slug: 'cholla-trail-maricopa-county', note: 'The longer way up Camelback Mountain. It closes from 8 a.m. to 5 p.m. on days with an extreme heat warning. Dogs aren’t allowed.', link: ['https://www.phoenix.gov/administration/departments/parks/activities-facilities/trails/camelback-mountain.html', 'Camelback details'] },
+  { slug: '300-summit-trail-maricopa-county', note: 'The climb to the top of Piestewa Peak. It closes from 8 a.m. to 5 p.m. on days with an extreme heat warning.', link: ['https://phoenix.gov/administration/departments/parks/activities-facilities/trails/heat-safety.html', 'Heat closures'] },
+  { slug: 'hunter-trail-pinal-county' },
+  { slug: 'toms-thumb-trail-maricopa-county' },
+  { slug: 'pinnacle-peak-trail-maricopa-county' },
+  { slug: 'holbert-trail-maricopa-county' },
   { slug: 'havasu-canyon-trail-coconino-county' },
   { slug: 'devils-bridge-yavapai-county' },
   { slug: 'cathedral-rock-trail-yavapai-county', note: 'Parking is limited. On days the free Sedona shuttle runs, you may have to ride it.', link: ['https://sedonashuttle.com/', 'Sedona Shuttle'] },

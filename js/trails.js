@@ -12,13 +12,22 @@ const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.c
 // Trails that distance and climb alone would rate too low. Each has a warning, and a rating: 4 very hard (a fall could kill), or 3 hard where given.
 const RUNGS = 'This trail climbs cliffs with big drop-offs, using iron rungs or ladders.';
 const EXPOSED = {
-  AK: { 'flattop-mountain-trail-anchorage-municipality': ['The last stretch to the top is a steep, rocky scramble.', 3] },
+  AK: {
+    'flattop-mountain-trail-anchorage-municipality': ['The last stretch to the top is a steep, rocky scramble.', 3],
+    'mount-marathon-trail-kenai-peninsula-borough': 'This trail is very steep, with cliffs near the bottom and loose rock higher up.',
+  },
   AR: { 'big-bluff-goat-trail-newton-county': 'This trail follows a narrow ledge across a high cliff above the Buffalo River.' },
   AZ: {
+    'echo-canyon-trail-maricopa-county': ['This trail is a steep climb over boulders and bare rock, with handrails in places.', 3],
+    'cholla-trail-maricopa-county': ['The top part is a steep scramble over bare rock with drop-offs.', 3],
+    'hunter-trail-pinal-county': 'This trail climbs steep rock with steel cables to hold and long drops beside it.',
     'cathedral-rock-trail-yavapai-county': ['This trail is a steep climb on bare rock, and you’ll use your hands in places.', 3],
     'siphon-draw-trail-pinal-county': ['Past the end of this trail, the climb to the Flatiron is a steep, unmarked rock scramble.', 3],
   },
-  CA: { 'mist-trail-mariposa-county': ['This trail climbs steep stone steps beside the waterfalls, and they’re often wet and slick.', 3] },
+  CA: {
+    'mist-trail-mariposa-county': ['This trail climbs steep stone steps beside the waterfalls, and they’re often wet and slick.', 3],
+    'clouds-rest-trail-mariposa-county': ['The last stretch to the top is a narrow rock ridge with long drops on both sides.', 3],
+  },
   CO: { 'capitol-peak-route-pitkin-county': 'This route leads toward Capitol Peak, where the climb crosses loose rock and a knife-edge ridge with long drops. People have died there.' },
   HI: { 'koko-crater-tramway-honolulu-county': ['This trail is about 1,000 steep steps on old railroad ties, and one stretch is a bridge with gaps.', 3] },
   MD: { 'billy-goat-trail-section-a-montgomery-county': ['This trail scrambles over big rocks and up a steep cliff face above the river.', 3] },
@@ -27,6 +36,10 @@ const EXPOSED = {
     'cathedral-trail-piscataquis-county': 'This trail climbs straight up steep boulders and ledges.',
     'precipice-trail-hancock-county': RUNGS, 'beehive-trail-hancock-county': RUNGS, 'jordan-cliffs-trail-hancock-county': RUNGS,
     'beech-cliff-trail-hancock-county': RUNGS, 'ladder-trail-hancock-county': RUNGS,
+  },
+  NC: {
+    'grandfather-trail-avery-county': 'This trail climbs cliffs on ladders and cables, with steep drops.',
+    'daniel-boone-scout-trail-caldwell-county': ['Near the top, this trail climbs steep rock with a cable and a ladder.', 3],
   },
   NH: {
     'huntington-ravine-trail-coos-county': 'This trail climbs steep, exposed rock slabs, where a slip could mean a long fall.',
@@ -46,6 +59,14 @@ const EXPOSED = {
   VT: {
     'hell-brook-trail-lamoille-county': 'This trail climbs very steep rock that’s often wet and slick.',
     'profanity-trail-lamoille-county': ['This trail is short but very steep and rocky.', 3],
+  },
+  WA: {
+    'aasgard-pass-trail-chelan-county': 'This route is a very steep climb over loose rock and boulders, and people have died there.',
+    'putrid-petes-peak-trail-king-county': 'This is a steep, rough route with a rock scramble and drop-offs near the top.',
+  },
+  WI: {
+    'balanced-rock-trail-sauk-county': ['This trail climbs steep, uneven stone steps up the face of the bluff.', 3],
+    'potholes-trail-sauk-county': ['This trail climbs steep, uneven stone steps up the face of the bluff.', 3],
   },
 };
 // Trails from OpenStreetMap live in their own files (js/data/trails/osm/); their ids start here so the two sets never clash

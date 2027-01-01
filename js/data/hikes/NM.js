@@ -32,6 +32,7 @@
   { slug: 'tsankawi-trail-santa-fe-county' },
   { slug: 'tyuonyi-overlook-trail-los-alamos-county' },
   { slug: 'tree-spring-trail-bernalillo-county' },
+  { slug: 'table-mountain-trail-grant-county' },
   { slug: 'domingo-baca-trail-bernalillo-county' },
   { slug: 'piedra-lisa-trail-sandoval-county' },
   { slug: 'foothills-trail-bernalillo-county' },

@@ -1032,7 +1032,7 @@ const FEATURES = [
     const words = el('span', { className: 'trails-link-text' });
     words.append(el('strong', { textContent: `${trails.name} trail map` }), el('span', { textContent: `${trails.count.toLocaleString()} named trails with distance, climb, and what’s near you` }));
     words.append(el('span', { className: 'tile-btn trails-link-go', textContent: 'Open the map' }));
-    a.append(el('img', { src: `images/trail-maps/${code}.svg?v=8`, alt: '' }), words);
+    a.append(el('img', { src: `images/trail-maps/${code}.svg?v=9`, alt: '' }), words);
     content.before(a);
   }
 

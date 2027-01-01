@@ -8,6 +8,8 @@
   { slug: 'grays-arch-trail-powell-county' },
   { slug: 'rock-bridge-wolfe-county' },
   { slug: 'whistling-arch-trail-wolfe-county' },
+  { slug: 'raven-rock-trail-powell-county' },
+  { slug: 'siltstone-trail-jefferson-county' },
   { slug: 'chimney-top-trail-wolfe-county' },
   { slug: 'sky-bridge-wolfe-county' },
   { slug: 'angel-windows-trail-wolfe-county' },

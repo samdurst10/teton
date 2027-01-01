@@ -8,6 +8,7 @@
   { slug: 'south-rim-trail-brewster-county' },
   { slug: 'pinnacles-trail-brewster-county' },
   { slug: 'grapevine-hills-trail-brewster-county' },
+  { slug: 'barton-creek-greenbelt-trail-travis-county' },
   { slug: 'guadalupe-peak-trail-culberson-county', note: 'The highest point in Texas. The park charges an entrance fee.', link: ['https://www.nps.gov/gumo/planyourvisit/fees.htm', 'Park fees'] },
   { slug: 'devils-hall-trail-culberson-county' },
   { slug: 'lighthouse-trail-randall-county' },
