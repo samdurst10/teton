@@ -53,6 +53,43 @@ const acres = n => (n < 1 ? 'Less than 1 acre' : `${Math.round(n).toLocaleString
 const totalAcres = d => (d.land || 0) + (d.water || 0) || d.about || 0;
 const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f\u02bb’']/g, '').toLowerCase();
 
+/* How well a name fits what someone typed: 0 is no match, 4 is best.
+   Spaces and dashes don't matter ("camel back" finds Camelback), words can be in any order,
+   and a state can go before or after the name ("camelback arizona", "camelback az"). */
+const inOrder = new Intl.Collator();
+const tightNames = new Map();
+const tighten = key => {
+  let t = tightNames.get(key);
+  if (t === undefined) tightNames.set(key, t = key.replace(/[^a-z0-9]+/g, ''));
+  return t;
+};
+function finder(typed) {
+  const test = q => {
+    const tight = q.replace(/[^a-z0-9]+/g, ''), words = q.split(/[^a-z0-9]+/).filter(Boolean);
+    return key => {
+      if (key.startsWith(q)) return 4;
+      const t = tight.length > 3 ? tighten(key) : '';
+      if (t && t.startsWith(tight)) return 4;
+      if (key.includes(q)) return 3;
+      if (t && t.includes(tight)) return 2;
+      return words.length > 1 && words.every(w => key.includes(w)) && words.every(w => ` ${key.replace(/[^a-z0-9]+/g, ' ')}`.includes(` ${w}`)) ? 1 : 0;
+    };
+  };
+  const q = fold(typed.trim()).replace(/\s+/g, ' ');
+  if (!q) return () => 0;
+  const whole = test(q), inState = {};
+  if (CODES.some(code => fold(STATES[code].name) === q)) return whole;
+  for (const code of CODES) {
+    for (const name of [fold(STATES[code].name), code.toLowerCase()]) {
+      const rest = q.endsWith(` ${name}`) ? q.slice(0, -name.length) : q.startsWith(`${name} `) && name.length > 2 ? q.slice(name.length) : '';
+      const left = rest.trim().replace(/[\s,]+(in)?$/, '');
+      if (left.length > 1) inState[code] = test(left);
+    }
+  }
+  // Names that hold every word typed come before ones that only match once the state is set aside
+  return (key, code) => whole(key) || (inState[code] ? inState[code](key) / 10 : 0);
+}
+
 /* ===== Gentle movement: things below the screen fade up as you scroll to them =====
    Anything already on screen is left alone, and nothing moves if the visitor has asked for less motion. */
 const fadeUp = (() => {
@@ -254,7 +291,7 @@ function placePhoto(name, photo) {
   fig.className = 'place-photo';
   const img = document.createElement('img');
   img.src = photo.file;
-  img.alt = name;
+  img.alt = photo.shows || name;
   const cap = document.createElement('figcaption');
   const link = (href, text) => {
     const a = document.createElement('a');
@@ -262,6 +299,7 @@ function placePhoto(name, photo) {
     a.textContent = text;
     return a;
   };
+  if (photo.shows) cap.append(`${photo.shows}. `);
   cap.append('Photo: ', link(photo.source, photo.by), ', ',
     photo.licenseUrl ? link(photo.licenseUrl, photo.license) : photo.license,
     photo.cropped ? ', cropped' : '');
@@ -278,13 +316,19 @@ function placePhoto(name, photo) {
   // States straight away; the names of every place load the first time someone uses the box
   const entries = CODES.map(code => ({ label: STATES[code].name, sub: 'State', code, rank: 0, key: fold(STATES[code].name) }));
   const RANKS = { np: 1, monument: 2, nps: 2, sp: 2, forest: 2, refuge: 2, nra: 2, seashore: 2, acec: 5, fish: 5, wsa: 4, fedother: 4, sother: 4 };
-  let loading = false;
+  let loading = false, trailsIn = false; // trailsIn: the trail names have arrived, or can't
+  // A file that doesn't arrive is asked for once more before giving up
+  function fetchNames(path, then, failed = then, again = true) {
+    const s = document.createElement('script');
+    s.src = `js/data/${path}${new URL(document.querySelector('script[src*="js/app.js"]').src).search}`;
+    s.onload = then;
+    s.onerror = () => { s.remove(); if (again) setTimeout(() => fetchNames(path, then, failed, false), 400); else failed(); };
+    document.head.append(s);
+  }
   function loadNames() {
     if (loading) return;
     loading = true;
-    const file = document.createElement('script');
-    file.src = `js/data/search.js${new URL(document.querySelector('script[src*="js/app.js"]').src).search}`;
-    file.onload = () => {
+    fetchNames('search.js', () => {
       for (const [code, types] of Object.entries(SEARCH_NAMES)) {
         for (const [type, names] of Object.entries(types)) {
           names.forEach(label => entries.push({ label, sub: `${TYPE_LABELS[type]} in ${STATES[code].name}`, code, type, rank: RANKS[type] || 3, key: fold(label) }));
@@ -292,25 +336,28 @@ function placePhoto(name, photo) {
       }
       loading = 'done';
       if (input.value.trim()) search();
-    };
-    file.onerror = () => { loading = false; };
-    document.head.append(file);
-    // Trails, for the states that have them
-    const trails = document.createElement('script');
-    trails.src = file.src.replace('js/data/search.js', 'js/data/trails/names.js');
-    trails.onload = () => {
-      for (const [code, d] of [...Object.entries(TRAIL_NAMES), ...Object.entries(window.OSM_TRAIL_NAMES || {})]) {
-        d.rows.forEach(([label, c, nth]) => entries.push({
-          label, code, rank: 4, key: fold(label), sub: `Trail in ${d.counties[c] ? `${d.counties[c]}, ` : ''}${STATES[code].name}`,
-          url: `trail.html?state=${code}&trail=${slugOf(`${label} ${d.counties[c] || ''}`)}${nth > 1 ? `-${nth}` : ''}`,
-        }));
+    }, () => { loading = false; });
+    if (trailsIn) return;
+    // Trails, for the states that have them. Full hikes come first, and stand in for the trail pages they replaced
+    const addTrails = () => {
+      if (trailsIn) return;
+      trailsIn = true;
+      const replaced = new Set();
+      for (const [code, hikes] of Object.entries(window.FULL_HIKE_NAMES || {})) {
+        hikes.forEach(([label, slug, county, same]) => {
+          same.forEach(s => replaced.add(`trail.html?state=${code}&trail=${s}`));
+          entries.push({ label, code, rank: 3, key: fold(label), sub: `Full hike in ${county}, ${STATES[code].name}`, url: `trail.html?state=${code}&trail=${slug}` });
+        });
       }
-      if (input.value.trim() && loading === 'done') search();
+      for (const [code, d] of [...Object.entries(window.TRAIL_NAMES || {}), ...Object.entries(window.OSM_TRAIL_NAMES || {})]) {
+        d.rows.forEach(([label, c, nth]) => {
+          const url = `trail.html?state=${code}&trail=${slugOf(`${label} ${d.counties[c] || ''}`)}${nth > 1 ? `-${nth}` : ''}`;
+          if (!replaced.has(url)) entries.push({ label, code, rank: 4, key: fold(label), sub: `Trail in ${d.counties[c] ? `${d.counties[c]}, ` : ''}${STATES[code].name}`, url });
+        });
+      }
+      if (input.value.trim()) search();
     };
-    const extra = document.createElement('script');
-    extra.src = file.src.replace('js/data/search.js', 'js/data/trails/osm/names.js');
-    extra.onload = extra.onerror = () => document.head.append(trails);
-    document.head.append(extra);
+    fetchNames('trails/osm/names.js', () => fetchNames('full-hikes/names.js', () => fetchNames('trails/names.js', addTrails)));
   }
   input.addEventListener('focus', loadNames);
 
@@ -341,7 +388,7 @@ function placePhoto(name, photo) {
     list.innerHTML = '';
     if (!input.value.trim()) { list.hidden = true; return; }
     if (!all.length) {
-      list.innerHTML = `<li class="search-empty">${loading === 'done' ? 'No matches. City and county parks are in each state’s list.' : 'Searching…'}</li>`;
+      list.innerHTML = `<li class="search-empty">${loading === 'done' && trailsIn ? 'No matches. City and county parks are in each state’s list.' : 'Searching…'}</li>`;
     }
     if (showAll) {
       // Grouped by state, states in alphabetical order
@@ -380,13 +427,15 @@ function placePhoto(name, photo) {
   }
 
   function search() {
-    const q = fold(input.value.trim());
+    const q = input.value.trim(), fit = finder(q);
     active = -1;
     showAll = false;
     all = q
       ? entries
-          .filter(e => e.key.includes(q))
-          .sort((a, b) => (b.key.startsWith(q) - a.key.startsWith(q)) || (a.rank - b.rank) || a.label.localeCompare(b.label))
+          .map(e => [e, fit(e.key, e.code)])
+          .filter(([, n]) => n)
+          .sort(([a, m], [b, n]) => (n - m) || (a.rank - b.rank) || inOrder.compare(a.label, b.label))
+          .map(([e]) => e)
       : [];
     render();
   }
@@ -1319,8 +1368,8 @@ const FEATURES = [
 
   function renderList(q = '', keep = false) {
     if (!keep) limit = PAGE;
-    const fq = fold(q.trim());
-    const shown = applyTools(fq ? currentItems.filter(it => fold(it.name).includes(fq)) : currentItems);
+    const fq = q.trim(), fit = finder(fq);
+    const shown = applyTools(fq ? currentItems.filter(it => fit(fold(it.name), code)) : currentItems);
     placeList.innerHTML = '';
     placeList.classList.toggle('two-col', shown.length > 12);
     placeList.classList.toggle('photo-cards', showCards);

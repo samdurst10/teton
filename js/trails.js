@@ -71,7 +71,10 @@ const EXPOSED = {
 };
 // Trails from OpenStreetMap live in their own files (js/data/trails/osm/); their ids start here so the two sets never clash
 const OSM_ID = 1e6;
+const FULL_ID = 2e6; // full hikes start here
 const OSM_LINK = 'https://www.openstreetmap.org/copyright';
+const fullHikes = (window.FULL_HIKES && FULL_HIKES[TRAIL_STATE]) || [];
+const fullFor = slug => fullHikes.find(h => h.same?.includes(slug)); // the full hike that took this trail's place
 const trailsOf = (() => {
   let made;
   return () => (made ||= (() => {
@@ -88,7 +91,10 @@ const trailsOf = (() => {
       const [warning, effort = 4] = [EXPOSED[TRAIL_STATE]?.[t.slug] || []].flat();
       if (warning) Object.assign(t, { warning, effort: Math.max(effort, t.effort) });
     });
-    return all;
+    const full = fullHikes.map((h, i) => ({
+      ...h, id: FULL_ID + i, osm: true, full: true, joined: true, source: '', branches: false, part: false, follows: h.part || [], motor: false, bikes: '-', horses: '-', surface: '', number: '', season: [],
+    }));
+    return [...full, ...all.filter(t => !fullFor(t.slug))];
   })());
 })();
 const trailUrl = t => `trail.html?state=${TRAIL_STATE}&trail=${t.slug}`;
@@ -106,6 +112,7 @@ const loadCell = (() => {
   };
   return key => (got[key] ||= read(key).catch(e => { delete got[key]; throw e; }));
 })();
+const routeOf = async t => (t.full ? [[t.line], t.steps, t.drop] : (await loadCell(cellOf(t)))[t.id]);
 const drawLines = lines => lines.map(l => {
   const out = [];
   let x = 0, y = 0;
@@ -114,12 +121,13 @@ const drawLines = lines => lines.map(l => {
 });
 
 // Famous hikes, best known first, with notes (js/data/hikes/, one file per state)
-const famousHikes = (window.HIKES && HIKES[TRAIL_STATE]) || [];
+const famousHikes = [...fullHikes.map(h => ({ slug: h.slug })), ...((window.HIKES && HIKES[TRAIL_STATE]) || []).filter(h => !fullFor(h.slug))];
 const fameOf = new Map(famousHikes.map((h, i) => [h.slug, i]));
 const fame = t => fameOf.get(t.slug) ?? Infinity;
 const byKnown = (t, u) => (fame(t) === fame(u) ? 0 : fame(t) - fame(u));
 const hikeNote = t => famousHikes[fameOf.get(t.slug)] || {};
-const trailLength = t => (hikeNote(t).last ? `Last ${milesLong(t.miles)} only` : t.loop ? `${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop` : t.branches ? `${milesLong(t.miles)} in all` : `${milesLong(t.miles)} one way`);
+const roundTrip = t => (t.loop ? `${t.total}-mile loop` : `${t.says || `${t.total} miles`} round trip`);
+const trailLength = t => (t.full ? roundTrip(t) : hikeNote(t).last ? `Last ${milesLong(t.miles)} only` : t.loop ? `${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop` : t.branches ? `${milesLong(t.miles)} in all` : `${milesLong(t.miles)} one way`);
 const trailFacts = (t, away) => [trailLength(t), t.up >= 0 && (t.up < 20 ? 'flat' : `${num(t.up)} ft up`), t.effort && EFFORT[t.effort], away != null && `${milesText(away)} away`].filter(Boolean).join(' · ');
 function trailRow(t, { away } = {}) {
   const text = make('span', { className: 'place-text' },
@@ -142,7 +150,7 @@ function baseMap(el, options) {
   const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, className: kind === 'USGSTopo' ? 'topo' : 'satellite', attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
   const topo = layer('USGSTopo').addTo(map);
   L.control.layers({ Topographic: topo, Satellite: layer('USGSImageryTopo') }, null, { position: 'topright' }).addTo(map);
-  if (OSM_TRAIL_STATES.includes(TRAIL_STATE)) map.attributionControl.addAttribution(`Some trails © <a href="${OSM_LINK}" target="_blank" rel="noopener">OpenStreetMap</a>`);
+  if (OSM_TRAIL_STATES.includes(TRAIL_STATE) || fullHikes.length) map.attributionControl.addAttribution(`Some trails © <a href="${OSM_LINK}" target="_blank" rel="noopener">OpenStreetMap</a>`);
   L.control.scale({ metric: false }).addTo(map);
   return map;
 }
@@ -166,7 +174,8 @@ function trailLayers(map) {
     const now = map.getBounds().pad(0.2);
     const thin = map.getZoom() < 13 ? 2 : 3;
     if (thin !== width) { routes.clearLayers(); drawn.clear(); width = thin; }
-    files.forEach(f => Object.entries(f).forEach(([id, [lines]]) => {
+    const full = Object.fromEntries([...wanted.values()].filter(t => t.full).map(t => [t.id, [[t.line]]]));
+    [...files, full].forEach(f => Object.entries(f).forEach(([id, [lines]]) => {
       const t = wanted.get(+id);
       if (!t || drawn.has(t.id)) return;
       const ll = drawLines(lines);
@@ -257,8 +266,8 @@ function findMe(button, instead, say, cannot, found) {
   const input = $('home-search');
   let names = null, asked = false, limit = 30, typing;
   function show() {
-    const q = fold(input.value.trim());
-    const found = q.length < 2 || !names ? [] : names.filter(t => t.key.includes(q)).sort((a, b) => b.key.startsWith(q) - a.key.startsWith(q) || a.name.localeCompare(b.name));
+    const q = input.value.trim(), fit = finder(q);
+    const found = q.length < 2 || !names ? [] : names.map(t => [t, fit(t.key, t.code)]).filter(([, n]) => n).sort(([a, m], [b, n]) => n - m || !!b.full - !!a.full || inOrder.compare(a.name, b.name)).map(([t]) => t);
     $('home-pick').hidden = q.length >= 2;
     $('home-count').textContent = q.length < 2 ? '' : names ? `${found.length.toLocaleString()} ${found.length === 1 ? 'trail' : 'trails'} found` : 'Loading…';
     $('home-results').replaceChildren(...found.slice(0, limit).map(t => {
@@ -272,13 +281,17 @@ function findMe(button, instead, say, cannot, found) {
     if (asked) return;
     asked = true;
     const extra = make('script', { src: `js/data/trails/osm/names.js${VERSION}` });
-    extra.onload = extra.onerror = () => document.head.append(make('script', {
+    const full = make('script', { src: `js/data/full-hikes/names.js${VERSION}` });
+    extra.onload = extra.onerror = () => document.head.append(full);
+    full.onload = full.onerror = () => document.head.append(make('script', {
       src: `js/data/trails/names.js${VERSION}`,
       onload: () => {
         names = [...Object.entries(TRAIL_NAMES), ...Object.entries(window.OSM_TRAIL_NAMES || {})].flatMap(([code, d]) => d.rows.map(([name, c, nth]) => ({
-          name, key: fold(name), where: [d.counties[c], STATES[code].name].filter(Boolean).join(', '),
+          name, code, key: fold(name), where: [d.counties[c], STATES[code].name].filter(Boolean).join(', '),
           url: `trail.html?state=${code}&trail=${slugOf(`${name} ${d.counties[c] || ''}`)}${nth > 1 ? `-${nth}` : ''}`,
         })));
+        const whole = Object.entries(window.FULL_HIKE_NAMES || {}), replaced = new Set(whole.flatMap(([code, hikes]) => hikes.flatMap(h => h[3].map(s => `trail.html?state=${code}&trail=${s}`))));
+        names = [...whole.flatMap(([code, hikes]) => hikes.map(([name, slug, county]) => ({ name, code, key: fold(name), full: true, where: `Full hike in ${county}, ${STATES[code].name}`, url: `trail.html?state=${code}&trail=${slug}` }))), ...names.filter(t => !replaced.has(t.url))];
         show();
       },
       onerror: () => { asked = false; $('home-count').textContent = 'The trail names didn’t load. Check your connection and type again.'; },
@@ -333,7 +346,12 @@ function findMe(button, instead, say, cannot, found) {
 
   const passes = t => (!picked.length.size || [...picked.length].some(i => t.miles >= LENGTHS[i][1] && t.miles < LENGTHS[i][2])) && (!picked.effort.size || picked.effort.has(t.effort));
   let chosen = all;
-  const matches = item => { const q = fold($('trail-search').value.trim()); return !q || fold(item.name).includes(q); };
+  let looked = '', fits = null;
+  const matches = item => {
+    const q = $('trail-search').value.trim();
+    if (q !== looked || !fits) { looked = q; fits = finder(q); }
+    return !q || fits(fold(item.name), TRAIL_STATE) > 0;
+  };
 
   function placesHere() {
     return [...Object.values(placesOf(TRAIL_STATE)).filter(p => p.t !== 'trust'), ...localsOf(TRAIL_STATE)].filter(p => p.at);
@@ -655,6 +673,9 @@ function findMe(button, instead, say, cannot, found) {
   if (!page) return;
   const $ = id => document.getElementById(id);
   const q = new URLSearchParams(location.search);
+  // Some trail pages were only a piece of a famous hike, so their links open the full one
+  const whole = (q.get('state') || '').toUpperCase() === TRAIL_STATE && fullFor(q.get('trail'));
+  if (whole) { location.replace(trailUrl(whole)); return; }
   const t = (q.get('state') || '').toUpperCase() === TRAIL_STATE && trailsOf().find(x => x.slug === q.get('trail'));
   if (!t) {
     document.title = 'Trail not found | Teton';
@@ -667,18 +688,25 @@ function findMe(button, instead, say, cannot, found) {
   document.title = `${t.name}, ${state} | Teton`;
   document.querySelector('meta[name="description"]').content = `${t.name} in ${t.county || state}: map, distance, climb, and elevation.`;
   $('trail-name').textContent = t.name;
-  $('trail-kind').textContent = ['Trail', [t.county, state].filter(Boolean).join(', ')].join(' · ');
+  $('trail-kind').textContent = [t.full ? 'Full hike' : 'Trail', [t.county, state].filter(Boolean).join(', ')].join(' · ');
   const placeLink = p => make('a', { textContent: p[0], href: p[1] ? `place.html?state=${TRAIL_STATE}&place=${p[1]}&in=local` : placeUrl(p[0], TRAIL_STATE) });
   const climbs = t.up >= 100 ? `, climbing ${num(t.up)} feet` : t.up >= 0 ? ', mostly flat' : '';
   const theLead = /^(BLM land|.*\b(Forest|Wilderness|Refuge|Monument|Area|Grassland)$)/.test(t.places[0]?.[0] || '') && !/^BLM/.test(t.places[0][0]) ? 'the ' : '';
   $('trail-summary').append(t.part ? 'The stretches of this long trail on record under its own name. Other parts are listed under local trail names. ' : '',
-    t.branches ? `${milesLong(t.miles)} of trail in all${t.high - t.low >= 100 ? `, between ${num(t.low)} and ${num(t.high)} feet` : ''}` : t.loop ? `A ${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop${climbs}` : `${milesLong(t.miles)} one way${climbs}`,
-    ...(t.places[0] ? [`, in ${theLead}`, t.places[0][0]] : t.county ? [`, in ${t.county}`] : []), '.');
+    t.full ? `${t.loop ? `${/^8/.test(t.total) ? 'An' : 'A'} ${roundTrip(t)}` : roundTrip(t)}, climbing ${num(t.up)} feet${t.down ? ' on the way back' : ''}` : t.branches ? `${milesLong(t.miles)} of trail in all${t.high - t.low >= 100 ? `, between ${num(t.low)} and ${num(t.high)} feet` : ''}` : t.loop ? `A ${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop${climbs}` : `${milesLong(t.miles)} one way${climbs}`,
+    ...(t.places[0] ? [/ Trail$/.test(t.places[0][0]) ? ', on the ' : `, in ${theLead}`, t.places[0][0]] : t.county ? [`, in ${t.county}`] : []), '.');
   const out = (href, text, cls = '') => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
   const { last, link, note = last && 'This is only the last stretch. You have to hike other trails to reach it, so plan for a longer day.' } = hikeNote(t);
+  if (t.full) {
+    $('trail-summary').after(make('p', { className: 'hike-about', textContent: t.about }), ...(t.now ? [make('p', { className: 'trail-note' }, t.now, ' ', out(...t.link))] : []));
+    document.querySelector('meta[name="description"]').content = `${t.name}, ${state}: ${roundTrip(t)}. ${t.about}`;
+  }
+  // A trail that's one piece of a full hike points to it
+  const wholes = fullHikes.filter(h => h.part?.includes(t.slug));
+  if (wholes.length) $('trail-summary').after(make('p', { className: 'trail-note' }, 'For the whole hike, with parking and permits, see ', ...wholes.flatMap((h, i) => [...(i ? [' or '] : []), make('a', { href: trailUrl(h), textContent: h.name })]), '.'));
   if (note) $('trail-summary').after(make('p', { className: 'trail-note' }, note, ...(link ? [' ', out(...link)] : [])));
 
-  $('trail-actions').append(out(`https://www.google.com/maps/dir/?api=1&destination=${t.at.join(',')}`, 'Directions to the start', 'tile-btn'));
+  $('trail-actions').append(out(`https://www.google.com/maps/dir/?api=1&destination=${(t.lot || t.at).join(',')}`, t.lot ? 'Directions to parking' : 'Directions to the start', 'tile-btn'));
   const save = make('button', { type: 'button', className: 'tile-btn', textContent: 'Save the route (GPX)' });
 
   // Save hike and I hiked this: kept in this browser, and listed on hikes.html
@@ -711,11 +739,16 @@ function findMe(button, instead, say, cannot, found) {
     if (h.done) keepIt(SavedHikes.set(key, { ...h, done: null }), 'Moved back to the hikes you want to do in ', myHikes(), '.');
     else keepIt(SavedHikes.set(key, { ...h, done: todayIs() }), 'Nice. It’s marked done in ', myHikes('#done'), '.');
   });
+  // Hikes saved from a page this one replaced move here
+  (t.same || []).forEach(slug => {
+    const old = SavedHikes.get(SavedHikes.key(TRAIL_STATE, slug));
+    if (old && (SavedHikes.get(key) || SavedHikes.set(key, { ...fresh(), at: old.at, done: old.done }))) SavedHikes.remove(SavedHikes.key(TRAIL_STATE, slug));
+  });
   SavedHikes.onChange(showSaved);
   showSaved();
   $('trail-actions').prepend(keep, did);
   $('trail-actions').after(told);
-  $('trail-actions').append(save, out(`https://www.google.com/search?q=${encodeURIComponent(`${t.name} ${t.places[0] ? t.places[0][0] : t.county} ${state}`)}`, 'Find the official page', 'tile-btn'));
+  $('trail-actions').append(save, t.full ? out(...t.link, 'tile-btn') : out(`https://www.google.com/search?q=${encodeURIComponent(`${t.name} ${t.places[0] ? t.places[0][0] : t.county} ${state}`)}`, 'Find the official page', 'tile-btn'));
 
   // Walking pace of 2 miles an hour, plus half an hour for every 1,000 feet up
   const hours = (mi, up) => { const h = Math.max(0.5, Math.round((mi / 2 + up / 2000) * 2) / 2); return h === 0.5 ? 'About half an hour' : `About ${String(h).replace('.5', '½')} ${h === 1 ? 'hour' : 'hours'}`; };
@@ -728,11 +761,11 @@ function findMe(button, instead, say, cannot, found) {
   function facts() {
     dl.replaceChildren();
     const back = !t.loop && !t.branches;
-    fact('Distance', back && !last ? `${milesLong(t.miles)} one way, ${milesLong(t.miles * 2)} there and back` : trailLength(t));
-    fact('Climb', t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
+    fact('Distance', t.full ? `${roundTrip(t)}${t.by ? ` (${t.by})` : ', measured on our map'}` : back && !last ? `${milesLong(t.miles)} one way, ${milesLong(t.miles * 2)} there and back` : trailLength(t));
+    fact('Climb', t.full ? `${num(t.up)} ft${t.down ? ', all on the way back' : ''}` : t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
     fact('Elevation', `${num(t.low)} to ${num(t.high)} ft`);
     fact('Effort', t.effort && `${EFFORT[t.effort]} (our estimate)`);
-    fact('Time', !last && t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
+    fact('Time', t.time ? `${t.time[0].toUpperCase()}${t.time.slice(1)}` : !last && t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
     fact('Surface', t.surface);
     fact('Hiking season', t.season[0] && `${span(t.season[0])} in Forest Service records`);
     fact('Bikes', rule(t.bikes, t.season[1]));
@@ -740,11 +773,24 @@ function findMe(button, instead, say, cannot, found) {
     fact('Motor vehicles', t.motor && 'Shared with motorcycles or off-road vehicles');
     fact('Runs through', ...t.places.flatMap((p, i) => (i ? [', ', placeLink(p)] : [placeLink(p)])));
     fact('Trail number', t.number);
+    fact('Trails it follows', ...trailsOf().filter(x => t.follows?.includes(x.slug)).flatMap((x, i) => [...(i ? [', '] : []), make('a', { href: trailUrl(x), textContent: x.name })]));
     if (t.osm) fact('Mapped by', make('a', { href: OSM_LINK, target: '_blank', rel: 'noopener', textContent: 'OpenStreetMap contributors' }));
     else fact('On record with', t.joined ? `${t.source || 'The U.S. Geological Survey'}. We joined the trails it follows into one route.` : t.source);
   }
   facts();
-  $('trail-rules').textContent = (t.warning ? `${t.warning} We rate it ${EFFORT[t.effort].toLowerCase()} for that reason. ` : '') + 'Effort counts distance and climb only, not drop-offs, heat, or water crossings. ' + (t.osm
+  if (t.full) {
+    if (t.photo) $('hike-photo').append(placePhoto(t.name, t.photo));
+    else $('hike-plan').classList.add('no-photo');
+    const plan = (label, text, ...more) => { if (text) $('hike-plan-facts').append(make('div', {}, make('dt', { textContent: label }), make('dd', {}, text, ...more))); };
+    plan('Parking', t.park);
+    plan('Permits', t.permit);
+    plan('Dogs', t.dogNote || { n: 'Not allowed', leash: 'Allowed on a leash' }[t.dogs]);
+    plan('Good to know', t.know);
+    plan('Check first', out(...t.link), ...(t.more ? [', ', out(...t.more)] : []));
+    $('hike-plan').hidden = false;
+  }
+  $('trail-source').textContent = `${t.full ? 'Route from OpenStreetMap, and climb measured from U.S. Geological Survey elevation data unless the park gives its own. Parking, permits, and rules were checked in January 2027.' : t.osm ? 'Route from OpenStreetMap, and climb measured from U.S. Geological Survey elevation data, December 2026.' : 'Route, length, and climb from the U.S. Geological Survey, December 2026.'} Routes are simplified and may be out of date, so carry a proper map and check for closures before you go.`;
+  $('trail-rules').textContent = t.full ? [t.route, 'Effort is our estimate.', 'Volunteers mapped this route, so follow the signs if they differ.'].filter(Boolean).join(' ') : (t.warning ? `${t.warning} We rate it ${EFFORT[t.effort].toLowerCase()} for that reason. ` : '') + 'Effort counts distance and climb only, not drop-offs, heat, or water crossings. ' + (t.osm
     ? 'Volunteers mapped this trail, not the park. Check with the park that it’s open, and for rules on bikes, horses, dogs, and permits.'
     : t.source === 'U.S. Forest Service'
     ? 'Bike, horse, and season rules are from the Forest Service. Dogs, permits, and closures aren’t listed here, so check before you go.'
@@ -755,8 +801,7 @@ function findMe(button, instead, say, cannot, found) {
   $('trail-big').href = mapUrl(13, t.at);
   const route = L.layerGroup().addTo(map);
   save.disabled = true;
-  loadCell(cellOf(t)).then(file => {
-    const [lines, steps, drop] = file[t.id];
+  routeOf(t).then(([lines, steps, drop]) => {
     const ll = drawLines(lines);
     L.polyline(ll, { color: '#fffdf8', weight: 8, opacity: 0.9, interactive: false }).addTo(route);
     L.polyline(ll, { color: INK, weight: 4, interactive: false }).addTo(route);

@@ -1946,6 +1946,17 @@ a.place-row .chev { transform: rotate(-45deg); }
 .map-note { margin: 0.5rem 0 0; font-size: 0.92rem; }
 .trail-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2rem 3rem; align-items: start; margin-top: 2rem; }
 .trail-grid h2 { margin-top: 0; }
+.hike-about { max-width: 42rem; margin: 0.6rem 0 0; }
+.place-page header .hike-about { order: 2; }
+.hike-plan { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.5rem 3rem; align-items: start; margin-top: 2rem; }
+.hike-plan[hidden] { display: none; }
+.hike-plan h2 { margin-top: 0; }
+.hike-plan .place-photo { margin: 0; }
+.hike-plan .place-photo img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; }
+.hike-plan .place-photo figcaption { margin-top: 0.35rem; font-size: 0.78rem; overflow-wrap: anywhere; }
+.hike-plan.no-photo { grid-template-columns: minmax(0, 1fr); }
+.hike-plan.no-photo #hike-photo { display: none; }
+@media (max-width: 900px) { .hike-plan { grid-template-columns: minmax(0, 1fr); } }
 .trail-profile-box { margin-top: 1.5rem; }
 .trail-profile { position: relative; height: 10rem; border-bottom: 1px solid var(--paper-3); touch-action: pan-y; cursor: crosshair; }
 .trail-profile svg { display: block; width: 100%; height: 100%; }
