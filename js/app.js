@@ -1029,7 +1029,7 @@ const FEATURES = [
     const words = el('span', { className: 'trails-link-text' });
     words.append(el('strong', { textContent: `${trails.name} trail map` }), el('span', { textContent: `${trails.count.toLocaleString()} named trails with distance, climb, and what’s near you` }));
     words.append(el('span', { className: 'tile-btn trails-link-go', textContent: 'Open the map' }));
-    a.append(el('img', { src: `images/trail-maps/${code}.svg?v=5`, alt: '' }), words);
+    a.append(el('img', { src: `images/trail-maps/${code}.svg?v=6`, alt: '' }), words);
     content.before(a);
   }
 
@@ -1533,7 +1533,21 @@ function stateAt(lon, lat) {
   }
   // The outlines leave out California's Channel Islands, Catalina included; nothing else is out there
   if (lat > 32.75 && lat < 34.1 && lon > -120.55 && lon < -118.25) return 'CA';
-  return null;
+  // On a beach, pier, or small island just off an outline: the closest state within 6 miles
+  const across = Math.cos(lat * Math.PI / 180);
+  let best = 6, near = null;
+  for (const [code, polys] of Object.entries(STATE_SHAPES)) {
+    for (const [ring] of polys) {
+      ring.forEach(([x2, y2], i) => {
+        const [x1, y1] = ring[i ? i - 1 : ring.length - 1];
+        const dx = (x2 - x1) * across, dy = y2 - y1, px = (lon - x1) * across, py = lat - y1;
+        const k = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+        const miles = Math.hypot(px - k * dx, py - k * dy) * 69;
+        if (miles < best) { best = miles; near = code; }
+      });
+    }
+  }
+  return near;
 }
 
 /* ===== Near me ===== */

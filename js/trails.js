@@ -3,7 +3,7 @@
 
 const VERSION = new URL(document.currentScript.src).search;
 const EFFORT = ['Not rated', 'Easy', 'Moderate', 'Hard', 'Very hard'];
-const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center', 'Arizona Trail Association', 'Nevada Department of Conservation and Natural Resources', 'Idaho Department of Parks and Recreation', 'Bureau of Reclamation', 'Washington State Recreation and Conservation Office', 'Texas Parks and Wildlife Department', 'California Department of Parks and Recreation', 'Pacific Crest Trail Association', 'California Coastal Commission', 'City of San Diego', 'Los Angeles County Parks and Recreation', 'New York State Parks', 'New York State Department of Environmental Conservation', 'North Country Trail Association', 'Appalachian Trail Conservancy', 'Massachusetts Bureau of Geographic Information', 'Vermont Agency of Natural Resources', 'New Jersey Department of Environmental Protection', 'Pennsylvania Department of Conservation and Natural Resources'];
+const TRAIL_SOURCE = ['', 'U.S. Forest Service', 'Bureau of Land Management', 'National Park Service', 'U.S. Fish and Wildlife Service', 'Colorado Parks and Wildlife', 'Continental Divide Trail Coalition', 'Utah Geospatial Resource Center', 'Arizona Trail Association', 'Nevada Department of Conservation and Natural Resources', 'Idaho Department of Parks and Recreation', 'Bureau of Reclamation', 'Washington State Recreation and Conservation Office', 'Texas Parks and Wildlife Department', 'California Department of Parks and Recreation', 'Pacific Crest Trail Association', 'California Coastal Commission', 'City of San Diego', 'Los Angeles County Parks and Recreation', 'New York State Parks', 'New York State Department of Environmental Conservation', 'North Country Trail Association', 'Appalachian Trail Conservancy', 'Massachusetts Bureau of Geographic Information', 'Vermont Agency of Natural Resources', 'New Jersey Department of Environmental Protection', 'Pennsylvania Department of Conservation and Natural Resources', 'New Hampshire GRANIT', 'State of Tennessee', 'Indiana Department of Natural Resources', 'West Virginia GIS Technical Center', 'Florida Department of Environmental Protection', 'Iowa Department of Natural Resources', 'Virginia Department of Conservation and Recreation', 'Ohio Department of Natural Resources', 'Minnesota Department of Natural Resources', 'Michigan Department of Natural Resources', 'Connecticut Department of Energy and Environmental Protection', 'New Jersey State Park Service', 'Maryland Department of Natural Resources', 'Alabama Department of Conservation and Natural Resources', 'North Carolina State Parks', 'Delaware Department of Natural Resources and Environmental Control', 'Kentucky Division of Geographic Information', 'Nebraska Game and Parks Commission', 'Alaska State Parks', 'Pennsylvania Game Commission', 'Missouri Department of Conservation', 'South Dakota Department of Game, Fish and Parks', 'Arkansas GIS Office', 'Missouri State Parks', 'Hawaii Department of Land and Natural Resources', 'Macomb County, Michigan', 'North Dakota Parks and Recreation Department', 'Missouri Department of Natural Resources', 'Kentucky State Parks', 'Arkansas Game and Fish Commission', 'Ice Age Trail Alliance', 'Florida Trail Association', 'Wisconsin Department of Natural Resources', 'DeSoto County, Mississippi', 'Tennessee Valley Authority', 'DC Geographic Information System', 'Kentucky Department of Fish and Wildlife Resources', 'New Hampshire Department of Information Technology', 'Connecticut Forest & Park Association', 'Trinity Trail Preservation Association', 'Tennessee Department of Environment and Conservation'];
 const SURFACE = ['', 'Dirt', 'Gravel or packed', 'Paved'];
 const num = n => Math.round(n).toLocaleString();
 const milesLong = m => `${m < 10 ? +m.toFixed(1) || 0.1 : Math.round(m).toLocaleString()} ${+m.toFixed(1) === 1 ? 'mile' : 'miles'}`;
@@ -61,7 +61,7 @@ function trailRow(t, { away } = {}) {
 const mapUrl = (zoom, at) => `trails.html${TRAIL_STATE ? `?state=${TRAIL_STATE}` : ''}${at ? `#${zoom}/${at.map(n => (+n).toFixed(4)).join('/')}` : ''}`;
 const INK = '#1b2f5e', SKY = '#35789f';
 function baseMap(el, options) {
-  const map = L.map(el, { minZoom: 4, maxZoom: 17, zoomSnap: 0.5, renderer: L.canvas({ tolerance: 8, padding: 0.3 }), ...options });
+  const map = L.map(el, { minZoom: TRAIL_STATE === 'AK' ? 3 : 4, maxZoom: 17, zoomSnap: 0.5, renderer: L.canvas({ tolerance: 8, padding: 0.3 }), ...options });
   map.attributionControl.setPrefix(false);
   const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, className: kind === 'USGSTopo' ? 'topo' : 'satellite', attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
   const topo = layer('USGSTopo').addTo(map);
@@ -134,7 +134,7 @@ function milesToState([lat, lon], code) {
 function farFromTrails(spot) {
   const codes = Object.keys(TRAIL_STATES);
   const [miles, code] = codes.map(c => [milesToState(spot, c), c]).sort((a, b) => a[0] - b[0])[0];
-  return `You’re about ${milesText(miles)} from ${TRAIL_STATES[code].name}. Trails cover ${codes.length} states so far.`;
+  return `You’re about ${milesText(miles)} from ${TRAIL_STATES[code].name}. That’s the closest state with trails.`;
 }
 // say(text) shows progress, cannot(text) shows why it failed, found(spot) gets [latitude, longitude]; instead is what to try next
 function findMe(button, instead, say, cannot, found) {
@@ -158,7 +158,7 @@ function findMe(button, instead, say, cannot, found) {
   const nearby = elsewhere => findMe($('home-near'), 'Pick a state', say, say, spot => {
     const code = trailStateAt(spot), state = stateAt(spot[1], spot[0]);
     if (code) location.href = `trails.html?state=${code}&near=me`;
-    else if (elsewhere && state) location.href = `state.html?code=${state}`; // no trails there yet, but there is public land
+    else if (elsewhere && state) location.href = `state.html?code=${state}`; // no trails there, but there is public land
     else say(`${farFromTrails(spot)} Pick a state to plan a trip.`);
   });
   $('home-near').addEventListener('click', () => nearby(false));
@@ -249,7 +249,8 @@ function findMe(button, instead, say, cannot, found) {
   }
   fromAddress();
   window.addEventListener('hashchange', fromAddress);
-  map.setMaxBounds([[EDGES[0][0] - 4, EDGES[0][1] - 6], [EDGES[1][0] + 4, EDGES[1][1] + 6]]);
+  const room = TRAIL_STATE === 'AK' ? 3 : 1; // zoomed out to fit Alaska, the map shows much more around it
+  map.setMaxBounds([[EDGES[0][0] - 4 * room, EDGES[0][1] - 6 * room], [EDGES[1][0] + 4 * room, EDGES[1][1] + 6 * room]]);
 
   const passes = t => (!picked.length.size || [...picked.length].some(i => t.miles >= LENGTHS[i][1] && t.miles < LENGTHS[i][2])) && (!picked.effort.size || picked.effort.has(t.effort));
   let chosen = all;
