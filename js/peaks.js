@@ -28,7 +28,7 @@
       el('label', { className: 'place-name', htmlFor: box.id, textContent: name }),
       facts([range]));
     if (trails.length) text.append(facts(trails.flatMap(([slug, trail], i) => [...(i ? [', '] : []), el('a', { href: `trail.html?state=${state}&trail=${slug}`, textContent: trail })])));
-    else if (!note) text.append(facts(['No trail to the top on our map']));
+    else if (!note && state !== 'AK') text.append(facts(['No trail to the top on our map']));
     if (note) text.append(facts([`${note[0]} `, el('a', { href: note[1], target: '_blank', rel: 'noopener', textContent: 'Learn more' })]));
     if (done) {
       const when = el('div', { className: 'peak-when' });
@@ -58,6 +58,7 @@
     });
     const words = n === all.length ? `You’ve climbed ${n === 2 ? 'both' : `all ${n}`} 14ers in ${STATES[state].name}. Incredible.` : `${n} of ${all.length} climbed`;
     if ($('peak-count').textContent !== words) $('peak-count').textContent = words;
+    $('peak-note').hidden = state !== 'AK';
     $('peak-bar').style.width = `${n / all.length * 100}%`;
     $('peak-left').setAttribute('aria-pressed', String(onlyLeft));
     $('peak-left').textContent = onlyLeft ? 'Show them all' : 'Only show what’s left';

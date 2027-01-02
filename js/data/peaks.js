@@ -1,4 +1,4 @@
-/* Every 14er in Colorado, California, and Washington, highest first, for 14ers.html. Built by a script from fourteeners.js and the trail data.
+/* Every 14er in Colorado, California, and Washington, and the 25 in Alaska with a height on record, highest first, for 14ers.html. Built by a script from fourteeners.js and the trail data.
    Names, heights, and the count (peaks that rise at least 300 feet above the ridge around them) are from en.wikipedia.org/wiki/Fourteener, January 2027.
    Smaller ranges are listed under the larger one they belong to. Each peak: name, feet, range, trails that climb it (address and name), then an access note and its source. */
 const PEAKS = {
@@ -74,5 +74,32 @@ CA: [
 WA: [
   ["Mount Rainier",14400,"Cascade Range",[]],
   ["Liberty Cap",14118,"Cascade Range",[]],
+],
+AK: [
+  ["Denali",20310,"Alaska Range",[]],
+  ["Denali North Peak",19470,"Alaska Range",[]],
+  ["Mount Saint Elias",18009,"Saint Elias Mountains",[]],
+  ["Mount Foraker",17400,"Alaska Range",[]],
+  ["Mount Bona",16550,"Saint Elias Mountains",[]],
+  ["Mount Blackburn",16390,"Wrangell Mountains",[]],
+  ["Mount Blackburn Southeast Peak",16286,"Wrangell Mountains",[]],
+  ["Mount Sanford",16237,"Wrangell Mountains",[]],
+  ["Denali South Buttress",15885,"Alaska Range",[]],
+  ["Good Neighbor Peak",15715,"Saint Elias Mountains",[]],
+  ["Mount Bona West Peak",15660,"Saint Elias Mountains",[]],
+  ["Mount Churchill",15638,"Saint Elias Mountains",[]],
+  ["Mount Fairweather",15325,"Saint Elias Mountains",[]],
+  ["Mount Hubbard",14951,"Saint Elias Mountains",[]],
+  ["Mount Bear",14831,"Saint Elias Mountains",[]],
+  ["Denali East Buttress",14730,"Alaska Range",[]],
+  ["Peak 14630",14630,"Alaska Range",[]],
+  ["Mount Hunter",14573,"Alaska Range",[]],
+  ["Mount Alverstone",14500,"Saint Elias Mountains",[]],
+  ["University Peak",14470,"Saint Elias Mountains",[]],
+  ["Aello Peak",14445,"Saint Elias Mountains",[]],
+  ["The Snave",14260,"Wrangell Mountains",[]],
+  ["Mount Wrangell",14163,"Wrangell Mountains",[]],
+  ["Mount Augusta",14070,"Saint Elias Mountains",[]],
+  ["Mount Wrangell West Peak",14013,"Wrangell Mountains",[]],
 ],
 };

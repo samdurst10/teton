@@ -2278,6 +2278,10 @@ main[hidden] { display: none; }
 .crumbs #peaks-link { margin-left: 0; padding: 0; text-decoration: underline 1px var(--sky); }
 [data-theme="dark"] .peak-row > input:checked::after { border-color: #1b1d1f; }
 .peaks-page .panel-sort, .peak-progress, .peaks-page .peak-range { max-width: 44rem; }
+@media (max-width: 600px) {
+  .peaks-page .show-switch { flex-wrap: wrap; gap: 0 1.1rem; }
+  .peaks-page .show-switch button { font-size: 0.95rem; }
+}
 .peak-progress p { margin: 1rem 0 0.5rem; color: var(--navy); font-size: 1.15rem; font-weight: 600; }
 .peak-bar { height: 0.45rem; border-radius: 9px; background: var(--paper-3); overflow: hidden; }
 .peak-bar span { display: block; height: 100%; border-radius: inherit; background: var(--sky); transition: width 0.35s ease; }

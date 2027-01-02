@@ -315,7 +315,7 @@ function placePhoto(name, photo) {
 
   // States straight away; the names of every place load the first time someone uses the box
   const entries = CODES.map(code => ({ label: STATES[code].name, sub: 'State', code, rank: 0, key: fold(STATES[code].name) }));
-  entries.push({ label: '14er checklist', sub: 'Colorado, California, and Washington', code: 'CO', rank: 0, key: '14ers 14er checklist fourteeners', url: '14ers.html' });
+  entries.push({ label: '14er checklist', sub: 'Colorado, California, Washington, and Alaska', code: 'CO', rank: 0, key: '14ers 14er checklist fourteeners', url: '14ers.html' });
   const RANKS = { np: 1, monument: 2, nps: 2, sp: 2, forest: 2, refuge: 2, nra: 2, seashore: 2, acec: 5, fish: 5, wsa: 4, fedother: 4, sother: 4 };
   let loading = false, trailsIn = false; // trailsIn: the trail names have arrived, or can't
   // A file that doesn't arrive is asked for once more before giving up
@@ -1539,7 +1539,7 @@ const SHADES = [0, 1, 2, 3, 4].map(n => `var(--shade-${n})`);
 /* ===== States with 14ers link to the checklist ===== */
 (function linkPeaks() {
   const link = document.getElementById('peaks-link'), code = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
-  if (!link || !document.getElementById('state-name') || !['CO', 'CA', 'WA'].includes(code)) return;
+  if (!link || !document.getElementById('state-name') || !['CO', 'CA', 'WA', 'AK'].includes(code)) return;
   link.href = `14ers.html?state=${code}`;
   link.hidden = false;
 })();
