@@ -129,9 +129,11 @@ const hikeNote = t => famousHikes[fameOf.get(t.slug)] || {};
 const roundTrip = t => (t.loop ? `${t.total}-mile loop` : `${t.says || `${t.total} miles`} round trip`);
 const trailLength = t => (t.full ? roundTrip(t) : hikeNote(t).last ? `Last ${milesLong(t.miles)} only` : t.loop ? `${milesLong(t.miles).replace(/ miles?$/, '-mile')} loop` : t.branches ? `${milesLong(t.miles)} in all` : `${milesLong(t.miles)} one way`);
 const trailFacts = (t, away) => [trailLength(t), t.up >= 0 && (t.up < 20 ? 'flat' : `${num(t.up)} ft up`), t.effort && EFFORT[t.effort], away != null && `${milesText(away)} away`].filter(Boolean).join(' · ');
+// The 14ers a trail climbs (js/data/fourteeners.js)
+const peaksOn = t => fourteenersOn(TRAIL_STATE, t.slug);
 function trailRow(t, { away } = {}) {
   const text = make('span', { className: 'place-text' },
-    make('span', { className: 'place-name', textContent: t.name }),
+    make('span', { className: 'place-name' }, t.name, ...(peaksOn(t).length ? [' ', make('span', { className: 'peak-tag', textContent: '14er' })] : [])),
     make('span', { className: 'place-facts-line', textContent: trailFacts(t, away) }),
     make('span', { className: 'place-facts-line', textContent: t.places[0] ? t.places[0][0] : t.county }));
   const saved = SavedHikes.get(SavedHikes.key(TRAIL_STATE, t.slug));
@@ -149,7 +151,7 @@ function baseMap(el, options) {
   map.attributionControl.setPrefix(false);
   const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, className: kind === 'USGSTopo' ? 'topo' : 'satellite', attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
   const topo = layer('USGSTopo').addTo(map);
-  L.control.layers({ Topographic: topo, Satellite: layer('USGSImageryTopo') }, null, { position: 'topright' }).addTo(map);
+  L.control.layers({ Topographic: topo, Satellite: layer('USGSImageryOnly') }, null, { position: 'topright' }).addTo(map);
   if (OSM_TRAIL_STATES.includes(TRAIL_STATE) || fullHikes.length) map.attributionControl.addAttribution(`Some trails © <a href="${OSM_LINK}" target="_blank" rel="noopener">OpenStreetMap</a>`);
   L.control.scale({ metric: false }).addTo(map);
   return map;
@@ -164,7 +166,7 @@ function trailLayers(map) {
   let wanted = new Map();
   const CLOSE = 11;
   let width = 0;
-  const popup = t => popupFor(trailUrl(t), t.name, trailFacts(t));
+  const popup = t => popupFor(trailUrl(t), t.name, `${peaksOn(t).length ? '14er · ' : ''}${trailFacts(t)}`);
   async function drawRoutes() {
     if (map.getZoom() < CLOSE) { routes.clearLayers(); drawn.clear(); return; }
     const b = map.getBounds().pad(0.2);
@@ -350,6 +352,7 @@ function findMe(button, instead, say, cannot, found) {
   const matches = item => {
     const q = $('trail-search').value.trim();
     if (q !== looked || !fits) { looked = q; fits = finder(q); }
+    if (/^(14|fourteen)('?ers?)?$/i.test(q) && item.slug && peaksOn(item).length) return true; // "14er" finds them all
     return !q || fits(fold(item.name), TRAIL_STATE) > 0;
   };
 
@@ -688,7 +691,7 @@ function findMe(button, instead, say, cannot, found) {
   document.title = `${t.name}, ${state} | Teton`;
   document.querySelector('meta[name="description"]').content = `${t.name} in ${t.county || state}: map, distance, climb, and elevation.`;
   $('trail-name').textContent = t.name;
-  $('trail-kind').textContent = [t.full ? 'Full hike' : 'Trail', [t.county, state].filter(Boolean).join(', ')].join(' · ');
+  $('trail-kind').textContent = [t.full ? 'Full hike' : 'Trail', peaksOn(t).length && '14er', [t.county, state].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   const placeLink = p => make('a', { textContent: p[0], href: p[1] ? `place.html?state=${TRAIL_STATE}&place=${p[1]}&in=local` : placeUrl(p[0], TRAIL_STATE) });
   const climbs = t.up >= 100 ? `, climbing ${num(t.up)} feet` : t.up >= 0 ? ', mostly flat' : '';
   const theLead = /^(BLM land|.*\b(Forest|Wilderness|Refuge|Monument|Area|Grassland)$)/.test(t.places[0]?.[0] || '') && !/^BLM/.test(t.places[0][0]) ? 'the ' : '';
@@ -698,7 +701,7 @@ function findMe(button, instead, say, cannot, found) {
   const out = (href, text, cls = '') => make('a', { href, textContent: text, className: cls, target: '_blank', rel: 'noopener' });
   const { last, link, note = last && 'This is only the last stretch. You have to hike other trails to reach it, so plan for a longer day.' } = hikeNote(t);
   if (t.full) {
-    $('trail-summary').after(make('p', { className: 'hike-about', textContent: t.about }), ...(t.now ? [make('p', { className: 'trail-note' }, t.now, ' ', out(...t.link))] : []));
+    $('trail-summary').after(make('p', { className: 'hike-about', textContent: t.about }), ...(t.now ? [make('p', { className: 'trail-note', id: 'trail-now' }, t.now, ' ', out(...t.link))] : []));
     document.querySelector('meta[name="description"]').content = `${t.name}, ${state}: ${roundTrip(t)}. ${t.about}`;
   }
   // A trail that's one piece of a full hike points to it
@@ -722,6 +725,13 @@ function findMe(button, instead, say, cannot, found) {
     keep.setAttribute('aria-pressed', String(!!h));
     did.setAttribute('aria-pressed', String(!!(h && h.done)));
   };
+  // Save for offline: the page, its photo, and the map along the route, to open without signal
+  const offline = make('button', { type: 'button', className: 'tile-btn', textContent: 'Save for offline', hidden: !Offline.works, disabled: true });
+  let isOffline = false;
+  const showOffline = async () => {
+    isOffline = await Offline.has(key);
+    offline.textContent = isOffline ? 'Remove offline copy' : 'Save for offline';
+  };
   const keepIt = (ok, ...text) => {
     told.replaceChildren(...(ok ? text : ['This browser isn’t letting us save hikes. Private windows often block it.']));
     told.hidden = false;
@@ -731,7 +741,7 @@ function findMe(button, instead, say, cannot, found) {
   const fresh = () => ({ name: t.name, facts: trailFacts(t), place: t.places[0] ? t.places[0][0] : t.county, miles: t.total || t.miles, up: t.up >= 0 ? t.up : null, high: t.high > 0 ? t.high : null, at: Date.now(), done: null });
   keep.addEventListener('click', () => {
     const h = SavedHikes.get(key);
-    if (h) { removed = h; keepIt(SavedHikes.remove(key), 'Removed from ', myHikes(), '.'); }
+    if (h) { removed = h; keepIt(SavedHikes.remove(key), 'Removed from ', myHikes(), isOffline ? ', along with its offline copy.' : '.'); Offline.remove(key).then(showOffline); }
     else keepIt(SavedHikes.set(key, removed || fresh()), 'Saved to ', myHikes(removed && removed.done ? '#done' : ''), ' on this device.');
   });
   did.addEventListener('click', () => {
@@ -746,7 +756,8 @@ function findMe(button, instead, say, cannot, found) {
   });
   SavedHikes.onChange(showSaved);
   showSaved();
-  $('trail-actions').prepend(keep, did);
+  showOffline();
+  $('trail-actions').prepend(keep, did, offline);
   $('trail-actions').after(told);
   $('trail-actions').append(save, t.full ? out(...t.link, 'tile-btn') : out(`https://www.google.com/search?q=${encodeURIComponent(`${t.name} ${t.places[0] ? t.places[0][0] : t.county} ${state}`)}`, 'Find the official page', 'tile-btn'));
 
@@ -764,6 +775,7 @@ function findMe(button, instead, say, cannot, found) {
     fact('Distance', t.full ? `${roundTrip(t)}${t.by ? ` (${t.by})` : ', measured on our map'}` : back && !last ? `${milesLong(t.miles)} one way, ${milesLong(t.miles * 2)} there and back` : trailLength(t));
     fact('Climb', t.full && t.up < 20 ? 'Mostly flat' : t.full ? `${num(t.up)} ft${t.down ? ', all on the way back' : ''}` : t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
     fact('Elevation', `${num(t.low)} to ${num(t.high)} ft`);
+    fact(peaksOn(t).length > 1 ? '14ers' : '14er', peaksOn(t).map(([peak, ft, left]) => `${peak}, ${num(ft)} ft${left ? `. This trail’s record ends about ${left} mile from the top.` : ''}`).join('; '));
     fact('Effort', t.effort && `${EFFORT[t.effort]} (our estimate)`);
     fact('Time', t.time ? `${t.time[0].toUpperCase()}${t.time.slice(1)}` : !last && t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
     fact('Surface', t.surface);
@@ -801,8 +813,56 @@ function findMe(button, instead, say, cannot, found) {
   $('trail-big').href = mapUrl(13, t.at);
   const route = L.layerGroup().addTo(map);
   save.disabled = true;
+
+  // Full screen, and where you are. Your location stays on this device and works without signal.
+  const bar = make('div', { className: 'map-bar' }), wide = make('button', { type: 'button', textContent: 'Full screen' }), me = make('button', { type: 'button', textContent: 'Where am I?' }), heard = make('span', { hidden: true });
+  heard.setAttribute('role', 'status');
+  bar.append(wide, me, heard);
+  L.DomEvent.disableClickPropagation(bar);
+  L.DomEvent.disableScrollPropagation(bar);
+  $('trail-map').append(bar);
+  const setWide = on => {
+    document.documentElement.classList.toggle('trail-map-wide', on);
+    wide.textContent = on ? 'Close map' : 'Full screen';
+    map.scrollWheelZoom[on ? 'enable' : 'disable']();
+    if (L.Browser.mobile) map.dragging[on ? 'enable' : 'disable']();
+    const view = map.getBounds();
+    map.invalidateSize({ pan: false });
+    if (on) map.fitBounds(view);
+  };
+  const isWide = () => document.documentElement.classList.contains('trail-map-wide');
+  // The phone's Back button closes the full-screen map instead of leaving the page
+  wide.addEventListener('click', () => { if (isWide()) history.back(); else { history.pushState({ map: 1 }, ''); setWide(true); } });
+  addEventListener('popstate', () => { if (isWide()) setWide(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && isWide()) history.back(); });
+  if (history.state?.map) history.replaceState(null, '');
+  let watching = null, dot = null, line = [t.at];
+  const hear = text => { heard.textContent = text; heard.hidden = !text; };
+  const stop = () => { navigator.geolocation.clearWatch(watching); watching = null; if (dot) dot.remove(); dot = null; me.textContent = 'Where am I?'; };
+  me.addEventListener('click', () => {
+    if (watching !== null) { stop(); hear(''); return; }
+    if (!('geolocation' in navigator)) { hear('This browser can’t share your location.'); return; }
+    me.textContent = 'Finding you…';
+    hear('');
+    watching = navigator.geolocation.watchPosition(({ coords }) => {
+      const at = [coords.latitude, coords.longitude];
+      if (dot) { dot.eachLayer(l => l.setLatLng(at)); dot.area.setRadius(coords.accuracy); return; }
+      const area = L.circle(at, { radius: coords.accuracy, weight: 1, color: SKY, fillColor: SKY, fillOpacity: 0.12, interactive: false });
+      dot = L.layerGroup([area, L.circleMarker(at, { radius: 8, weight: 3, color: '#fffdf8', fillColor: '#1f6fd6', fillOpacity: 1, interactive: false })]).addTo(map);
+      dot.area = area;
+      me.textContent = 'Hide me';
+      const away = Math.min(...line.map(p => milesBetween(p, at)));
+      if (away < 5) map.fitBounds(map.getBounds().extend(at));
+      else hear(`You’re about ${milesText(away)} from this trail.`);
+    }, e => {
+      if (dot) return; // a lost fix keeps the last spot
+      stop();
+      hear(e.code === 1 ? 'Your browser is blocking your location. Allow it in settings.' : 'Couldn’t find you. Try again with a clear view of the sky.');
+    }, { enableHighAccuracy: true, timeout: 45000, maximumAge: 15000 });
+  });
   routeOf(t).then(([lines, steps, drop]) => {
     const ll = drawLines(lines);
+    line = ll.flat();
     L.polyline(ll, { color: '#fffdf8', weight: 8, opacity: 0.9, interactive: false }).addTo(route);
     L.polyline(ll, { color: INK, weight: 4, interactive: false }).addTo(route);
     L.circleMarker(ll[0][0], { radius: 7, weight: 3, color: '#fffdf8', fillColor: SKY, fillOpacity: 1 }).bindTooltip(t.branches ? 'On this trail' : t.loop ? 'Start and finish' : t.joined ? 'Start' : 'Lower end').addTo(route);
@@ -812,6 +872,25 @@ function findMe(button, instead, say, cannot, found) {
     down = drop || 0;
     facts();
     save.disabled = false;
+    offline.disabled = false;
+    offline.addEventListener('click', async () => {
+      const tell = (...text) => { told.replaceChildren(...text); told.hidden = false; };
+      if (isOffline) { await Offline.remove(key); await showOffline(); tell('The offline copy is gone. The hike is still in ', myHikes(), '.'); return; }
+      if (navigator.onLine === false) { tell('You’re offline now. Connect to save this hike.'); return; }
+      offline.disabled = true;
+      offline.textContent = 'Saving…';
+      tell('Keep this page open while it saves.');
+      try {
+        const { bytes, close } = await Offline.save(key, { lines: ll, tileUrl: (z, x, y) => `https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/${z}/${y}/${x}`, onProgress: n => { offline.textContent = `Saving ${n}%`; } });
+        if (!SavedHikes.get(key)) SavedHikes.set(key, fresh());
+        showSaved();
+        tell(`Saved for offline (${Offline.sizeText(bytes)}). Without signal, open it from `, myHikes(), `. ${close ? '' : 'This trail is long, so its closest map views aren’t included. '}Test it in airplane mode before you go.`);
+      } catch (e) {
+        tell(e.name === 'BlockedError' ? 'This browser can’t keep pages for offline. Try Safari or Chrome, and not a private window.' : e.name === 'QuotaExceededError' ? 'There isn’t enough room on this device. Remove another offline hike and try again.' : 'That didn’t finish saving. Check your connection and try again.');
+      }
+      offline.disabled = false;
+      showOffline();
+    });
     save.addEventListener('click', () => {
       const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Teton" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><desc>${t.osm ? 'Route © OpenStreetMap contributors, under the Open Database License (openstreetmap.org/copyright).' : 'Route from the U.S. Geological Survey.'} Simplified, so don't rely on it alone.</desc></metadata>\n<trk><name>${esc(t.name)}</name>${ll.map(l => `<trkseg>${l.map(([a, b]) => `<trkpt lat="${a.toFixed(5)}" lon="${b.toFixed(5)}"/>`).join('')}</trkseg>`).join('')}</trk>\n</gpx>\n`;
@@ -854,6 +933,10 @@ function findMe(button, instead, say, cannot, found) {
     box.addEventListener('pointerdown', move);
     box.addEventListener('pointerleave', () => { spot.remove(); bar.hidden = true; $('profile-now').textContent = ''; });
   }
+
+  // Live alerts for national parks. A closure we wrote down ourselves gives way once the park's own list has loaded.
+  ParkAlerts.show($('park-alerts'), { state: TRAIL_STATE, slugs: t.places.map(p => p[1] || slugOf(p[0])), trail: t.name })
+    .then(({ live }) => { if (live && t.nowLive) $('trail-now').remove(); });
 
   trailsOf().filter(x => x !== t).map(x => [x, milesBetween(t.at, x.at)]).sort((a, b) => a[1] - b[1]).slice(0, 8)
     .forEach(([x, away]) => $('trail-nearby').append(make('li', {}, trailRow(x, { away }))));

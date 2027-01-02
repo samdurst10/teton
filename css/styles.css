@@ -2239,3 +2239,37 @@ main[hidden] { display: none; }
 .hike-date { color: var(--navy); font-weight: 600; }
 #hike-empty { padding: 1.5rem 0 0.5rem; }
 #hike-empty p { margin: 0 0 0.5rem; font-size: 1.1rem; }
+
+/* Park alerts: one line each, opening to the park's own words */
+.park-alerts { max-width: 46rem; margin-top: 1.75rem; }
+.park-alerts h2 { margin: 0 0 0.4rem; }
+.park-alerts .panel-note { margin: 0.5rem 0 0; }
+.alert-list { margin: 0; padding: 0; list-style: none; }
+.alert-list li { border-top: 1px solid var(--paper-3); }
+.alert-list li:last-child { border-bottom: 1px solid var(--paper-3); }
+.alert-list summary { position: relative; display: block; padding: 0.7rem 2rem 0.7rem 0; cursor: pointer; list-style: none; }
+.alert-list summary::-webkit-details-marker { display: none; }
+.alert-list summary::after { content: ""; position: absolute; top: 50%; right: 0.5rem; width: 0.5rem; height: 0.5rem; margin-top: -0.4rem; border: solid var(--sky); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.alert-list details[open] summary::after { margin-top: -0.1rem; transform: rotate(225deg); }
+.alert-kind { display: block; color: var(--ink-dim); font-size: 0.85rem; }
+.alert-title { font-weight: 600; }
+.alert-list summary:hover .alert-title { color: var(--sky); }
+.alert-more { padding: 0 2rem 0.8rem 0; overflow-wrap: anywhere; }
+.alert-more p { margin: 0; }
+.alert-more .alert-foot { margin-top: 0.4rem; color: var(--ink-dim); font-size: 0.9rem; }
+
+/* A trail's own map: full screen, and where you are */
+.map-bar { position: absolute; bottom: 2.1rem; left: 10px; z-index: 1000; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; max-width: calc(100% - 20px); cursor: default; }
+.map-bar button, .map-bar span { padding: 0 0.9rem; border: 0; border-radius: 8px; background: rgba(255, 253, 248, 0.95); box-shadow: 0 1px 4px rgba(20, 30, 60, 0.3); color: var(--navy); font: 600 0.95rem/2.6rem var(--font-body); }
+.map-bar button { min-height: 2.6rem; cursor: pointer; }
+.map-bar button:hover { color: var(--sky); }
+.map-bar span { padding-block: 0.5rem; line-height: 1.35; }
+.map-bar span[hidden] { display: none; }
+[data-theme="dark"] .map-bar :is(button, span) { background: var(--card); color: var(--ink); }
+.trail-map-wide, .trail-map-wide body { overflow: hidden; }
+.trail-map-wide #trail-map { position: fixed; inset: 0; z-index: 200; height: auto; border: 0; border-radius: 0; }
+.trail-map-wide .map-bar { bottom: calc(2.4rem + env(safe-area-inset-bottom)); }
+.trail-map-wide .leaflet-top { top: env(safe-area-inset-top); }
+
+/* Trails that climb a mountain of 14,000 feet or more */
+.peak-tag { display: inline-block; margin-left: 0.3rem; padding: 0 0.45rem; border: 1px solid var(--sky); border-radius: 5px; color: var(--sky); font-size: 0.78rem; font-weight: 600; line-height: 1.35; vertical-align: 0.08em; }

@@ -39,7 +39,7 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
   const $ = id => document.getElementById(id);
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
   const tabs = [...document.querySelectorAll('[data-hikes]')];
-  let showing = location.hash === '#done' ? 'done' : 'todo', undo = null;
+  let showing = location.hash === '#done' ? 'done' : 'todo', ready = new Set();
   const long = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }); };
 
   function say(text, action) {
@@ -73,7 +73,8 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
     const miles = done.reduce((sum, h) => sum + (+(/^([\d.]+) miles? round trip/.exec(h.facts || '') || [])[1] || +h.miles || 0), 0); // full hikes count there and back
     const climbs = done.map(climb), known = climbs.filter(n => n !== null), feet = known.reduce((sum, n) => sum + n, 0);
     const climbed = feet >= 20 ? `, with ${known.length < done.length ? 'at least ' : ''}${feet.toLocaleString()} feet of climbing` : '';
-    $('hike-total').textContent = done.length ? `${done.length} ${done.length === 1 ? 'hike' : 'hikes'} done, on ${miles < 10 ? +miles.toFixed(1) : Math.round(miles).toLocaleString()} miles of trail${climbed}.` : '';
+    const peaks = new Set(done.flatMap(h => fourteenersOn(...h.key.split('/')).filter(p => !p[2]).map(p => p[0]))).size; // each mountain once
+    $('hike-total').textContent = done.length ? `${done.length} ${done.length === 1 ? 'hike' : 'hikes'} done, on ${miles < 10 ? +miles.toFixed(1) : Math.round(miles).toLocaleString()} miles of trail${climbed}.${peaks ? ` That includes ${peaks === 1 ? 'one 14er' : `${peaks} 14ers`}.` : ''}` : '';
     list.replaceChildren(...shown.map(h => {
       const { key, ...hike } = h;
       const [state, slug] = key.split('/');
@@ -81,10 +82,11 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
       chev.setAttribute('aria-hidden', 'true');
       const row = el('a', { className: 'place-row', href: `trail.html?state=${encodeURIComponent(state)}&trail=${encodeURIComponent(slug)}` },
         el('span', { className: 'place-text' },
-          el('span', { className: 'place-name', textContent: h.name }),
+          el('span', { className: 'place-name' }, h.name, ...(fourteenersOn(state, slug).length ? [' ', el('span', { className: 'peak-tag', textContent: '14er' })] : [])),
           el('span', { className: 'place-facts-line', textContent: (h.facts || '').split(' · ').filter(f => f !== 'flat' && !/ ft up$/.test(f)).join(' · ') }),
           ...(elevation(h) ? [el('span', { className: 'place-facts-line', textContent: elevation(h) })] : []),
           el('span', { className: 'place-facts-line', textContent: [h.place, STATES[state] && STATES[state].name].filter(Boolean).join(', ') }),
+          ...(ready.has(key) ? [el('span', { className: 'place-facts-line hike-mark', textContent: ['Works offline', Offline.sizeText(Offline.size(key))].filter(Boolean).join(' · ') })] : []),
           ...(h.done ? [el('span', { className: 'place-facts-line hike-date', textContent: `Hiked ${long(h.done)}` })] : [])), chev);
       const button = (text, label, run) => { const b = el('button', { type: 'button', className: 'text-btn', textContent: text, onclick: run }); b.setAttribute('aria-label', `${text}: ${label}`); return b; };
       const back = () => change(SavedHikes.set(key, hike), '');
@@ -92,7 +94,7 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
         h.done
           ? button('Hike it again', h.name, () => change(SavedHikes.set(key, { ...hike, done: null, at: Date.now() }), `${h.name} is back on your list.`, back))
           : button('I hiked this', h.name, () => change(SavedHikes.set(key, { ...hike, done: todayIs() }), `${h.name} is done. Nice.`, back)),
-        button('Remove', h.name, () => change(SavedHikes.remove(key), `Removed ${h.name}.`, back))));
+        button('Remove', h.name, () => { Offline.remove(key); ready.delete(key); change(SavedHikes.remove(key), `Removed ${h.name}.`, back); })));
     }));
     $('hike-empty').hidden = shown.length > 0;
     $('hike-empty-text').textContent = showing === 'done' ? 'Nothing here yet. After a hike, tap “I hiked this” on its page.' : 'No hikes saved yet. Find a trail you like and tap “Save hike.”';
@@ -103,6 +105,18 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
     say('');
     draw();
   }));
-  SavedHikes.onChange(draw);
+  // Which ones open without signal
+  const check = async () => {
+    const all = SavedHikes.all();
+    const has = await Promise.all(all.map(h => Offline.has(h.key)));
+    ready = new Set(all.filter((h, i) => has[i]).map(h => h.key));
+    draw();
+  };
+  SavedHikes.onChange(check);
   draw();
+  check();
+  if (new URLSearchParams(location.search).has('offline')) {
+    history.replaceState(history.state, '', location.pathname + location.hash);
+    say('You’re offline. Hikes marked “Works offline” will still open.');
+  }
 })();

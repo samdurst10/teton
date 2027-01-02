@@ -836,6 +836,7 @@ const FEATURES = [
   $('place-actions').append(
     link(directions, d.addr || d.at ? 'Get directions' : 'Open in Google Maps', 'tile-btn'),
     link(webUrl(name, code), 'Find the official page', 'tile-btn'));
+  ParkAlerts.show($('park-alerts'), { state: code, slugs: [slugOf(name)] });
 
   const HUNT = { OPEN: 'Open to hunting', RESTRICTED: 'Restricted: check where and when', NONE: 'Not allowed' };
   const OPEN = { OPEN: 'Open to the public', LIMITS: 'Some limits: check for permits, seasons, or closed areas' };
