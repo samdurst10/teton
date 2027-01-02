@@ -383,10 +383,10 @@ function findMe(button, instead, say, cannot, found) {
     if (!changed && peakDots.getLayers().length && pool.length === peakDots.shown) return;
     peakDots.clearLayers();
     peakDots.shown = pool.length;
-    [...pool].reverse().forEach(({ name, at, peak: [, ft, , trails] }) => {
+    [...pool].reverse().forEach(({ name, at, peak: [, ft, , trails, , level] }) => {
       const done = climbed.has(name);
       const dot = L.circleMarker(at, { radius: 7, weight: 2, color: '#fffdf8', fillColor: done ? INK : SKY, fillOpacity: 1 }).bindPopup(() => make('div', { className: 'map-pop' },
-        make('strong', { textContent: name }), make('span', { textContent: `${num(ft)} ft${done ? ' · Climbed' : ''}` }),
+        make('strong', { textContent: name }), make('span', { textContent: [`${num(ft)} ft`, peakClass(level), done && 'Climbed'].filter(Boolean).join(' · ') }),
         ...trails.map(([slug, trail]) => make('a', { href: `trail.html?state=${TRAIL_STATE}&trail=${slug}`, textContent: trail })))).addTo(peakDots);
       if (!L.Browser.mobile) dot.bindTooltip(name, { direction: 'top', offset: [0, -7], className: 'map-name' }).on('popupopen', () => dot.closeTooltip());
     });

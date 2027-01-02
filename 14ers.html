@@ -6,13 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Every 14er in Colorado, California, Washington, and Alaska, with the trails that climb them. Check off the ones you’ve done.">
   <title>14er checklist | Teton</title>
-  <link rel="icon" href="favicon.ico?v=138" sizes="any">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=138">
-  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=138">
-  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=138">
-  <link rel="manifest" href="site.webmanifest?v=138">
-  <script src="js/theme.js?v=138"></script>
-  <link rel="stylesheet" href="css/styles.css?v=138">
+  <link rel="icon" href="favicon.ico?v=139" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png?v=139">
+  <link rel="icon" type="image/png" sizes="256x256" href="images/icons/favicon.png?v=139">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png?v=139">
+  <link rel="manifest" href="site.webmanifest?v=139">
+  <script src="js/theme.js?v=139"></script>
+  <link rel="stylesheet" href="css/styles.css?v=139">
 </head>
 
 <body>
@@ -58,10 +58,16 @@
       <button type="button" class="text-btn" id="peak-left" aria-pressed="false">Only show what’s left</button>
       <label>Sort <select id="peak-sort">
         <option value="high">Highest first</option>
+        <option value="class">By class</option>
         <option value="range">By range</option>
         <option value="name">A to Z</option>
       </select></label>
     </div>
+    <details class="class-key" id="class-key">
+      <summary>What the classes mean</summary>
+      <dl id="class-list"></dl>
+      <p class="panel-note">Each class is for the mountain’s easiest standard route in good summer conditions. Other routes, snow, and ice can make it much harder. Where sources disagree, we show the harder one. Ratings are from <a href="https://www.14ers.com/difficultyratings.php" target="_blank" rel="noopener">14ers.com</a>, Wikipedia, and climbing guides.</p>
+    </details>
     <p class="hike-status" id="peak-status" role="status" hidden></p>
     <div id="peak-list"></div>
     <p class="panel-note">Trails you mark “I hiked this” are checked off here on their own when they reach the top. Your checklist is kept in this browser, on this device, and we never see it. We count peaks that rise at least 300 feet above the ridge around them.</p>
@@ -86,13 +92,13 @@
     </div>
   </footer>
 
-  <script src="js/data/states.js?v=138"></script>
-  <script src="js/data/lands.js?v=138"></script>
-  <script src="js/app.js?v=138"></script>
-  <script src="js/data/fourteeners.js?v=138"></script>
-  <script src="js/saved.js?v=138"></script>
-  <script src="js/data/peaks.js?v=138"></script>
-  <script src="js/peaks.js?v=138"></script>
+  <script src="js/data/states.js?v=139"></script>
+  <script src="js/data/lands.js?v=139"></script>
+  <script src="js/app.js?v=139"></script>
+  <script src="js/data/fourteeners.js?v=139"></script>
+  <script src="js/saved.js?v=139"></script>
+  <script src="js/data/peaks.js?v=139"></script>
+  <script src="js/peaks.js?v=139"></script>
 </body>
 
 </html>
