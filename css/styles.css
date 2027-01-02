@@ -2298,6 +2298,8 @@ main[hidden] { display: none; }
 .peak-row .place-name { cursor: pointer; }
 .peak-row .place-facts-line { font-size: 0.92rem; }
 .peak-ft { color: var(--navy); font-weight: 600; white-space: nowrap; }
+#peaks-all[hidden], .panel-sort label[hidden], .show-switch button[hidden] { display: none; }
+.trail-side #peaks-all { min-height: 2.4rem; padding: 0; }
 .peak-when { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; font-size: 0.92rem; }
 .peak-when .text-btn { min-height: 2rem; font-size: 0.92rem; }
 .peak-when input { min-height: 2.5rem; margin: 0.3rem 0; padding: 0 0.6rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--white); color: var(--ink); font: 1rem var(--font-body); }

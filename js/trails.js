@@ -355,14 +355,45 @@ function findMe(button, instead, say, cannot, found) {
   const matches = item => {
     const q = $('trail-search').value.trim();
     if (q !== looked || !fits) { looked = q; fits = finder(q); }
-    if (/^(14|fourteen)('?ers?)?$/i.test(q) && item.slug && peaksOn(item).length) return true; // "14er" finds them all
+    if (/^(14|fourteen)('?ers?)?$/i.test(q) && (item.peak || item.slug && peaksOn(item).length)) return true; // "14er" finds them all
     return !q || fits(fold(item.name), TRAIL_STATE) > 0;
   };
 
   function placesHere() {
     return [...Object.values(placesOf(TRAIL_STATE)).filter(p => p.t !== 'trust'), ...localsOf(TRAIL_STATE)].filter(p => p.at);
   }
+  // 14ers: the whole state's list, to check off, with a dot for each. Climbed ones are navy
+  const peakDots = L.layerGroup();
+  const peaks = typeof PEAKS === 'object' && typeof peakRow === 'function' && Object.hasOwn(PEAKS, TRAIL_STATE) ? PEAKS[TRAIL_STATE].map(peak => ({ name: peak[0], at: peak[4], peak })) : [];
+  const sayPeak = (text, undo) => {
+    $('peak-status').replaceChildren(text, ...(undo ? [' ', make('button', { type: 'button', className: 'text-btn', textContent: 'Undo', onclick: undo })] : []));
+    $('peak-status').hidden = !text;
+  };
+  const peakList = { state: TRAIL_STATE, say: sayPeak, draw: () => drawPeaks(true), onlyLeft: false, dating: '' };
+  function drawPeaks(changed) {
+    $('whole-state').hidden = seeingAll();
+    $('zoom-hint').hidden = true;
+    if (!changed && document.activeElement?.id === 'peak-date') return; // moving the map doesn't interrupt picking a date
+    const climbed = ClimbedPeaks.all(), miles = new Map(you ? peaks.map(p => [p, milesBetween(you, p.at)]) : []);
+    const pool = peaks.filter(matches).sort((p, q) => (you ? miles.get(p) - miles.get(q) : 0)); // highest first already
+    $('trail-count').textContent = `${peaks.filter(p => climbed.has(p.name)).length} of ${peaks.length} climbed`;
+    $('trail-list').replaceChildren(...pool.map(p => peakRow(p.peak, climbed, peakList, you ? `${milesText(miles.get(p))} away` : '')));
+    $('trail-more').hidden = true;
+    $('trail-empty').hidden = pool.length > 0;
+    if (!changed && peakDots.getLayers().length && pool.length === peakDots.shown) return;
+    peakDots.clearLayers();
+    peakDots.shown = pool.length;
+    [...pool].reverse().forEach(({ name, at, peak: [, ft, , trails] }) => {
+      const done = climbed.has(name);
+      const dot = L.circleMarker(at, { radius: 7, weight: 2, color: '#fffdf8', fillColor: done ? INK : SKY, fillOpacity: 1 }).bindPopup(() => make('div', { className: 'map-pop' },
+        make('strong', { textContent: name }), make('span', { textContent: `${num(ft)} ft${done ? ' · Climbed' : ''}` }),
+        ...trails.map(([slug, trail]) => make('a', { href: `trail.html?state=${TRAIL_STATE}&trail=${slug}`, textContent: trail })))).addTo(peakDots);
+      if (!L.Browser.mobile) dot.bindTooltip(name, { direction: 'top', offset: [0, -7], className: 'map-name' }).on('popupopen', () => dot.closeTooltip());
+    });
+    return pool;
+  }
   function draw() {
+    if (showing === 'peaks') return drawPeaks();
     const b = map.getBounds();
     const from = you || [map.getCenter().lat, map.getCenter().lng];
     const searching = !!$('trail-search').value.trim();
@@ -435,13 +466,16 @@ function findMe(button, instead, say, cannot, found) {
     typing = setTimeout(() => {
       refilter();
       if (!$('trail-search').value.trim()) return;
-      const found = showing === 'trails' ? chosen : placesHere().filter(matches);
+      const found = showing === 'trails' ? chosen : (showing === 'peaks' ? peaks : placesHere()).filter(matches);
       if (found.length) map.fitBounds(L.latLngBounds(found.map(t => t.at)), { maxZoom: 12, padding: [40, 40] });
     }, 250);
   });
   $('trail-sort').addEventListener('change', () => { limit = 60; draw(); });
   $('trail-more').addEventListener('click', () => { const from = limit; limit += 60; draw(); $('trail-list').querySelectorAll('.place-row')[from]?.focus({ preventScroll: true }); });
 
+  $('show-peaks').hidden = !peaks.length;
+  SavedHikes.onChange(() => { if (showing === 'peaks') drawPeaks(true); });
+  $('peaks-all').href = `14ers.html?state=${TRAIL_STATE}`;
   const LONG = { trails: 'Longest first', places: 'Largest first' }, SHORT = { trails: 'Shortest first', places: 'Smallest first' };
   document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', async () => {
     if (showing === b.dataset.show) return;
@@ -449,8 +483,23 @@ function findMe(button, instead, say, cannot, found) {
     document.querySelectorAll('[data-show]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
     $('filter-toggle').hidden = showing !== 'trails';
     $('trail-filters').hidden = showing !== 'trails' || !filtersOpen();
-    $('trail-search').placeholder = showing === 'trails' ? 'Find a trail' : 'Find a park or forest';
+    $('trail-search').placeholder = { trails: 'Find a trail', places: 'Find a park or forest', peaks: 'Find a 14er' }[showing];
+    const peaking = showing === 'peaks';
+    $('trail-sort').closest('label').hidden = peaking;
+    $('peaks-all').hidden = !peaking;
+    $('peaks-hint').hidden = !peaking || TRAIL_STATE !== 'AK';
+    peakList.dating = '';
+    sayPeak('');
+    map.closePopup();
+    if (peaking) {
+      map.removeLayer(placeDots);
+      setTrails([]);
+      peakDots.addTo(map);
+      if (!peaks.some(p => map.getBounds().contains(p.at))) wholeState();
+      drawPeaks(true);
+    } else map.removeLayer(peakDots);
     $('trail-search').setAttribute('aria-label', $('trail-search').placeholder);
+    if (peaking) return;
     $('trail-sort').querySelector('[value="long"]').textContent = LONG[showing];
     $('trail-sort').querySelector('[value="short"]').textContent = SHORT[showing];
     if (showing === 'trails') { map.removeLayer(placeDots); refilter(); return; }
