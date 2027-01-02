@@ -151,7 +151,9 @@ function baseMap(el, options) {
   map.attributionControl.setPrefix(false);
   const layer = kind => L.tileLayer(`https://basemap.nationalmap.gov/arcgis/rest/services/${kind}/MapServer/tile/{z}/{y}/{x}`, { maxNativeZoom: 16, maxZoom: 17, className: kind === 'USGSTopo' ? 'topo' : 'satellite', attribution: 'Map: <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">U.S. Geological Survey</a>' });
   const topo = layer('USGSTopo').addTo(map);
-  L.control.layers({ Topographic: topo, Satellite: layer('USGSImageryOnly') }, null, { position: 'topright' }).addTo(map);
+  const fires = L.layerGroup().addTo(map);
+  L.control.layers({ Topographic: topo, Satellite: layer('USGSImageryOnly') }, { Wildfires: fires }, { position: 'topright' }).addTo(map);
+  Conditions.addFires(map, fires);
   if (OSM_TRAIL_STATES.includes(TRAIL_STATE) || fullHikes.length) map.attributionControl.addAttribution(`Some trails © <a href="${OSM_LINK}" target="_blank" rel="noopener">OpenStreetMap</a>`);
   L.control.scale({ metric: false }).addTo(map);
   return map;
@@ -863,6 +865,7 @@ function findMe(button, instead, say, cannot, found) {
   routeOf(t).then(([lines, steps, drop]) => {
     const ll = drawLines(lines);
     line = ll.flat();
+    Conditions.showFires($('trail-fires'), line);
     L.polyline(ll, { color: '#fffdf8', weight: 8, opacity: 0.9, interactive: false }).addTo(route);
     L.polyline(ll, { color: INK, weight: 4, interactive: false }).addTo(route);
     L.circleMarker(ll[0][0], { radius: 7, weight: 3, color: '#fffdf8', fillColor: SKY, fillOpacity: 1 }).bindTooltip(t.branches ? 'On this trail' : t.loop ? 'Start and finish' : t.joined ? 'Start' : 'Lower end').addTo(route);
@@ -933,6 +936,8 @@ function findMe(button, instead, say, cannot, found) {
     box.addEventListener('pointerdown', move);
     box.addEventListener('pointerleave', () => { spot.remove(); bar.hidden = true; $('profile-now').textContent = ''; });
   }
+
+  Conditions.showWeather($('trail-weather'), { key, at: t.at, high: t.high });
 
   // Live alerts for national parks. A closure we wrote down ourselves gives way once the park's own list has loaded.
   ParkAlerts.show($('park-alerts'), { state: TRAIL_STATE, slugs: t.places.map(p => p[1] || slugOf(p[0])), trail: t.name })
