@@ -21,12 +21,58 @@ const SavedHikes = (() => {
     key: (state, slug) => `${state}/${slug}`,
     all: () => Object.entries(read()).filter(([, h]) => h && h.name).map(([key, h]) => ({ ...h, key })),
     get(key) { const all = read(); return Object.hasOwn(all, key) ? all[key] : null; },
-    set(key, hike) { return write({ ...read(), [key]: hike }); },
+    set(key, hike) {
+      const was = this.get(key), ok = write({ ...read(), [key]: hike });
+      if (ok && hike.done && !(was && was.done)) ClimbedPeaks.again(key);
+      return ok;
+    },
     remove(key) { const all = read(); delete all[key]; return write(all); },
     // Another tab changed them, or Back brought up an older copy of this page
     onChange(run) {
-      addEventListener('storage', e => { if (e.key === KEY || e.key === null) run(); });
+      addEventListener('storage', e => { if (e.key === KEY || e.key === ClimbedPeaks.KEY || e.key === null) run(); });
       addEventListener('pageshow', e => { if (e.persisted) run(); });
+    },
+  };
+})();
+/* The 14ers someone has climbed: the ones on hikes they've done, plus the ones they check off on 14ers.html.
+   Kept apart from the hikes, by peak name: { on: 1, date: '2026-07-04' }, or { off: [hikes] } for a peak unchecked by hand though those hikes climb it. */
+const ClimbedPeaks = (() => {
+  const KEY = 'teton-14ers';
+  function read() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      return d && typeof d.peaks === 'object' && d.peaks ? d.peaks : {};
+    } catch (e) { return {}; }
+  }
+  function write(peaks) { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, peaks })); return true; } catch (e) { return false; } }
+  // Done hikes that reach each top, earliest first. Trails that stop short don't count
+  function hiked() {
+    const by = {};
+    SavedHikes.all().filter(h => h.done).sort((a, b) => a.done.localeCompare(b.done))
+      .forEach(h => fourteenersOn(...h.key.split('/')).forEach(([peak, , left]) => { if (!left) (by[peak] ||= []).push(h); }));
+    return by;
+  }
+  return {
+    KEY,
+    // Peak name → { date, hike }. The date is '' when they haven't said
+    all() {
+      const mine = read(), by = hiked(), out = new Map();
+      for (const peak of new Set([...Object.keys(mine), ...Object.keys(by)])) {
+        const m = mine[peak] || {}, hike = (by[peak] || []).find(h => !(m.off || []).includes(h.key));
+        if (m.on || hike) out.set(peak, { date: m.date || (hike ? hike.done : ''), hike: m.date ? null : hike || null });
+      }
+      return out;
+    },
+    get: peak => read()[peak] || null,
+    put(peak, entry) { const all = read(); if (entry) all[peak] = entry; else delete all[peak]; return write(all); },
+    check(peak, date = '') { return this.put(peak, { on: 1, date }); },
+    uncheck(peak) { const hikes = (hiked()[peak] || []).map(h => h.key); return this.put(peak, hikes.length ? { off: hikes } : null); },
+    // Marking a hike done again counts its peaks again
+    again(key) {
+      const all = read();
+      let changed = false;
+      fourteenersOn(...key.split('/')).forEach(([peak]) => { if (all[peak] && all[peak].off) { delete all[peak]; changed = true; } });
+      if (changed) write(all);
     },
   };
 })();
@@ -73,8 +119,9 @@ const todayIs = () => { const d = new Date(); return [d.getFullYear(), d.getMont
     const miles = done.reduce((sum, h) => sum + (+(/^([\d.]+) miles? round trip/.exec(h.facts || '') || [])[1] || +h.miles || 0), 0); // full hikes count there and back
     const climbs = done.map(climb), known = climbs.filter(n => n !== null), feet = known.reduce((sum, n) => sum + n, 0);
     const climbed = feet >= 20 ? `, with ${known.length < done.length ? 'at least ' : ''}${feet.toLocaleString()} feet of climbing` : '';
-    const peaks = new Set(done.flatMap(h => fourteenersOn(...h.key.split('/')).filter(p => !p[2]).map(p => p[0]))).size; // each mountain once
-    $('hike-total').textContent = done.length ? `${done.length} ${done.length === 1 ? 'hike' : 'hikes'} done, on ${miles < 10 ? +miles.toFixed(1) : Math.round(miles).toLocaleString()} miles of trail${climbed}.${peaks ? ` That includes ${peaks === 1 ? 'one 14er' : `${peaks} 14ers`}.` : ''}` : '';
+    const peaks = ClimbedPeaks.all().size;
+    $('hike-total').textContent = done.length ? `${done.length} ${done.length === 1 ? 'hike' : 'hikes'} done, on ${miles < 10 ? +miles.toFixed(1) : Math.round(miles).toLocaleString()} miles of trail${climbed}.` : '';
+    $('peaks-link').textContent = peaks ? `14er checklist (${peaks} climbed)` : '14er checklist';
     list.replaceChildren(...shown.map(h => {
       const { key, ...hike } = h;
       const [state, slug] = key.split('/');

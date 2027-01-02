@@ -150,7 +150,10 @@ const Conditions = (() => {
     const step = Math.max(1, Math.floor(line.length / 60)), spots = line.filter((p, i) => i % step === 0);
     if (!f.edge) return Math.min(...spots.map(p => apart(p, f.at)));
     if (spots.some(p => f.edge.some(rings => inside(p, rings[0])))) return 0;
-    return Math.min(...spots.flatMap(p => f.edge.flatMap(rings => rings[0].map(([x, y]) => apart(p, [y, x])))));
+    // One at a time: a big fire's edge has too many points to hand to Math.min at once
+    let least = Infinity;
+    for (const p of spots) for (const rings of f.edge) for (const [x, y] of rings[0]) least = Math.min(least, apart(p, [y, x]));
+    return least;
   }
   async function showFires(box, line) {
     const got = await fires();

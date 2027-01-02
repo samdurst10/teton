@@ -2274,6 +2274,31 @@ main[hidden] { display: none; }
 /* Trails that climb a mountain of 14,000 feet or more */
 .peak-tag { display: inline-block; margin-left: 0.3rem; padding: 0 0.45rem; border: 1px solid var(--sky); border-radius: 5px; color: var(--sky); font-size: 0.78rem; font-weight: 600; line-height: 1.35; vertical-align: 0.08em; }
 
+/* 14er checklist */
+.crumbs #peaks-link { margin-left: 0; padding: 0; text-decoration: underline 1px var(--sky); }
+[data-theme="dark"] .peak-row > input:checked::after { border-color: #1b1d1f; }
+.peaks-page .panel-sort, .peak-progress, .peaks-page .peak-range { max-width: 44rem; }
+.peak-progress p { margin: 1rem 0 0.5rem; color: var(--navy); font-size: 1.15rem; font-weight: 600; }
+.peak-bar { height: 0.45rem; border-radius: 9px; background: var(--paper-3); overflow: hidden; }
+.peak-bar span { display: block; height: 100%; border-radius: inherit; background: var(--sky); transition: width 0.35s ease; }
+.peaks-page .panel-sort { margin: 0.6rem 0 0.4rem; }
+.peaks-page .panel-sort label { margin-left: auto; }
+.peak-range { display: flex; align-items: baseline; justify-content: space-between; margin: 1.6rem 0 0.3rem; font-size: 1.2rem; }
+.peak-range span { color: var(--ink-dim); font: 500 0.95rem var(--font-body); text-transform: none; letter-spacing: normal; }
+.place-list .peak-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 0.9rem; align-items: start; padding: 0.8rem 0.2rem; scroll-margin: 6rem; }
+.peak-row:target { background: var(--paper-2); }
+.peak-row > input { appearance: none; display: grid; place-items: center; position: relative; width: 1.7rem; height: 1.7rem; margin: 0.1rem 0 0; border: 2px solid var(--sky); border-radius: 50%; background: none; cursor: pointer; }
+.peak-row > input::before { content: ""; position: absolute; inset: -0.6rem; } /* easier to tap */
+.peak-row > input:checked { background: var(--sky); }
+.peak-row > input:checked::after { content: ""; width: 0.4rem; height: 0.75rem; margin-top: -0.18rem; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.peak-row .place-name { cursor: pointer; }
+.peak-row .place-facts-line { font-size: 0.92rem; }
+.peak-ft { color: var(--navy); font-weight: 600; white-space: nowrap; }
+.peak-when { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; font-size: 0.92rem; }
+.peak-when .text-btn { min-height: 2rem; font-size: 0.92rem; }
+.peak-when input { min-height: 2.5rem; margin: 0.3rem 0; padding: 0 0.6rem; border: 1px solid var(--edge); border-radius: 8px; background: var(--white); color: var(--ink); font: 1rem var(--font-body); }
+[data-theme="dark"] .peak-when input { color-scheme: dark; }
+
 /* The next few days at a trail: cards across on wide screens, rows on a phone */
 .trail-weather { margin-top: 2.25rem; }
 .trail-weather h2 { margin: 0 0 0.6rem; }

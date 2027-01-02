@@ -131,6 +131,7 @@ const trailLength = t => (t.full ? roundTrip(t) : hikeNote(t).last ? `Last ${mil
 const trailFacts = (t, away) => [trailLength(t), t.up >= 0 && (t.up < 20 ? 'flat' : `${num(t.up)} ft up`), t.effort && EFFORT[t.effort], away != null && `${milesText(away)} away`].filter(Boolean).join(' · ');
 // The 14ers a trail climbs (js/data/fourteeners.js)
 const peaksOn = t => fourteenersOn(TRAIL_STATE, t.slug);
+const peakUrl = peak => `14ers.html#${slugOf(peak)}`;
 function trailRow(t, { away } = {}) {
   const text = make('span', { className: 'place-text' },
     make('span', { className: 'place-name' }, t.name, ...(peaksOn(t).length ? [' ', make('span', { className: 'peak-tag', textContent: '14er' })] : [])),
@@ -749,7 +750,7 @@ function findMe(button, instead, say, cannot, found) {
   did.addEventListener('click', () => {
     const h = SavedHikes.get(key) || fresh();
     if (h.done) keepIt(SavedHikes.set(key, { ...h, done: null }), 'Moved back to the hikes you want to do in ', myHikes(), '.');
-    else keepIt(SavedHikes.set(key, { ...h, done: todayIs() }), 'Nice. It’s marked done in ', myHikes('#done'), '.');
+    else keepIt(SavedHikes.set(key, { ...h, done: todayIs() }), 'Nice. It’s marked done in ', myHikes('#done'), ...(peaksOn(t).some(p => !p[2]) ? [' and on your ', make('a', { href: '14ers.html', textContent: '14er checklist' })] : []), '.');
   });
   // Hikes saved from a page this one replaced move here
   (t.same || []).forEach(slug => {
@@ -777,7 +778,7 @@ function findMe(button, instead, say, cannot, found) {
     fact('Distance', t.full ? `${roundTrip(t)}${t.by ? ` (${t.by})` : ', measured on our map'}` : back && !last ? `${milesLong(t.miles)} one way, ${milesLong(t.miles * 2)} there and back` : trailLength(t));
     fact('Climb', t.full && t.up < 20 ? 'Mostly flat' : t.full ? `${num(t.up)} ft${t.down ? ', all on the way back' : ''}` : t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
     fact('Elevation', `${num(t.low)} to ${num(t.high)} ft`);
-    fact(peaksOn(t).length > 1 ? '14ers' : '14er', peaksOn(t).map(([peak, ft, left]) => `${peak}, ${num(ft)} ft${left ? `. This trail’s record ends about ${left} mile from the top.` : ''}`).join('; '));
+    fact(peaksOn(t).length > 1 ? '14ers' : '14er', ...peaksOn(t).flatMap(([peak, ft, left], i) => [...(i ? ['; '] : []), make('a', { href: peakUrl(peak), textContent: peak }), `, ${num(ft)} ft${left ? `. This trail’s record ends about ${left} mile from the top.` : ''}`]));
     fact('Effort', t.effort && `${EFFORT[t.effort]} (our estimate)`);
     fact('Time', t.time ? `${t.time[0].toUpperCase()}${t.time.slice(1)}` : !last && t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
     fact('Surface', t.surface);
