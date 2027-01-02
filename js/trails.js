@@ -131,6 +131,12 @@ const trailLength = t => (t.full ? roundTrip(t) : hikeNote(t).last ? `Last ${mil
 const trailFacts = (t, away) => [trailLength(t), t.up >= 0 && (t.up < 20 ? 'flat' : `${num(t.up)} ft up`), t.effort && EFFORT[t.effort], away != null && `${milesText(away)} away`].filter(Boolean).join(' · ');
 // The 14ers a trail climbs (js/data/fourteeners.js)
 const peaksOn = t => fourteenersOn(TRAIL_STATE, t.slug);
+// The climbing class of each 14er a trail climbs, easiest first: [peak, class, name, what it means]
+const classesOn = t => {
+  if (typeof PEAKS !== 'object' || typeof PEAK_CLASSES !== 'object') return [];
+  const rank = c => PEAK_CLASSES.findIndex(k => k[0] === c);
+  return peaksOn(t).flatMap(([peak]) => { const p = PEAKS[TRAIL_STATE].find(p => p[0] === peak); return p && p[5] ? [[peak, ...PEAK_CLASSES[rank(p[5])]]] : []; }).sort((a, b) => rank(a[1]) - rank(b[1]));
+};
 const peakUrl = peak => `14ers.html#${slugOf(peak)}`;
 function trailRow(t, { away } = {}) {
   const text = make('span', { className: 'place-text' },
@@ -743,7 +749,7 @@ function findMe(button, instead, say, cannot, found) {
   document.title = `${t.name}, ${state} | Teton`;
   document.querySelector('meta[name="description"]').content = `${t.name} in ${t.county || state}: map, distance, climb, and elevation.`;
   $('trail-name').textContent = t.name;
-  $('trail-kind').textContent = [t.full ? 'Full hike' : 'Trail', peaksOn(t).length && '14er', [t.county, state].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+  $('trail-kind').textContent = [t.full ? 'Full hike' : 'Trail', peaksOn(t).length && '14er', (classesOn(t).at(-1) || [])[2], [t.county, state].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
   const placeLink = p => make('a', { textContent: p[0], href: p[1] ? `place.html?state=${TRAIL_STATE}&place=${p[1]}&in=local` : placeUrl(p[0], TRAIL_STATE) });
   const climbs = t.up >= 100 ? `, climbing ${num(t.up)} feet` : t.up >= 0 ? ', mostly flat' : '';
   const theLead = /^(BLM land|.*\b(Forest|Wilderness|Refuge|Monument|Area|Grassland)$)/.test(t.places[0]?.[0] || '') && !/^BLM/.test(t.places[0][0]) ? 'the ' : '';
@@ -828,6 +834,8 @@ function findMe(button, instead, say, cannot, found) {
     fact('Climb', t.full && t.up < 20 ? 'Mostly flat' : t.full ? `${num(t.up)} ft${t.down ? ', all on the way back' : ''}` : t.up >= 0 && `${num(t.up)} ft up${down >= 50 ? `, ${num(down)} ft down` : ''}`);
     fact('Elevation', `${num(t.low)} to ${num(t.high)} ft`);
     fact(peaksOn(t).length > 1 ? '14ers' : '14er', ...peaksOn(t).flatMap(([peak, ft, left], i) => [...(i ? ['; '] : []), make('a', { href: peakUrl(peak), textContent: peak }), `, ${num(ft)} ft${left ? `. This trail’s record ends about ${left} mile from the top.` : ''}`]));
+    const classes = classesOn(t), same = new Set(classes.map(c => c[2])).size === 1;
+    fact('Class', classes.length && `${same ? `${classes[0][2]}. ${classes[0][3]}` : classes.map(([peak, , name, means]) => `${peak}: ${name}. ${means}`).join(' ')} That’s for the mountain’s easiest standard route in summer.`);
     fact('Effort', t.effort && `${EFFORT[t.effort]} (our estimate)`);
     fact('Time', t.time ? `${t.time[0].toUpperCase()}${t.time.slice(1)}` : !last && t.up >= 0 && t.miles <= 15 && `${hours(back ? t.miles * 2 : t.miles, back ? t.up + down : t.up)} on foot${back ? ', there and back' : ''}`);
     fact('Surface', t.surface);
